@@ -11,6 +11,14 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.entity.MobEntityRenderer;
+import net.minecraft.client.render.entity.PillagerEntityRenderer;
+import net.minecraft.client.render.entity.SlimeEntityRenderer;
+import net.minecraft.client.render.entity.SpiderEntityRenderer;
+import net.minecraft.client.render.entity.VexEntityRenderer;
+import net.minecraft.entity.mob.PillagerEntity;
+import net.minecraft.entity.mob.SlimeEntity;
+import net.minecraft.entity.mob.VexEntity;
+import com.mimod.entity.MineWeaverEntity;
 import net.minecraft.client.render.entity.ZombieEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.util.math.MatrixStack;
@@ -28,7 +36,10 @@ import net.minecraft.entity.mob.WitherSkeletonEntity;
 import net.minecraft.entity.passive.ChickenEntity;
 import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.entity.passive.RabbitEntity;
+import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
+
+import java.util.List;
 
 /**
  * Las criaturas usan modelos de vanilla con texturas propias (generadas con tools/gen_textures.py),
@@ -70,6 +81,25 @@ public class DragonRealmClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.VOID_WATCHER, ctx -> new ZombieEntityRenderer(ctx) {
             { addFeature(new GlowFeature<>(this, texture("void_watcher_glow"))); }
             @Override public Identifier getTexture(ZombieEntity e) { return watcher; }
+        });
+        for (var type : List.of(ModEntities.VOID_CROSSBOWMAN, ModEntities.CRYSTAL_STALKER)) {
+            Identifier tex = texture(Registries.ENTITY_TYPE.getId(type).getPath());
+            EntityRendererRegistry.register(type, ctx -> new PillagerEntityRenderer(ctx) {
+                @Override public Identifier getTexture(PillagerEntity e) { return tex; }
+            });
+        }
+        Identifier miner = texture("lost_miner"), weaver = texture("mine_weaver"), wraith = texture("shaft_wraith"), oreSlime = texture("ore_slime");
+        EntityRendererRegistry.register(ModEntities.LOST_MINER, ctx -> new ZombieEntityRenderer(ctx) {
+            @Override public Identifier getTexture(ZombieEntity e) { return miner; }
+        });
+        EntityRendererRegistry.register(ModEntities.MINE_WEAVER, ctx -> new SpiderEntityRenderer<MineWeaverEntity>(ctx) {
+            @Override public Identifier getTexture(MineWeaverEntity e) { return weaver; }
+        });
+        EntityRendererRegistry.register(ModEntities.SHAFT_WRAITH, ctx -> new VexEntityRenderer(ctx) {
+            @Override public Identifier getTexture(VexEntity e) { return wraith; }
+        });
+        EntityRendererRegistry.register(ModEntities.ORE_SLIME, ctx -> new SlimeEntityRenderer(ctx) {
+            @Override public Identifier getTexture(SlimeEntity e) { return oreSlime; }
         });
         EntityModelLayerRegistry.registerModelLayer(ABYSSAL_DRAGON_LAYER, AbyssalDragonModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.ABYSSAL_DRAGON, ctx -> new MobEntityRenderer<AbyssalDragonEntity, AbyssalDragonModel>(

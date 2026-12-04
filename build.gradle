@@ -19,6 +19,14 @@ dependencies {
 
 processResources {
     inputs.property "version", project.version
+    // El mod está solo en español: es_es.json se copia a inglés y a las demás variantes de español,
+    // así los textos salen en español sea cual sea el idioma del juego.
+    ['en_us', 'es_mx', 'es_ar', 'es_cl', 'es_ec', 'es_uy', 'es_ve'].each { lang ->
+        from('src/main/resources/assets/mimod/lang/es_es.json') {
+            into 'assets/mimod/lang'
+            rename { "${lang}.json" }
+        }
+    }
     filesMatching("fabric.mod.json") {
         expand "version": project.version
     }

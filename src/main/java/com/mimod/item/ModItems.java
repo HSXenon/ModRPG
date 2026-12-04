@@ -41,6 +41,8 @@ public final class ModItems {
     public static final Item VOID_SHARD = register("void_shard", new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
     /** Lo suelta el Wither. */
     public static final Item WITHER_ESSENCE = register("wither_essence", new Item(new Item.Settings().rarity(Rarity.RARE).fireproof()));
+    /** Lo suelta el Warden: exactamente 1 por muerte. */
+    public static final Item WARDEN_INGOT = register("warden_ingot", new Item(new Item.Settings().rarity(Rarity.EPIC).fireproof()));
     /** Lo suelta la Ender Dragon (1 por muerte). */
     public static final Item DRAGON_HEART = register("dragon_heart", new Item(new Item.Settings().rarity(Rarity.EPIC).fireproof()));
 
@@ -55,10 +57,25 @@ public final class ModItems {
     /** Durabilidad: diamante 33, netherita 37. */
     private static final int VOID_DURABILITY = 35;
 
-    public static final Item VOID_HELMET = register("void_helmet", armor(ArmorItem.Type.HELMET));
-    public static final Item VOID_CHESTPLATE = register("void_chestplate", armor(ArmorItem.Type.CHESTPLATE));
-    public static final Item VOID_LEGGINGS = register("void_leggings", armor(ArmorItem.Type.LEGGINGS));
-    public static final Item VOID_BOOTS = register("void_boots", armor(ArmorItem.Type.BOOTS));
+    public static final Item VOID_HELMET = register("void_helmet", voidArmor(ArmorItem.Type.HELMET));
+    public static final Item VOID_CHESTPLATE = register("void_chestplate", voidArmor(ArmorItem.Type.CHESTPLATE));
+    public static final Item VOID_LEGGINGS = register("void_leggings", voidArmor(ArmorItem.Type.LEGGINGS));
+    public static final Item VOID_BOOTS = register("void_boots", voidArmor(ArmorItem.Type.BOOTS));
+
+    // ---------------------------------------------------------------- armadura del Warden
+    /** Defensa de netherita, dureza 4 (netherita 3), resistencia al empuje 0.15. */
+    public static final RegistryEntry<ArmorMaterial> WARDEN_ARMOR_MATERIAL = Registry.registerReference(
+            Registries.ARMOR_MATERIAL, Identifier.of(DragonRealmMod.MOD_ID, "warden"),
+            new ArmorMaterial(Util.defense(3, 6, 8, 3, 11), 15, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
+                    () -> Ingredient.ofItems(WARDEN_INGOT),
+                    List.of(new ArmorMaterial.Layer(Identifier.of(DragonRealmMod.MOD_ID, "warden"))),
+                    4.0F, 0.15F));
+    private static final int WARDEN_DURABILITY = 42;
+
+    public static final Item WARDEN_HELMET = register("warden_helmet", wardenArmor(ArmorItem.Type.HELMET));
+    public static final Item WARDEN_CHESTPLATE = register("warden_chestplate", wardenArmor(ArmorItem.Type.CHESTPLATE));
+    public static final Item WARDEN_LEGGINGS = register("warden_leggings", wardenArmor(ArmorItem.Type.LEGGINGS));
+    public static final Item WARDEN_BOOTS = register("warden_boots", wardenArmor(ArmorItem.Type.BOOTS));
 
     // ---------------------------------------------------------------- herramientas y armas
     public static final Item VOID_SWORD = register("void_sword", new SwordItem(ModToolMaterials.VOID,
@@ -74,6 +91,10 @@ public final class ModItems {
             new Item.Settings().rarity(Rarity.EPIC).fireproof()
                     .attributeModifiers(SwordItem.createAttributeModifiers(ModToolMaterials.DRAGON, 3, -2.4F))));
 
+    public static final Item WARDEN_SWORD = register("warden_sword", new SwordItem(ModToolMaterials.WARDEN,
+            new Item.Settings().rarity(Rarity.EPIC).fireproof()
+                    .attributeModifiers(SwordItem.createAttributeModifiers(ModToolMaterials.WARDEN, 3, -2.4F))));
+
     // ---------------------------------------------------------------- mazos (3x3)
     public static final List<Item> HAMMERS = List.of(
             hammer("wooden", ToolMaterials.WOOD, false), hammer("stone", ToolMaterials.STONE, false),
@@ -88,9 +109,14 @@ public final class ModItems {
         return register(material + "_hammer", new HammerItem(toolMaterial, settings));
     }
 
-    private static Item armor(ArmorItem.Type type) {
+    private static Item voidArmor(ArmorItem.Type type) {
         return new VoidArmorItem(VOID_ARMOR_MATERIAL, type,
                 new Item.Settings().maxDamage(type.getMaxDamage(VOID_DURABILITY)));
+    }
+
+    private static Item wardenArmor(ArmorItem.Type type) {
+        return new WardenArmorItem(WARDEN_ARMOR_MATERIAL, type,
+                new Item.Settings().rarity(Rarity.EPIC).fireproof().maxDamage(type.getMaxDamage(WARDEN_DURABILITY)));
     }
 
     private static Item register(String name, Item item) {
@@ -106,6 +132,7 @@ public final class ModItems {
                         entries.add(VOID_SHARD);
                         entries.add(WITHER_ESSENCE);
                         entries.add(DRAGON_HEART);
+                        entries.add(WARDEN_INGOT);
                         entries.add(VOID_SWORD);
                         entries.add(VOID_AXE);
                         entries.add(VOID_PICKAXE);
@@ -116,6 +143,11 @@ public final class ModItems {
                         entries.add(WITHER_SWORD);
                         entries.add(DRAGON_SWORD);
                         HAMMERS.forEach(entries::add);
+                        entries.add(WARDEN_SWORD);
+                        entries.add(WARDEN_HELMET);
+                        entries.add(WARDEN_CHESTPLATE);
+                        entries.add(WARDEN_LEGGINGS);
+                        entries.add(WARDEN_BOOTS);
                         for (Block block : ModBlocks.WITH_ITEMS) entries.add(block);
                         for (Item egg : ModEntities.SPAWN_EGGS) entries.add(egg);
                     })
@@ -123,12 +155,14 @@ public final class ModItems {
 
     public static void init() {
         HammerItem.registerAreaMining();
-        // El Wither suelta 1-2 Esencias del Wither.
+        // El Wither suelta 1-2 esencias; el Warden, exactamente 1 lingote (sin bonus de botín).
         LootTableEvents.MODIFY.register((key, builder, source, registries) -> {
-            if (source.isBuiltin() && key.equals(EntityType.WITHER.getLootTableId())) {
-                builder.pool(LootPool.builder()
-                        .with(ItemEntry.builder(WITHER_ESSENCE))
+            if (!source.isBuiltin()) return;
+            if (key.equals(EntityType.WITHER.getLootTableId())) {
+                builder.pool(LootPool.builder().with(ItemEntry.builder(WITHER_ESSENCE))
                         .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1, 2))));
+            } else if (key.equals(EntityType.WARDEN.getLootTableId())) {
+                builder.pool(LootPool.builder().with(ItemEntry.builder(WARDEN_INGOT)));
             }
         });
     }

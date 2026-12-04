@@ -6,6 +6,8 @@
     "mimod:void_wyvern",
     "mimod:void_titan",
     "mimod:void_watcher",
-    "mimod:abyssal_dragon"
+    "mimod:abyssal_dragon",
+    "mimod:void_crossbowman",
+    "mimod:crystal_stalker"
   ]
 }

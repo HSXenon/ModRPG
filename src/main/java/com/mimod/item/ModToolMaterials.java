@@ -16,11 +16,13 @@ import java.util.function.Supplier;
  *   netherita 2031 / 9.0 / 4.0
  *   WITHER    2200 / 9.0 / 3.0   ← solo espada (7 de daño); aplica Wither
  *   DRAGÓN    2500 / 9.0 / 5.0   ← solo espada (9 de daño); +30 % a enemigos de las Tierras del Vacío
+ *   WARDEN    2800 / 9.5 / 6.0   ← espada de 10 de daño (lingote del Warden sobre espada de netherita)
  */
 public enum ModToolMaterials implements ToolMaterial {
     VOID(1800, 8.5F, 3.5F, 15, () -> ModItems.VOID_SHARD),
     WITHER(2200, 9.0F, 3.0F, 15, () -> ModItems.WITHER_ESSENCE),
-    DRAGON(2500, 9.0F, 5.0F, 15, () -> ModItems.DRAGON_HEART);
+    DRAGON(2500, 9.0F, 5.0F, 15, () -> ModItems.DRAGON_HEART),
+    WARDEN(2800, 9.5F, 6.0F, 15, () -> ModItems.WARDEN_INGOT);
 
     private final int durability;
     private final float speed;

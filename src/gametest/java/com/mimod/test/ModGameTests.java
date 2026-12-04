@@ -154,7 +154,7 @@ public class ModGameTests implements FabricGameTest {
             for (int z = 0; z < 16; z++) {
                 int top = world.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) - 1;
                 Identifier id = Registries.BLOCK.getId(world.getBlockState(new BlockPos(x, top, z)).getBlock());
-                ctx.assertTrue(id.getNamespace().equals("mimod") || id.getPath().equals("bedrock"),
+                ctx.assertTrue(id.getNamespace().equals("mimod") || Set.of("bedrock", "chest", "ladder", "spawner").contains(id.getPath()),
                         "Bloque vanilla en la superficie: " + id + " en " + x + "," + top + "," + z);
             }
         }
@@ -166,7 +166,9 @@ public class ModGameTests implements FabricGameTest {
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 100)
     public void allModCreaturesSpawnAndSurvive(TestContext ctx) {
         List<EntityType<? extends MobEntity>> types = List.of(ModEntities.DRAGON_KNIGHT, ModEntities.VOID_SORCERER,
-                ModEntities.VOID_WYVERN, ModEntities.VOID_TITAN, ModEntities.VOID_WATCHER, ModEntities.ABYSSAL_DRAGON, ModEntities.VOID_BISON, ModEntities.ASH_FOWL, ModEntities.CRYSTAL_HARE);
+                ModEntities.VOID_WYVERN, ModEntities.VOID_TITAN, ModEntities.VOID_WATCHER, ModEntities.ABYSSAL_DRAGON,
+                ModEntities.VOID_CROSSBOWMAN, ModEntities.CRYSTAL_STALKER, ModEntities.LOST_MINER, ModEntities.MINE_WEAVER,
+                ModEntities.SHAFT_WRAITH, ModEntities.ORE_SLIME, ModEntities.VOID_BISON, ModEntities.ASH_FOWL, ModEntities.CRYSTAL_HARE);
         List<MobEntity> mobs = types.stream().map(t -> (MobEntity) ctx.spawnMob(t, new BlockPos(2, 2, 2))).toList();
         ctx.runAtTick(60, () -> {
             for (MobEntity mob : mobs) ctx.assertTrue(mob.isAlive(), mob.getType() + " murió o desapareció");
@@ -348,6 +350,108 @@ public class ModGameTests implements FabricGameTest {
             ctx.assertTrue(watcher.isAlive(), "El vigía murió");
             removePlayer(ctx, player);
         });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void crossbowmenNeverDropTheirCrossbow(TestContext ctx) {
+        ServerWorld world = ctx.getWorld();
+        int enchanted = 0, total = 40;
+        for (int i = 0; i < total; i++) {
+            var type = i % 2 == 0 ? ModEntities.VOID_CROSSBOWMAN : ModEntities.CRYSTAL_STALKER;
+            var mob = ctx.spawnMob(type, new BlockPos(1, 2, 1));
+            mob.initialize(world, world.getLocalDifficulty(mob.getBlockPos()), net.minecraft.entity.SpawnReason.NATURAL, null);
+            ItemStack weapon = mob.getMainHandStack();
+            ctx.assertTrue(weapon.isOf(net.minecraft.item.Items.CROSSBOW), type + " sin ballesta: " + weapon);
+            if (weapon.hasEnchantments()) enchanted++;
+            mob.kill();
+        }
+        ctx.assertTrue(enchanted > 2 && enchanted < 30, "Ballestas encantadas: " + enchanted + "/" + total);
+        ItemStack stalkerArrow = ModEntities.CRYSTAL_STALKER.create(world).getProjectileType(new ItemStack(net.minecraft.item.Items.CROSSBOW));
+        ctx.assertTrue(stalkerArrow.isOf(net.minecraft.item.Items.TIPPED_ARROW), "El acechador debe disparar flechas de veneno: " + stalkerArrow);
+        ctx.runAtTick(2, () -> {
+            var drops = world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class,
+                    new Box(ctx.getAbsolutePos(BlockPos.ORIGIN)).expand(8), e -> e.getStack().isOf(net.minecraft.item.Items.CROSSBOW));
+            ctx.assertTrue(drops.isEmpty(), "Soltaron " + drops.size() + " ballestas");
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void mineMobsOnlySpawnInsideMineshafts(TestContext ctx) {
+        ServerWorld world = ctx.getWorld();
+        BlockPos pos = ctx.getAbsolutePos(new BlockPos(1, 1, 1));
+        for (var type : List.of(ModEntities.LOST_MINER, ModEntities.MINE_WEAVER, ModEntities.SHAFT_WRAITH, ModEntities.ORE_SLIME)) {
+            ctx.assertTrue(!net.minecraft.entity.SpawnRestriction.canSpawn(type, world, net.minecraft.entity.SpawnReason.NATURAL, pos, world.random),
+                    type + " puede aparecer fuera de una mina");
+            ctx.assertTrue(world.getBiome(pos).value().getSpawnSettings().getSpawnEntries(net.minecraft.entity.SpawnGroup.MONSTER)
+                    .getEntries().stream().anyMatch(e -> e.type == type), type + " no está en los biomas del mundo normal");
+        }
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void wardenDropsExactlyOneIngot(TestContext ctx) {
+        for (int i = 0; i < 20; i++) {
+            int ingots = loot(ctx, EntityType.WARDEN).stream().filter(s -> s.isOf(ModItems.WARDEN_INGOT)).mapToInt(ItemStack::getCount).sum();
+            ctx.assertTrue(ingots == 1, "Lingotes del Warden: " + ingots);
+        }
+        ctx.assertTrue(attack(ModItems.WARDEN_SWORD) == 10.0, "Daño de la espada del Warden: " + attack(ModItems.WARDEN_SWORD));
+        var recipes = ctx.getWorld().getRecipeManager();
+        for (String piece : List.of("helmet", "chestplate", "leggings", "boots", "sword")) {
+            ctx.assertTrue(recipes.get(Identifier.of(DragonRealmMod.MOD_ID, "warden_" + piece)).isPresent(), "Falta la receta warden_" + piece);
+        }
+        ctx.complete();
+    }
+
+    /**
+     * El servidor de pruebas crea el mundo con las estructuras desactivadas, así que no se puede usar /locate:
+     * se comprueba que cada estructura tiene plantilla, colocación en las Tierras del Vacío y que en su
+     * chunk de inicio de la región (0, 0) se genera con los biomas reales.
+     */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void structuresGenerateInVoidLands(TestContext ctx) {
+        ServerWorld voidLands = ctx.getWorld().getServer().getWorld(DragonRealmMod.VOID_LANDS);
+        var structures = voidLands.getRegistryManager().get(RegistryKeys.STRUCTURE);
+        var chunkManager = voidLands.getChunkManager();
+        var generator = chunkManager.getChunkGenerator();
+        var calculator = chunkManager.getStructurePlacementCalculator();
+        for (String name : List.of("void_ruins", "void_watchtower")) {
+            Identifier id = Identifier.of(DragonRealmMod.MOD_ID, name);
+            ctx.assertTrue(voidLands.getStructureTemplateManager().getTemplate(id).isPresent(), "Falta la plantilla " + id);
+            var entry = structures.getEntry(RegistryKey.of(RegistryKeys.STRUCTURE, id)).orElseThrow();
+            var placements = calculator.getPlacements(entry);
+            ctx.assertTrue(placements.size() == 1, "Sin colocación en las Tierras del Vacío: " + id);
+            var placement = (net.minecraft.world.gen.chunk.placement.RandomSpreadStructurePlacement) placements.get(0);
+            var startChunk = placement.getStartChunk(calculator.getStructureSeed(), 0, 0);
+            ctx.assertTrue(placement.shouldGenerate(calculator, startChunk.x, startChunk.z), "La región (0, 0) no tiene inicio de " + id);
+            var start = entry.value().createStructureStart(voidLands.getRegistryManager(), generator, generator.getBiomeSource(),
+                    chunkManager.getNoiseConfig(), voidLands.getStructureTemplateManager(), voidLands.getSeed(), startChunk, 0,
+                    voidLands, b -> entry.value().getValidBiomes().contains(b));
+            ctx.assertTrue(start.hasChildren(), id + " no se genera en " + startChunk);
+        }
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void chestArmorIsRarerTheBetterItIs(TestContext ctx) {
+        ServerWorld world = ctx.getWorld();
+        var table = world.getServer().getReloadableRegistries().getLootTable(
+                RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(DragonRealmMod.MOD_ID, "chests/void_ruins")));
+        var params = new LootContextParameterSet.Builder(world)
+                .add(LootContextParameters.ORIGIN, net.minecraft.util.math.Vec3d.ZERO).build(LootContextTypes.CHEST);
+        java.util.Map<String, Integer> counts = new java.util.HashMap<>();
+        for (int i = 0; i < 3000; i++) {
+            for (ItemStack stack : table.generateLoot(params)) {
+                String path = Registries.ITEM.getId(stack.getItem()).getPath();
+                if (stack.getItem() instanceof net.minecraft.item.ArmorItem) counts.merge(path.substring(0, path.indexOf('_')), 1, Integer::sum);
+            }
+        }
+        List<String> order = List.of("leather", "chainmail", "iron", "golden", "diamond", "void", "netherite");
+        for (int i = 1; i < order.size(); i++) {
+            ctx.assertTrue(counts.getOrDefault(order.get(i - 1), 0) > counts.getOrDefault(order.get(i), 0), "Rareza de armaduras: " + counts);
+        }
+        ctx.assertTrue(counts.getOrDefault("netherite", 0) > 0, "Nunca sale netherita: " + counts);
+        ctx.complete();
     }
 
     private static double attack(Item item) {

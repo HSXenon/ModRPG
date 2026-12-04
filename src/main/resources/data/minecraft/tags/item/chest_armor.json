@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mimod:void_chestplate"
+    "mimod:void_chestplate",
+    "mimod:warden_chestplate"
   ]
 }

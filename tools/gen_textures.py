@@ -413,6 +413,25 @@ HEART = [
     "................",
 ]
 
+INGOT = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "......OOOOOO....",
+    ".....OAAALLDO...",
+    "....OALLLLLDO...",
+    "...OALLLLLDDO...",
+    "...ODDDDDDDO....",
+    "...OOOOOOOO.....",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+
 
 def hammer_sprite(pal):
     """Mazo en diagonal: mango de abajo-izquierda al centro y cabeza perpendicular arriba a la derecha."""
@@ -485,6 +504,14 @@ def gen_items():
               "D": (120, 14, 24, 255), "H": (70, 40, 20, 255), "G": (240, 190, 60, 255), "P": (190, 90, 255, 255)}
     out(i + "dragon_sword.png", item_from_art(SWORD, dragon))
     out(i + "dragon_heart.png", item_from_art(HEART, dragon))
+    warden = {"O": (4, 22, 28, 255), "L": (16, 72, 80, 255), "A": (60, 230, 220, 255), "D": (8, 44, 52, 255),
+              "H": (20, 30, 36, 255), "G": (40, 200, 190, 255), "P": (60, 230, 220, 255)}
+    out(i + "warden_ingot.png", item_from_art(INGOT, warden))
+    out(i + "warden_sword.png", item_from_art(SWORD, warden))
+    out(i + "warden_helmet.png", item_from_art(shift(HELMET, 2), warden))
+    out(i + "warden_chestplate.png", item_from_art(shift(CHESTPLATE, 3), warden))
+    out(i + "warden_leggings.png", item_from_art(shift(LEGGINGS, 3), warden))
+    out(i + "warden_boots.png", item_from_art(shift(BOOTS, 2), warden))
     for name, pal in HAMMER_PALETTES.items():
         out(i + name + "_hammer.png", hammer_sprite(pal))
     out(i + "void_hammer.png", hammer_sprite(void))
@@ -554,6 +581,30 @@ def scales(rng, a, b, glow=None, glow_chance=0.0):
     return fn
 
 
+def illager_tex(seed, skin, eye, hood, robe, trim, rune, sleeve, legs):
+    """Textura de illager (64x64): capucha, túnica con borde y runas, mangas y piernas."""
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    paint_box(img, 0, 0, 8, 10, 8, with_eyes(rng, skin, eye, 5, (1, 2, 5, 6),
+              extra=lambda x, y, fw, fh: hood if y <= 2 else None))
+    paint_box(img, 24, 0, 2, 4, 2, surface(rng, shade(skin, 0.9), 6))
+
+    def robe_fn(f, x, y, fw, fh):
+        if x in (0, fw - 1):
+            return trim
+        if f == "front" and x == fw // 2 and y % 3 == 0:
+            return rune
+        return jitter(rng, shade(robe, 1.0 - y / (fh * 3)), 8)
+    paint_box(img, 16, 20, 8, 12, 6, robe_fn)
+    paint_box(img, 0, 38, 8, 20, 6, robe_fn)
+    sleeve_fn = surface(rng, sleeve, 8)
+    paint_box(img, 44, 22, 4, 8, 4, sleeve_fn)
+    paint_box(img, 40, 38, 8, 4, 4, sleeve_fn)
+    paint_box(img, 0, 22, 4, 12, 4, surface(rng, legs, 6))
+    paint_box(img, 40, 46, 4, 12, 4, lambda f, x, y, fw, fh: jitter(rng, skin, 6) if y >= fh - 3 else sleeve_fn(f, x, y, fw, fh))
+    return img
+
+
 def gen_entities():
     e = "entity/"
 
@@ -575,31 +626,9 @@ def gen_entities():
     out(e + "dragon_knight.png", img)
 
     # Hechicero del Vacío (modelo de illager, 64x64)
-    rng = random.Random(200)
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    skin = (150, 130, 175)
-    eye = (90, 255, 230, 255)
-    paint_box(img, 0, 0, 8, 10, 8, with_eyes(rng, skin, eye, 5, (1, 2, 5, 6),
-              extra=lambda x, y, fw, fh: (60, 30, 80, 255) if y <= 2 else None))
-    paint_box(img, 24, 0, 2, 4, 2, surface(rng, shade(skin, 0.9), 6))
-    robe = (62, 20, 92)
-    trim = (225, 180, 80, 255)
-    rune = (120, 240, 255, 255)
-
-    def robe_fn(f, x, y, fw, fh):
-        if x in (0, fw - 1):
-            return trim
-        if f == "front" and x == fw // 2 and y % 3 == 0:
-            return rune
-        return jitter(rng, shade(robe, 1.0 - y / (fh * 3)), 8)
-    paint_box(img, 16, 20, 8, 12, 6, robe_fn)
-    paint_box(img, 0, 38, 8, 20, 6, robe_fn)
-    sleeve = surface(rng, (70, 26, 102), 8)
-    paint_box(img, 44, 22, 4, 8, 4, sleeve)
-    paint_box(img, 40, 38, 8, 4, 4, sleeve)
-    paint_box(img, 0, 22, 4, 12, 4, surface(rng, (30, 14, 44), 6))
-    paint_box(img, 40, 46, 4, 12, 4, lambda f, x, y, fw, fh: jitter(rng, skin, 6) if y >= fh - 3 else sleeve(f, x, y, fw, fh))
-    out(e + "void_sorcerer.png", img)
+    out(e + "void_sorcerer.png", illager_tex(200, skin=(150, 130, 175), eye=(90, 255, 230, 255), hood=(60, 30, 80, 255),
+                                             robe=(62, 20, 92), trim=(225, 180, 80, 255), rune=(120, 240, 255, 255),
+                                             sleeve=(70, 26, 102), legs=(30, 14, 44)))
 
     # Dragón del Vacío (modelo de phantom, 64x64)
     rng = random.Random(300)
@@ -762,12 +791,8 @@ def gen_titan():
 
 
 # ---------------------------------------------------------------- armadura del vacío
-def gen_armor():
-    rng = random.Random(800)
-    metal = (66, 36, 110)
-    trim = (196, 172, 236)
-    gem = (110, 235, 255, 255)
-    slit = (14, 6, 24, 255)
+def gen_armor(name="void", seed=800, metal=(66, 36, 110), trim=(196, 172, 236), gem=(110, 235, 255, 255), slit=(14, 6, 24, 255)):
+    rng = random.Random(seed)
 
     def metal_at(f, x, y, fw, fh, base=metal):
         c = jitter(rng, shade(base, 1.15 - 0.35 * y / max(fh, 1)), 5)       # degradado de arriba abajo
@@ -842,12 +867,12 @@ def gen_armor():
     paint_box(layer1, 16, 16, 8, 12, 4, chest)
     paint_box(layer1, 40, 16, 4, 12, 4, arm)
     paint_box(layer1, 0, 16, 4, 12, 4, boots)
-    out("models/armor/void_layer_1.png", layer1)
+    out(f"models/armor/{name}_layer_1.png", layer1)
 
     layer2 = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
     paint_box(layer2, 16, 16, 8, 12, 4, belt)
     paint_box(layer2, 0, 16, 4, 12, 4, legs)
-    out("models/armor/void_layer_2.png", layer2)
+    out(f"models/armor/{name}_layer_2.png", layer2)
 
 
 # ---------------------------------------------------------------- Vigía del Vacío (zombi, 64x64)
@@ -963,6 +988,97 @@ def gen_abyssal_dragon():
     out("entity/abyssal_dragon_glow.png", glow_layer(img, DRAGON_GLOW))
 
 
+# ---------------------------------------------------------------- ballesteros de las Tierras del Vacío
+def gen_crossbowmen():
+    out("entity/void_crossbowman.png", illager_tex(950, skin=(120, 110, 140), eye=(200, 120, 255, 255), hood=(30, 16, 50, 255),
+                                                   robe=(40, 24, 70), trim=(150, 92, 232, 255), rune=(200, 120, 255, 255),
+                                                   sleeve=(48, 28, 80), legs=(22, 14, 34)))
+    out("entity/crystal_stalker.png", illager_tex(960, skin=(200, 225, 235), eye=(30, 140, 160, 255), hood=(90, 200, 230, 255),
+                                                  robe=(60, 120, 140), trim=(190, 245, 255, 255), rune=(40, 230, 120, 255),
+                                                  sleeve=(70, 140, 160), legs=(30, 60, 70)))
+
+
+# ---------------------------------------------------------------- enemigos de las minas abandonadas
+def gen_mine_mobs():
+    # Minero Perdido (zombi, 64x64): casco amarillo con lámpara, cara sucia, peto vaquero, botas
+    rng = random.Random(1000)
+    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    skin, helmet, denim, shirt, boot = (120, 140, 110), (230, 190, 40), (60, 80, 120), (150, 70, 50), (70, 45, 25)
+
+    def head(f, x, y, fw, fh):
+        if y <= 2:
+            if f == "front" and y == 1 and x in (3, 4):
+                return (255, 250, 200, 255)                                       # lámpara
+            return shade(jitter(rng, helmet, 8), 0.8 if y == 2 else 1.0)
+        if f == "front" and y == 4 and x in (1, 2, 5, 6):
+            return (20, 20, 20, 255) if x in (2, 5) else (230, 230, 230, 255)
+        if f == "front" and y >= 6:
+            return jitter(rng, (90, 80, 70), 10)                                  # barba sucia
+        return jitter(rng, skin, 10) if rng.random() > 0.1 else (60, 55, 50, 255)
+
+    def body(f, x, y, fw, fh):
+        if y < 4 and (f != "front" or x in (0, 1, fw - 2, fw - 1)):
+            return jitter(rng, shirt, 8)
+        return jitter(rng, denim, 8) if not (f == "front" and y == 4 and x in (2, 5)) else (200, 180, 90, 255)
+
+    arm = lambda f, x, y, fw, fh: jitter(rng, skin, 8) if y >= 8 else jitter(rng, shirt, 8)
+    leg = lambda f, x, y, fw, fh: jitter(rng, boot, 6) if y >= 9 else jitter(rng, denim, 8)
+    paint_box(img, 0, 0, 8, 8, 8, head)
+    paint_box(img, 16, 16, 8, 12, 4, body)
+    for u, v in ((40, 16), (32, 48)):
+        paint_box(img, u, v, 4, 12, 4, arm)
+    for u, v in ((0, 16), (16, 48)):
+        paint_box(img, u, v, 4, 12, 4, leg)
+    out("entity/lost_miner.png", img)
+
+    # Tejedora de las Minas (araña, 64x32): gris ceniza con franjas blancas
+    rng = random.Random(1100)
+    img = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+    ash, stripe = (70, 70, 74), (225, 225, 230)
+    striped = lambda f, x, y, fw, fh: jitter(rng, stripe, 6) if (y + x // 3) % 4 == 0 and f != "bottom" else jitter(rng, ash, 10)
+    paint_box(img, 32, 4, 8, 8, 8, with_eyes(rng, ash, (255, 60, 60, 255), 3, (1, 2, 5, 6)))
+    paint_box(img, 0, 0, 6, 6, 6, surface(rng, shade(ash, 0.9), 8))
+    paint_box(img, 0, 12, 10, 8, 12, striped)
+    paint_box(img, 18, 0, 16, 2, 2, lambda f, x, y, fw, fh: jitter(rng, stripe if x % 5 == 0 else ash, 8))
+    out("entity/mine_weaver.png", img)
+
+    # Ánima del Pozo (vex, 32x32): espectro translúcido gris azulado con ojos vacíos
+    rng = random.Random(1200)
+    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    ghost = (170, 200, 215)
+    trans = lambda c, a: c[:3] + (a,)
+
+    def head(f, x, y, fw, fh):
+        if f == "front" and y == 2 and x in (1, 3):
+            return (10, 10, 20, 255)
+        if f == "front" and y == 4 and 1 <= x <= 3:
+            return (30, 40, 50, 230)
+        return trans(jitter(rng, ghost, 10), 200)
+    paint_box(img, 0, 0, 5, 5, 5, head)
+    body = lambda f, x, y, fw, fh: trans(jitter(rng, shade(ghost, 1.0 - y / 14), 10), 170 - y * 12)
+    paint_box(img, 0, 10, 3, 4, 2, body)
+    paint_box(img, 0, 16, 3, 5, 2, body)
+    paint_box(img, 23, 0, 2, 4, 2, body)
+    paint_box(img, 23, 6, 2, 4, 2, body)
+    paint_box(img, 16, 14, 0, 5, 8, lambda f, x, y, fw, fh: trans(jitter(rng, (120, 160, 180), 12), 110))
+    for y in range(5):           # alas: plano de grosor 0, pintar sus caras laterales a mano
+        for x in range(16):
+            img.putpixel((16 + x, 22 + y), trans(jitter(rng, (120, 160, 180), 12), 110 if (x + y) % 4 else 160))
+    out("entity/shaft_wraith.png", img)
+
+    # Limo de Mineral (slime, 64x32): núcleo de piedra con vetas, capa exterior translúcida
+    rng = random.Random(1300)
+    img = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+    ores = [(30, 30, 30), (225, 140, 100), (216, 175, 147), (250, 220, 60)]
+    core = lambda f, x, y, fw, fh: jitter(rng, ores[rng.randrange(4)], 8) if rng.random() < 0.22 else jitter(rng, (120, 120, 120), 12)
+    paint_box(img, 0, 16, 6, 6, 6, core)
+    paint_box(img, 0, 0, 8, 8, 8, lambda f, x, y, fw, fh: jitter(rng, (150, 150, 150), 10)[:3] + (110,))
+    paint_box(img, 32, 0, 2, 2, 2, lambda f, x, y, fw, fh: (20, 20, 20, 255))
+    paint_box(img, 32, 4, 2, 2, 2, lambda f, x, y, fw, fh: (20, 20, 20, 255))
+    paint_box(img, 32, 8, 1, 1, 1, lambda f, x, y, fw, fh: (60, 40, 30, 255))
+    out("entity/ore_slime.png", img)
+
+
 def portal_tex(c1, c2):
     """Textura animada (32 fotogramas) para los bloques de portal."""
     frames = 32
@@ -991,6 +1107,9 @@ if __name__ == "__main__":
     gen_items()
     gen_entities()
     gen_armor()
+    gen_armor("warden", 870, metal=(14, 52, 60), trim=(60, 200, 190), gem=(90, 255, 240, 255), slit=(2, 10, 14, 255))
     gen_watcher()
+    gen_crossbowmen()
+    gen_mine_mobs()
     gen_abyssal_dragon()
     print("Texturas generadas en", os.path.normpath(ROOT))

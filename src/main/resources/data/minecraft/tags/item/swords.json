@@ -3,6 +3,7 @@
   "values": [
     "mimod:void_sword",
     "mimod:wither_sword",
-    "mimod:dragon_sword"
+    "mimod:dragon_sword",
+    "mimod:warden_sword"
   ]
 }

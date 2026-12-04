@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mimod:void_boots"
+    "mimod:void_boots",
+    "mimod:warden_boots"
   ]
 }

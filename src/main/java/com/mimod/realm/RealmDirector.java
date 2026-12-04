@@ -41,7 +41,7 @@ public final class RealmDirector {
     private static final long FIRST_BOSS_DELAY = 1200;      // 1 min tras llegar el primer jugador
     private static final long BOSS_RESPAWN_DELAY = 6000;    // 5 min entre jefes
     private static final long LOST_BOSS_TIMEOUT = 36000;    // 30 min sin encontrar al jefe → se da por perdido
-    private static final int MAX_WYVERNS_NEAR_PLAYER = 2;
+    private static final int MAX_WYVERNS_NEAR_PLAYER = 3;
     private static final int MAX_WYVERNS_TOTAL = 12;
 
     private static boolean hubCheckPending = false;
@@ -90,7 +90,7 @@ public final class RealmDirector {
     // ---------------------------------------------------------------- dragones del vacío
 
     private static void maybeSpawnWyvern(ServerWorld world, ServerPlayerEntity player) {
-        if (world.random.nextFloat() > 0.35F) return;
+        if (world.random.nextFloat() > 0.5F) return;
         if (world.getEntitiesByType(ModEntities.VOID_WYVERN, e -> true).size() >= MAX_WYVERNS_TOTAL) return;
         if (world.getEntitiesByClass(VoidWyvernEntity.class, player.getBoundingBox().expand(64), e -> true).size()
                 >= MAX_WYVERNS_NEAR_PLAYER) return;

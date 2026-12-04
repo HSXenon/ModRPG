@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mimod:void_leggings"
+    "mimod:void_leggings",
+    "mimod:warden_leggings"
   ]
 }

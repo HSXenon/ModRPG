@@ -1,6 +1,8 @@
 package com.mimod.entity;
 
 import com.mimod.DragonRealmMod;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.Block;
@@ -21,6 +23,9 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
+import net.minecraft.potion.Potions;
+import net.minecraft.registry.tag.StructureTags;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.Heightmap;
 
 import java.util.ArrayList;
@@ -60,6 +65,31 @@ public final class ModEntities {
             EntityType.Builder.create(AbyssalDragonEntity::new, SpawnGroup.MONSTER)
                     .dimensions(2.4F, 1.6F).eyeHeight(1.2F).makeFireImmune().maxTrackingRange(10), 0x14081F, 0xD23CFF);
 
+    public static final EntityType<RealmCrossbowmanEntity> VOID_CROSSBOWMAN = register("void_crossbowman",
+            EntityType.Builder.<RealmCrossbowmanEntity>create((type, world) -> new RealmCrossbowmanEntity(type, world, 0.4F, null), SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.95F).passengerAttachments(2.0F).vehicleAttachment(-0.6F).maxTrackingRange(8), 0x2A1848, 0x9C6BFF);
+
+    public static final EntityType<RealmCrossbowmanEntity> CRYSTAL_STALKER = register("crystal_stalker",
+            EntityType.Builder.<RealmCrossbowmanEntity>create((type, world) -> new RealmCrossbowmanEntity(type, world, 0.25F, Potions.POISON), SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.95F).passengerAttachments(2.0F).vehicleAttachment(-0.6F).maxTrackingRange(8), 0xBFEAF5, 0x2F8F9D);
+
+    // ---------------------------------------------------------------- minas abandonadas (mundo normal)
+    public static final EntityType<LostMinerEntity> LOST_MINER = register("lost_miner",
+            EntityType.Builder.create(LostMinerEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.95F).eyeHeight(1.74F).maxTrackingRange(8), 0x6B5236, 0xF0C232);
+
+    public static final EntityType<MineWeaverEntity> MINE_WEAVER = register("mine_weaver",
+            EntityType.Builder.create(MineWeaverEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(1.4F, 0.9F).eyeHeight(0.65F).maxTrackingRange(8), 0x4A4A4A, 0xE8E8E8);
+
+    public static final EntityType<ShaftWraithEntity> SHAFT_WRAITH = register("shaft_wraith",
+            EntityType.Builder.create(ShaftWraithEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.4F, 0.8F).eyeHeight(0.51875F).maxTrackingRange(8).makeFireImmune(), 0x9FB6C0, 0x3D4F57);
+
+    public static final EntityType<OreSlimeEntity> ORE_SLIME = register("ore_slime",
+            EntityType.Builder.create(OreSlimeEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.52F, 0.52F).eyeHeight(0.325F).maxTrackingRange(10), 0x6F6F6F, 0xD8AF93);
+
     // ---------------------------------------------------------------- fauna
     public static final EntityType<VoidBisonEntity> VOID_BISON = register("void_bison",
             EntityType.Builder.create(VoidBisonEntity::new, SpawnGroup.CREATURE)
@@ -90,6 +120,15 @@ public final class ModEntities {
         SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
     }
 
+    /** Solo dentro de las piezas de una mina abandonada, bajo tierra y a oscuras. */
+    private static <T extends MobEntity> void mineshaftSpawn(EntityType<T> type) {
+        SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
+                (t, world, reason, pos, random) -> world.getDifficulty() != Difficulty.PEACEFUL
+                        && !world.isSkyVisible(pos) && HostileEntity.isSpawnDark(world, pos, random)
+                        && MobEntity.canMobSpawn(t, world, reason, pos, random)
+                        && world.toServerWorld().getStructureAccessor().getStructureContaining(pos, StructureTags.MINESHAFT).hasChildren());
+    }
+
     public static void init() {
         FabricDefaultAttributeRegistry.register(DRAGON_KNIGHT, DragonKnightEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(VOID_SORCERER, VoidSorcererEntity.createAttributes());
@@ -101,7 +140,20 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(ASH_FOWL, ChickenEntity.createChickenAttributes());
         FabricDefaultAttributeRegistry.register(CRYSTAL_HARE, RabbitEntity.createRabbitAttributes());
 
+        FabricDefaultAttributeRegistry.register(VOID_CROSSBOWMAN, RealmCrossbowmanEntity.createAttributes(32.0, 0.33));
+        FabricDefaultAttributeRegistry.register(CRYSTAL_STALKER, RealmCrossbowmanEntity.createAttributes(26.0, 0.38));
+        FabricDefaultAttributeRegistry.register(LOST_MINER, LostMinerEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(MINE_WEAVER, MineWeaverEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(SHAFT_WRAITH, ShaftWraithEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ORE_SLIME, HostileEntity.createHostileAttributes());
+
         monsterSpawn(VOID_WATCHER);
+        monsterSpawn(VOID_CROSSBOWMAN);
+        monsterSpawn(CRYSTAL_STALKER);
+        for (EntityType<? extends MobEntity> type : List.of(LOST_MINER, MINE_WEAVER, SHAFT_WRAITH, ORE_SLIME)) {
+            mineshaftSpawn(type);
+            BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.MONSTER, type, 25, 1, 2);
+        }
         monsterSpawn(ABYSSAL_DRAGON);
         faunaSpawn(VOID_BISON);
         faunaSpawn(ASH_FOWL);
