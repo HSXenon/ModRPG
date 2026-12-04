@@ -1,0 +1,15 @@
+{
+  "block.mimod.dragon_portal": "Dragon Realm Portal",
+  "entity.mimod.dragon_knight": "Dragon Knight",
+  "entity.mimod.void_sorcerer": "Void Sorcerer",
+  "entity.mimod.void_wyvern": "Void Wyvern",
+  "item.mimod.dragon_knight_spawn_egg": "Dragon Knight Spawn Egg",
+  "item.mimod.void_sorcerer_spawn_egg": "Void Sorcerer Spawn Egg",
+  "item.mimod.void_wyvern_spawn_egg": "Void Wyvern Spawn Egg",
+  "message.mimod.boss_spawned": "%s has awakened in the Dragon Realm!",
+  "message.mimod.boss_defeated": "%s has been defeated. Another foe will appear soon...",
+  "message.mimod.boss_defeated_dragon_next": "%s has been defeated. The Ender Dragon approaches...",
+  "message.mimod.dragon_spawned": "The Ender Dragon has arrived in the Dragon Realm!",
+  "message.mimod.dragon_defeated": "The Ender Dragon has fallen! The cycle begins again.",
+  "message.mimod.dragon_knight.enraged": "The Dragon Knight is enraged and calls its dragons!"
+}

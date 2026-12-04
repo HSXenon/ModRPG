@@ -1,4 +1,4 @@
-package com.mimod.portal;
+package com.mimod.realm;
 
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryWrapper;
@@ -15,14 +15,22 @@ import java.util.UUID;
  * Datos guardados del Dragon Realm (en el overworld, archivo data/mimod_realm.dat):
  * - Por qué portal del overworld entró cada jugador, para devolverlo ahí.
  * - Altura de la plataforma de llegada.
- * - Cuántos jefes se han derrotado (para invocar a la Ender Dragon).
+ * - Progresión de jefes: etapa actual, jefe vivo y cuándo aparece el siguiente.
  */
 public class RealmState extends PersistentState {
     private static final String ID = "mimod_realm";
 
+    /** Etapas de la progresión de jefes. */
+    public static final int STAGE_KNIGHT = 0;
+    public static final int STAGE_SORCERER = 1;
+    public static final int STAGE_DRAGON = 2;
+
     private final Map<UUID, BlockPos> returnPositions = new HashMap<>();
     private int hubY = Integer.MIN_VALUE;
-    private int bossesDefeated = 0;
+    private int stage = STAGE_KNIGHT;
+    private @Nullable UUID activeBoss = null;
+    private long activeBossSince = 0;
+    private long nextBossTick = -1;
 
     public static final PersistentState.Type<RealmState> TYPE =
             new PersistentState.Type<>(RealmState::new, RealmState::fromNbt, null);
@@ -41,7 +49,10 @@ public class RealmState extends PersistentState {
             }
         }
         if (nbt.contains("HubY")) state.hubY = nbt.getInt("HubY");
-        state.bossesDefeated = nbt.getInt("BossesDefeated");
+        state.stage = nbt.getInt("Stage");
+        if (nbt.containsUuid("ActiveBoss")) state.activeBoss = nbt.getUuid("ActiveBoss");
+        state.activeBossSince = nbt.getLong("ActiveBossSince");
+        state.nextBossTick = nbt.contains("NextBossTick") ? nbt.getLong("NextBossTick") : -1;
         return state;
     }
 
@@ -51,7 +62,10 @@ public class RealmState extends PersistentState {
         returnPositions.forEach((uuid, pos) -> returns.putLong(uuid.toString(), pos.asLong()));
         nbt.put("Returns", returns);
         if (hubY != Integer.MIN_VALUE) nbt.putInt("HubY", hubY);
-        nbt.putInt("BossesDefeated", bossesDefeated);
+        nbt.putInt("Stage", stage);
+        if (activeBoss != null) nbt.putUuid("ActiveBoss", activeBoss);
+        nbt.putLong("ActiveBossSince", activeBossSince);
+        nbt.putLong("NextBossTick", nextBossTick);
         return nbt;
     }
 
@@ -77,12 +91,36 @@ public class RealmState extends PersistentState {
         markDirty();
     }
 
-    public int getBossesDefeated() {
-        return bossesDefeated;
+    public int getStage() {
+        return stage;
     }
 
-    public void setBossesDefeated(int value) {
-        bossesDefeated = value;
+    public void setStage(int stage) {
+        this.stage = stage;
+        markDirty();
+    }
+
+    public @Nullable UUID getActiveBoss() {
+        return activeBoss;
+    }
+
+    public long getActiveBossSince() {
+        return activeBossSince;
+    }
+
+    public void setActiveBoss(@Nullable UUID uuid, long now) {
+        activeBoss = uuid;
+        activeBossSince = now;
+        markDirty();
+    }
+
+    /** -1 = todavía no programado. */
+    public long getNextBossTick() {
+        return nextBossTick;
+    }
+
+    public void setNextBossTick(long tick) {
+        nextBossTick = tick;
         markDirty();
     }
 }

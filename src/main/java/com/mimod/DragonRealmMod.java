@@ -1,6 +1,8 @@
 package com.mimod;
 
+import com.mimod.entity.ModEntities;
 import com.mimod.portal.PortalShape;
+import com.mimod.realm.RealmDirector;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -41,6 +43,8 @@ public class DragonRealmMod implements ModInitializer {
     @Override
     public void onInitialize() {
         ModBlocks.init();
+        ModEntities.init();
+        RealmDirector.init();
         registerPortalIgnition();
         registerDragonReward();
     }

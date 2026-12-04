@@ -2,6 +2,7 @@ package com.mimod.portal;
 
 import com.mimod.DragonRealmMod;
 import com.mimod.ModBlocks;
+import com.mimod.realm.RealmState;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;

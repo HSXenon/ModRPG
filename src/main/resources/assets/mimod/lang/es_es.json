@@ -1,0 +1,15 @@
+{
+  "block.mimod.dragon_portal": "Portal del Reino Dragón",
+  "entity.mimod.dragon_knight": "Caballero Dracónico",
+  "entity.mimod.void_sorcerer": "Hechicero del Vacío",
+  "entity.mimod.void_wyvern": "Dragón del Vacío",
+  "item.mimod.dragon_knight_spawn_egg": "Huevo de Caballero Dracónico",
+  "item.mimod.void_sorcerer_spawn_egg": "Huevo de Hechicero del Vacío",
+  "item.mimod.void_wyvern_spawn_egg": "Huevo de Dragón del Vacío",
+  "message.mimod.boss_spawned": "¡%s ha despertado en el Reino Dragón!",
+  "message.mimod.boss_defeated": "%s ha sido derrotado. Otro enemigo aparecerá pronto...",
+  "message.mimod.boss_defeated_dragon_next": "%s ha sido derrotado. La Ender Dragon se acerca...",
+  "message.mimod.dragon_spawned": "¡La Ender Dragon ha llegado al Reino Dragón!",
+  "message.mimod.dragon_defeated": "¡La Ender Dragon ha caído! El ciclo vuelve a empezar.",
+  "message.mimod.dragon_knight.enraged": "¡El Caballero Dracónico entra en furia y llama a sus dragones!"
+}
