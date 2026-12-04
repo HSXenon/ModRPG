@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "axis=x": { "model": "mimod:block/dragon_portal_ns" },
+    "axis=z": { "model": "mimod:block/dragon_portal_ew" }
+  }
+}
