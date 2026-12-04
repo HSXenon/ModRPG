@@ -10,8 +10,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.boss.BossBar;
-import net.minecraft.entity.boss.ServerBossBar;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.boss.dragon.phase.PhaseType;
 import net.minecraft.entity.mob.MobEntity;
@@ -35,7 +33,6 @@ import java.util.UUID;
  *  - Progresión de jefes: Caballero Dracónico → Hechicero del Vacío → Titán del Vacío (en las Tierras del Vacío)
  *    → Ender Dragon (en el Dragon Realm) → vuelta a empezar.
  *    Solo hay un jefe a la vez; tras derrotarlo, el siguiente aparece a los {@link #BOSS_RESPAWN_DELAY} ticks.
- *  - Barra de jefe para la Ender Dragon (fuera del End vanilla no tiene).
  */
 public final class RealmDirector {
     private RealmDirector() {}
@@ -46,9 +43,6 @@ public final class RealmDirector {
     private static final long LOST_BOSS_TIMEOUT = 36000;    // 30 min sin encontrar al jefe → se da por perdido
     private static final int MAX_WYVERNS_NEAR_PLAYER = 2;
     private static final int MAX_WYVERNS_TOTAL = 12;
-
-    private static final ServerBossBar DRAGON_BAR = new ServerBossBar(
-            Text.translatable("entity.minecraft.ender_dragon"), BossBar.Color.PINK, BossBar.Style.PROGRESS);
 
     private static boolean hubCheckPending = false;
 
@@ -61,7 +55,6 @@ public final class RealmDirector {
 
     private static void tick(ServerWorld world) {
         RealmState state = RealmState.get(world.getServer());
-        if (world.getTime() % 10 == 0) updateDragonBar(world, state);
         if (world.getTime() % CHECK_INTERVAL != 0) return;
 
         if (hubCheckPending && world.getRegistryKey().equals(DragonRealmMod.DRAGON_REALM)) {
@@ -192,23 +185,6 @@ public final class RealmDirector {
             state.setNextBossTick(now + FIRST_BOSS_DELAY);
         }
         // UNLOADED_TO_CHUNK / UNLOADED_WITH_PLAYER: sigue vivo en el mundo, no se hace nada.
-    }
-
-    private static void updateDragonBar(ServerWorld world, RealmState state) {
-        UUID active = state.getActiveBoss();
-        if (active != null && world.getEntity(active) instanceof EnderDragonEntity dragon && dragon.isAlive()) {
-            DRAGON_BAR.setPercent(dragon.getHealth() / dragon.getMaxHealth());
-            for (ServerPlayerEntity player : world.getPlayers()) {
-                if (player.squaredDistanceTo(dragon) < 192 * 192) DRAGON_BAR.addPlayer(player);
-                else DRAGON_BAR.removePlayer(player);
-            }
-            // Quita la barra a quien haya salido de la dimensión.
-            for (ServerPlayerEntity player : List.copyOf(DRAGON_BAR.getPlayers())) {
-                if (player.getServerWorld() != world) DRAGON_BAR.removePlayer(player);
-            }
-        } else if (!DRAGON_BAR.getPlayers().isEmpty()) {
-            DRAGON_BAR.clearPlayers();
-        }
     }
 
     private static boolean isModDimension(ServerWorld world) {

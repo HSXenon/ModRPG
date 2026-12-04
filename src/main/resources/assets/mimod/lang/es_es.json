@@ -53,5 +53,19 @@
   "block.mimod.draconic_obsidian": "Obsidiana dracónica",
   "item.mimod.dragon_heart": "Corazón del dragón",
   "item.mimod.dragon_sword": "Espada del dragón",
-  "tooltip.mimod.dragon_sword": "+30 % de daño a enemigos de las Tierras del Vacío"
+  "tooltip.mimod.dragon_sword": "+30 % de daño a enemigos de las Tierras del Vacío",
+  "item.mimod.wooden_hammer": "Mazo de madera",
+  "item.mimod.stone_hammer": "Mazo de piedra",
+  "item.mimod.iron_hammer": "Mazo de hierro",
+  "item.mimod.golden_hammer": "Mazo de oro",
+  "item.mimod.diamond_hammer": "Mazo de diamante",
+  "item.mimod.netherite_hammer": "Mazo de netherita",
+  "item.mimod.void_hammer": "Mazo del Vacío",
+  "item.mimod.wither_hammer": "Mazo del Wither",
+  "item.mimod.dragon_hammer": "Mazo del Dragón",
+  "entity.mimod.void_watcher": "Vigía del Vacío",
+  "item.mimod.void_watcher_spawn_egg": "Huevo de Vigía del Vacío",
+  "entity.mimod.abyssal_dragon": "Dragón Abisal",
+  "item.mimod.abyssal_dragon_spawn_egg": "Huevo de Dragón Abisal",
+  "tooltip.mimod.hammer": "Rompe 3x3 (agáchate para romper solo 1)"
 }

@@ -6,14 +6,12 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.EvokerEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -33,8 +31,6 @@ import org.jetbrains.annotations.Nullable;
  *  - Levitación: lanza por los aires a los jugadores cercanos.
  */
 public class VoidSorcererEntity extends EvokerEntity {
-    private final BossBarSupport bossBar = new BossBarSupport("entity.mimod.void_sorcerer", Formatting.LIGHT_PURPLE, BossBar.Color.PINK);
-
     private int fireballCooldown = 60;
     private int blinkCooldown = 200;
     private int levitationCooldown = 160;
@@ -66,7 +62,6 @@ public class VoidSorcererEntity extends EvokerEntity {
     @Override
     protected void mobTick() {
         super.mobTick();
-        bossBar.update(this);
         if (!(getWorld() instanceof ServerWorld world)) return;
 
         if (fireballCooldown > 0) fireballCooldown--;
@@ -122,17 +117,5 @@ public class VoidSorcererEntity extends EvokerEntity {
         boolean hurt = super.damage(source, amount);
         if (hurt && !getWorld().isClient && isAlive() && random.nextFloat() < 0.3F) blink();
         return hurt;
-    }
-
-    @Override
-    public void onStartedTrackingBy(ServerPlayerEntity player) {
-        super.onStartedTrackingBy(player);
-        bossBar.add(player);
-    }
-
-    @Override
-    public void onStoppedTrackingBy(ServerPlayerEntity player) {
-        super.onStoppedTrackingBy(player);
-        bossBar.remove(player);
     }
 }

@@ -15,6 +15,8 @@ import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.PickaxeItem;
 import net.minecraft.item.SwordItem;
+import net.minecraft.item.ToolMaterial;
+import net.minecraft.item.ToolMaterials;
 import net.minecraft.loot.LootPool;
 import net.minecraft.loot.entry.ItemEntry;
 import net.minecraft.loot.function.SetCountLootFunction;
@@ -72,6 +74,20 @@ public final class ModItems {
             new Item.Settings().rarity(Rarity.EPIC).fireproof()
                     .attributeModifiers(SwordItem.createAttributeModifiers(ModToolMaterials.DRAGON, 3, -2.4F))));
 
+    // ---------------------------------------------------------------- mazos (3x3)
+    public static final List<Item> HAMMERS = List.of(
+            hammer("wooden", ToolMaterials.WOOD, false), hammer("stone", ToolMaterials.STONE, false),
+            hammer("iron", ToolMaterials.IRON, false), hammer("golden", ToolMaterials.GOLD, false),
+            hammer("diamond", ToolMaterials.DIAMOND, false), hammer("netherite", ToolMaterials.NETHERITE, true),
+            hammer("void", ModToolMaterials.VOID, false), hammer("wither", ModToolMaterials.WITHER, true),
+            hammer("dragon", ModToolMaterials.DRAGON, true));
+
+    private static Item hammer(String material, ToolMaterial toolMaterial, boolean fireproof) {
+        Item.Settings settings = new Item.Settings();
+        if (fireproof) settings.fireproof();
+        return register(material + "_hammer", new HammerItem(toolMaterial, settings));
+    }
+
     private static Item armor(ArmorItem.Type type) {
         return new VoidArmorItem(VOID_ARMOR_MATERIAL, type,
                 new Item.Settings().maxDamage(type.getMaxDamage(VOID_DURABILITY)));
@@ -99,12 +115,14 @@ public final class ModItems {
                         entries.add(VOID_BOOTS);
                         entries.add(WITHER_SWORD);
                         entries.add(DRAGON_SWORD);
+                        HAMMERS.forEach(entries::add);
                         for (Block block : ModBlocks.WITH_ITEMS) entries.add(block);
                         for (Item egg : ModEntities.SPAWN_EGGS) entries.add(egg);
                     })
                     .build());
 
     public static void init() {
+        HammerItem.registerAreaMining();
         // El Wither suelta 1-2 Esencias del Wither.
         LootTableEvents.MODIFY.register((key, builder, source, registries) -> {
             if (source.isBuiltin() && key.equals(EntityType.WITHER.getLootTableId())) {

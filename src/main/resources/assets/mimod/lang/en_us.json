@@ -53,5 +53,19 @@
   "block.mimod.draconic_obsidian": "Draconic Obsidian",
   "item.mimod.dragon_heart": "Dragon Heart",
   "item.mimod.dragon_sword": "Dragon Sword",
-  "tooltip.mimod.dragon_sword": "+30% damage to Void Lands enemies"
+  "tooltip.mimod.dragon_sword": "+30% damage to Void Lands enemies",
+  "item.mimod.wooden_hammer": "Wooden Hammer",
+  "item.mimod.stone_hammer": "Stone Hammer",
+  "item.mimod.iron_hammer": "Iron Hammer",
+  "item.mimod.golden_hammer": "Golden Hammer",
+  "item.mimod.diamond_hammer": "Diamond Hammer",
+  "item.mimod.netherite_hammer": "Netherite Hammer",
+  "item.mimod.void_hammer": "Void Hammer",
+  "item.mimod.wither_hammer": "Wither Hammer",
+  "item.mimod.dragon_hammer": "Dragon Hammer",
+  "entity.mimod.void_watcher": "Void Watcher",
+  "item.mimod.void_watcher_spawn_egg": "Void Watcher Spawn Egg",
+  "entity.mimod.abyssal_dragon": "Abyssal Dragon",
+  "item.mimod.abyssal_dragon_spawn_egg": "Abyssal Dragon Spawn Egg",
+  "tooltip.mimod.hammer": "Breaks 3x3 (sneak to break just 1)"
 }

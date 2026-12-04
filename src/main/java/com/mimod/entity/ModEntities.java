@@ -8,6 +8,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnLocationTypes;
 import net.minecraft.entity.SpawnRestriction;
+import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.ChickenEntity;
 import net.minecraft.entity.passive.CowEntity;
@@ -51,6 +52,14 @@ public final class ModEntities {
             EntityType.Builder.create(VoidTitanEntity::new, SpawnGroup.MONSTER)
                     .dimensions(1.95F, 2.2F).maxTrackingRange(12).makeFireImmune(), 0x24202F, 0xBE5AFF);
 
+    public static final EntityType<VoidWatcherEntity> VOID_WATCHER = register("void_watcher",
+            EntityType.Builder.create(VoidWatcherEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.95F).eyeHeight(1.74F).maxTrackingRange(8), 0x3A1E60, 0x6EE6FA);
+
+    public static final EntityType<AbyssalDragonEntity> ABYSSAL_DRAGON = register("abyssal_dragon",
+            EntityType.Builder.create(AbyssalDragonEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(2.4F, 1.6F).eyeHeight(1.2F).makeFireImmune().maxTrackingRange(10), 0x14081F, 0xD23CFF);
+
     // ---------------------------------------------------------------- fauna
     public static final EntityType<VoidBisonEntity> VOID_BISON = register("void_bison",
             EntityType.Builder.create(VoidBisonEntity::new, SpawnGroup.CREATURE)
@@ -77,15 +86,23 @@ public final class ModEntities {
                 (t, world, reason, pos, random) -> world.getBlockState(pos.down()).isIn(FAUNA_SPAWNABLE_ON));
     }
 
+    private static <T extends HostileEntity> void monsterSpawn(EntityType<T> type) {
+        SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
+    }
+
     public static void init() {
         FabricDefaultAttributeRegistry.register(DRAGON_KNIGHT, DragonKnightEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(VOID_SORCERER, VoidSorcererEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(VOID_WYVERN, VoidWyvernEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(VOID_TITAN, VoidTitanEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(VOID_WATCHER, VoidWatcherEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ABYSSAL_DRAGON, AbyssalDragonEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(VOID_BISON, CowEntity.createCowAttributes());
         FabricDefaultAttributeRegistry.register(ASH_FOWL, ChickenEntity.createChickenAttributes());
         FabricDefaultAttributeRegistry.register(CRYSTAL_HARE, RabbitEntity.createRabbitAttributes());
 
+        monsterSpawn(VOID_WATCHER);
+        monsterSpawn(ABYSSAL_DRAGON);
         faunaSpawn(VOID_BISON);
         faunaSpawn(ASH_FOWL);
         faunaSpawn(CRYSTAL_HARE);

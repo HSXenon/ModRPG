@@ -34,10 +34,20 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.biome.Biome;
 
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.network.ClientConnection;
+import net.minecraft.network.NetworkSide;
+import net.minecraft.server.network.ConnectedClientData;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.world.GameMode;
+
 import java.util.List;
+import java.util.UUID;
 import java.util.Set;
 
 public class ModGameTests implements FabricGameTest {
@@ -156,7 +166,7 @@ public class ModGameTests implements FabricGameTest {
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 100)
     public void allModCreaturesSpawnAndSurvive(TestContext ctx) {
         List<EntityType<? extends MobEntity>> types = List.of(ModEntities.DRAGON_KNIGHT, ModEntities.VOID_SORCERER,
-                ModEntities.VOID_WYVERN, ModEntities.VOID_TITAN, ModEntities.VOID_BISON, ModEntities.ASH_FOWL, ModEntities.CRYSTAL_HARE);
+                ModEntities.VOID_WYVERN, ModEntities.VOID_TITAN, ModEntities.VOID_WATCHER, ModEntities.ABYSSAL_DRAGON, ModEntities.VOID_BISON, ModEntities.ASH_FOWL, ModEntities.CRYSTAL_HARE);
         List<MobEntity> mobs = types.stream().map(t -> (MobEntity) ctx.spawnMob(t, new BlockPos(2, 2, 2))).toList();
         ctx.runAtTick(60, () -> {
             for (MobEntity mob : mobs) ctx.assertTrue(mob.isAlive(), mob.getType() + " murió o desapareció");
@@ -269,6 +279,75 @@ public class ModGameTests implements FabricGameTest {
                 .stream().mapToInt(e -> e.getStack().getCount()).sum();
         ctx.assertTrue(hearts == 1, "Corazones soltados: " + hearts);
         ctx.complete();
+    }
+
+    /**
+     * Jugador de prueba en supervivencia, encima de (1, y, 1) mirando hacia abajo. El de vanilla
+     * (createMockCreativeServerPlayerInWorld) siempre dice ser creativo. Hay que quitarlo con {@link #removePlayer}.
+     */
+    private static ServerPlayerEntity survivalPlayer(TestContext ctx, double y) {
+        ServerWorld world = ctx.getWorld();
+        var data = ConnectedClientData.createDefault(new GameProfile(UUID.randomUUID(), "test-survival-player"), false);
+        ServerPlayerEntity player = new ServerPlayerEntity(world.getServer(), world, data.gameProfile(), data.syncedOptions());
+        ClientConnection connection = new ClientConnection(NetworkSide.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        world.getServer().getPlayerManager().onPlayerConnect(connection, player, data);
+        player.changeGameMode(GameMode.SURVIVAL);
+        Vec3d pos = ctx.getAbsolute(new Vec3d(1.5, y, 1.5));
+        player.teleport(world, pos.x, pos.y, pos.z, 0, 90);
+        return player;
+    }
+
+    private static void removePlayer(TestContext ctx, ServerPlayerEntity player) {
+        ctx.getWorld().getServer().getPlayerManager().remove(player);
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void hammerBreaks3x3UnlessSneaking(TestContext ctx) {
+        for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) {
+            ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+            ctx.setBlockState(new BlockPos(x, 0, z), Blocks.STONE);
+        }
+        ctx.setBlockState(new BlockPos(0, 1, 0), Blocks.DIRT);  // no es de pico: no se rompe
+        var player = survivalPlayer(ctx, 3.0);
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(ModItems.HAMMERS.get(2))); // hierro
+        player.interactionManager.tryBreakBlock(ctx.getAbsolutePos(new BlockPos(1, 1, 1)));
+        int broken = 0;
+        for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) if (ctx.getBlockState(new BlockPos(x, 1, z)).isAir()) broken++;
+        ctx.assertTrue(broken == 8 && ctx.getBlockState(new BlockPos(0, 1, 0)).isOf(Blocks.DIRT), "Bloques rotos con el mazo: " + broken);
+        ctx.assertTrue(player.getMainHandStack().getDamage() == 8, "Desgaste del mazo: " + player.getMainHandStack().getDamage());
+
+        player.setSneaking(true);
+        player.interactionManager.tryBreakBlock(ctx.getAbsolutePos(new BlockPos(1, 0, 1)));
+        ctx.assertTrue(ctx.getBlockState(new BlockPos(1, 0, 1)).isAir() && ctx.getBlockState(new BlockPos(0, 0, 1)).isOf(Blocks.STONE),
+                "Agachado solo debe romper 1 bloque");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void hammersExistForEveryMaterial(TestContext ctx) {
+        ctx.assertTrue(ModItems.HAMMERS.size() == 9, "Mazos: " + ModItems.HAMMERS.size());
+        var recipes = ctx.getWorld().getRecipeManager();
+        for (Item hammer : ModItems.HAMMERS) {
+            ctx.assertTrue(recipes.get(Registries.ITEM.getId(hammer)).isPresent(), "Falta la receta de " + hammer);
+        }
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 100)
+    public void watcherGazeAppliesFatigueAndSlowness(TestContext ctx) {
+        var watcher = ctx.spawnMob(ModEntities.VOID_WATCHER, new BlockPos(1, 2, 4));
+        var player = survivalPlayer(ctx, 2.0);
+        player.setPitch(0);
+        ctx.addInstantFinalTask(() -> {
+            var fatigue = player.getStatusEffect(net.minecraft.entity.effect.StatusEffects.MINING_FATIGUE);
+            var slowness = player.getStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS);
+            ctx.assertTrue(fatigue != null && fatigue.getDuration() > 20 * 25 && fatigue.getAmplifier() == 0, "Fatiga minera: " + fatigue);
+            ctx.assertTrue(slowness != null && slowness.getDuration() <= 20 * 10 && slowness.getAmplifier() == 0, "Lentitud I: " + slowness);
+            ctx.assertTrue(watcher.isAlive(), "El vigía murió");
+            removePlayer(ctx, player);
+        });
     }
 
     private static double attack(Item item) {

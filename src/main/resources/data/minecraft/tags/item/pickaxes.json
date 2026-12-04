@@ -1,6 +1,15 @@
 {
   "replace": false,
   "values": [
-    "mimod:void_pickaxe"
+    "mimod:void_pickaxe",
+    "mimod:wooden_hammer",
+    "mimod:stone_hammer",
+    "mimod:iron_hammer",
+    "mimod:golden_hammer",
+    "mimod:diamond_hammer",
+    "mimod:netherite_hammer",
+    "mimod:void_hammer",
+    "mimod:wither_hammer",
+    "mimod:dragon_hammer"
   ]
 }

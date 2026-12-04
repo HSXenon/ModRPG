@@ -7,7 +7,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -16,7 +15,6 @@ import net.minecraft.entity.mob.WitherSkeletonEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -40,8 +38,6 @@ import org.jetbrains.annotations.Nullable;
 public class DragonKnightEntity extends WitherSkeletonEntity {
     private static final int CHARGE_COOLDOWN = 160;
     private static final int SHOCKWAVE_COOLDOWN = 200;
-
-    private final BossBarSupport bossBar = new BossBarSupport("entity.mimod.dragon_knight", Formatting.DARK_PURPLE, BossBar.Color.PURPLE);
 
     private int chargeCooldown = 80;
     private int shockwaveCooldown = 120;
@@ -84,7 +80,6 @@ public class DragonKnightEntity extends WitherSkeletonEntity {
     @Override
     protected void mobTick() {
         super.mobTick();
-        bossBar.update(this);
         if (!(getWorld() instanceof ServerWorld world)) return;
 
         if (!enraged && getHealth() < getMaxHealth() / 2) enrage(world);
@@ -123,7 +118,7 @@ public class DragonKnightEntity extends WitherSkeletonEntity {
         addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, StatusEffectInstance.INFINITE, 1));
         addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, StatusEffectInstance.INFINITE, 0));
         BossAbilities.summonWyverns(this, world, 2);
-        for (ServerPlayerEntity player : bossBar.players()) {
+        for (var player : BossAbilities.playersAround(this, world, 32.0)) {
             player.sendMessage(Text.translatable("message.mimod.dragon_knight.enraged").formatted(Formatting.RED), true);
         }
     }
@@ -138,18 +133,6 @@ public class DragonKnightEntity extends WitherSkeletonEntity {
         // No recibe daño de caída tras sus embestidas.
         if (source.isOf(net.minecraft.entity.damage.DamageTypes.FALL)) return false;
         return super.damage(source, amount);
-    }
-
-    @Override
-    public void onStartedTrackingBy(ServerPlayerEntity player) {
-        super.onStartedTrackingBy(player);
-        bossBar.add(player);
-    }
-
-    @Override
-    public void onStoppedTrackingBy(ServerPlayerEntity player) {
-        super.onStoppedTrackingBy(player);
-        bossBar.remove(player);
     }
 
     @Override

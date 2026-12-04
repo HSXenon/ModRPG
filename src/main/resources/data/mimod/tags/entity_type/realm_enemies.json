@@ -4,6 +4,8 @@
     "mimod:dragon_knight",
     "mimod:void_sorcerer",
     "mimod:void_wyvern",
-    "mimod:void_titan"
+    "mimod:void_titan",
+    "mimod:void_watcher",
+    "mimod:abyssal_dragon"
   ]
 }

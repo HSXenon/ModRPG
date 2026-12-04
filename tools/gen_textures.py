@@ -414,6 +414,51 @@ HEART = [
 ]
 
 
+def hammer_sprite(pal):
+    """Mazo en diagonal: mango de abajo-izquierda al centro y cabeza perpendicular arriba a la derecha."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    handle = pal.get("H", (110, 80, 45, 255))
+    for y in range(16):
+        for x in range(16):
+            # distancia a la recta x + y = 16 (diagonal del mango), entre (1, 15) y (9, 7)
+            if abs(x + y - 15) <= 1 and 1 <= x <= 9:
+                c = shade(handle, 0.7 if x + y == 16 else 1.0)
+                img.putpixel((x, y), shade(c, 0.85) if x % 3 == 0 else c)
+    cx, cy = 9.6, 5.6
+    head = {}
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            u, v = (dx + dy) / math.sqrt(2), (dx - dy) / math.sqrt(2)
+            if abs(u) <= 5.4 and abs(v) <= 3.3:
+                head[(x, y)] = (u, v)
+    for (x, y), (u, v) in head.items():
+        edge = any((x + ox, y + oy) not in head for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        if edge:
+            c = pal["O"]
+        elif abs(u) < 0.8 and "P" in pal:
+            c = pal["P"]
+        elif v > 1.0:
+            c = pal["A"]
+        elif v < -1.0:
+            c = pal["D"]
+        else:
+            c = pal["L"]
+        img.putpixel((x, y), c)
+    return img
+
+
+HAMMER_PALETTES = {
+    "wooden": {"O": (60, 40, 20, 255), "L": (150, 110, 60, 255), "A": (190, 150, 90, 255), "D": (105, 75, 40, 255)},
+    "stone": {"O": (45, 45, 45, 255), "L": (125, 125, 125, 255), "A": (165, 165, 165, 255), "D": (90, 90, 90, 255)},
+    "iron": {"O": (70, 70, 70, 255), "L": (210, 210, 210, 255), "A": (250, 250, 250, 255), "D": (160, 160, 160, 255)},
+    "golden": {"O": (120, 70, 10, 255), "L": (250, 210, 60, 255), "A": (255, 250, 160, 255), "D": (210, 150, 20, 255)},
+    "diamond": {"O": (15, 60, 60, 255), "L": (75, 215, 200, 255), "A": (180, 255, 245, 255), "D": (40, 160, 150, 255)},
+    "netherite": {"O": (25, 20, 25, 255), "L": (75, 65, 75, 255), "A": (115, 100, 110, 255), "D": (50, 42, 50, 255),
+                  "H": (60, 45, 40, 255)},
+}
+
+
 def shift(art, dy):
     blank = "." * 16
     rows = ([blank] * dy + list(art))[:16]
@@ -440,6 +485,11 @@ def gen_items():
               "D": (120, 14, 24, 255), "H": (70, 40, 20, 255), "G": (240, 190, 60, 255), "P": (190, 90, 255, 255)}
     out(i + "dragon_sword.png", item_from_art(SWORD, dragon))
     out(i + "dragon_heart.png", item_from_art(HEART, dragon))
+    for name, pal in HAMMER_PALETTES.items():
+        out(i + name + "_hammer.png", hammer_sprite(pal))
+    out(i + "void_hammer.png", hammer_sprite(void))
+    out(i + "wither_hammer.png", hammer_sprite(wither))
+    out(i + "dragon_hammer.png", hammer_sprite(dict(dragon, P=dragon["G"])))
 
 
 # ------------------------------------------------------------------------------------------- cajas UV
@@ -566,34 +616,7 @@ def gen_entities():
     paint_box(img, 0, 0, 7, 3, 5, with_eyes(rng, b, (120, 255, 120, 255), 1, (1, 5)))
     out(e + "void_wyvern.png", img)
 
-    # Titán del Vacío (modelo de devastador, 128x128)
-    rng = random.Random(400)
-    img = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-    hide = (36, 30, 48)
-    crack = (190, 90, 255, 255)
-
-    def cracked(f, x, y, fw, fh):
-        n = math.sin(x * 0.9 + y * 0.35) + math.sin(y * 0.8 - x * 0.3)
-        if abs(n) < 0.12:
-            return crack
-        c = jitter(rng, hide, 10)
-        if x == 0 or y == 0 or x == fw - 1 or y == fh - 1:
-            c = shade(c, 0.7)
-        return c
-
-    def head(f, x, y, fw, fh):
-        if f == "front" and y in (5, 6) and (x in (2, 3, 4) or x in (fw - 5, fw - 4, fw - 3)):
-            return (255, 90, 230, 255)
-        return cracked(f, x, y, fw, fh)
-    paint_box(img, 0, 0, 16, 20, 16, head)
-    paint_box(img, 68, 73, 10, 10, 18, cracked)
-    paint_box(img, 74, 55, 2, 14, 4, lambda f, x, y, fw, fh: jitter(rng, mix((110, 220, 245), (170, 110, 255), y / fh), 10))
-    paint_box(img, 0, 36, 16, 3, 16, lambda f, x, y, fw, fh: (235, 225, 210, 255) if f == "front" and x % 2 == 0 else cracked(f, x, y, fw, fh))
-    paint_box(img, 0, 55, 14, 16, 20, cracked)
-    paint_box(img, 0, 91, 12, 13, 18, cracked)
-    paint_box(img, 96, 0, 8, 37, 8, cracked)
-    paint_box(img, 64, 0, 8, 37, 8, cracked)
-    out(e + "void_titan.png", img)
+    gen_titan()
 
     # Bisonte del Vacío (modelo de vaca, 64x32)
     rng = random.Random(500)
@@ -644,32 +667,300 @@ def gen_entities():
     out(e + "crystal_hare.png", img)
 
 
+def glow_layer(img, colors):
+    """Copia solo los píxeles de los colores dados (capa emisiva para GlowFeature)."""
+    glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    keys = {c[:3] for c in colors}
+    for y in range(img.size[1]):
+        for x in range(img.size[0]):
+            px = img.getpixel((x, y))
+            if px[3] and px[:3] in keys:
+                glow.putpixel((x, y), px)
+    return glow
+
+
+def plated(rng, base, tile_w, tile_h, seam=0.55, light=1.25, amount=6, vein=None, vein_chance=0.0, vein_seed=0.0):
+    """Placas tipo ladrillo con bisel (borde superior claro, inferior oscuro); las juntas pueden brillar (vein)."""
+    def fn(f, x, y, fw, fh):
+        row = y // tile_h
+        ox = (tile_w // 2) * (row % 2)
+        lx, ly = (x + ox) % tile_w, y % tile_h
+        if lx == 0 or ly == 0:
+            if vein and (math.sin((x + ox) * 0.7 + row * 2.1 + vein_seed) + math.sin(y * 0.45 + vein_seed)) > 2 - vein_chance * 4:
+                return vein
+            return shade(jitter(rng, base, amount), seam)
+        c = jitter(rng, base, amount)
+        if ly == 1 or lx == 1:
+            c = shade(c, light)
+        elif ly == tile_h - 1 or lx == tile_w - 1:
+            c = shade(c, 0.8)
+        if f == "bottom":
+            c = shade(c, 0.75)
+        return c
+    return fn
+
+
+# ---------------------------------------------------------------- Titán del Vacío (devastador, 128x128)
+TITAN_GLOW = [(255, 70, 220, 255), (120, 240, 255, 255), (255, 200, 250, 255)]
+
+
+def gen_titan():
+    rng = random.Random(400)
+    img = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    stone = (40, 32, 56)
+    vein = TITAN_GLOW[0]
+    eye, pupil = TITAN_GLOW[2], TITAN_GLOW[0]
+    armor = plated(rng, stone, 6, 5, vein=vein, vein_chance=0.25, vein_seed=1.0)
+    belly = plated(rng, shade(stone, 0.75), 4, 3, amount=4)
+    bone = (225, 215, 235)
+
+    def head(f, x, y, fw, fh):
+        if f == "front":
+            if y in (6, 7) and (2 <= x <= 4 or fw - 5 <= x <= fw - 3):   # ojos
+                return pupil if x in (3, fw - 4) and y == 7 else eye
+            if y == 5 and (1 <= x <= 5 or fw - 6 <= x <= fw - 2):       # ceja
+                return shade(jitter(rng, stone, 4), 1.5)
+            if 7 <= x <= 8 and 2 <= y <= 12:                             # grieta central brillante
+                return vein if y % 3 else shade(stone, 0.5)
+        if f == "top" and 6 <= x <= 9:                                    # cresta de cristal
+            return jitter(rng, mix((110, 220, 245), (170, 110, 255), y / fh), 10)
+        return armor(f, x, y, fw, fh)
+    paint_box(img, 0, 0, 16, 20, 16, head)
+    paint_box(img, 0, 0, 4, 8, 4, lambda f, x, y, fw, fh: shade(jitter(rng, stone, 6), 1.2 if y < 2 else 0.9))  # hocico
+    paint_box(img, 0, 36, 16, 3, 16, lambda f, x, y, fw, fh: (
+        jitter(rng, bone, 8) if f == "front" and (x % 3 != 1 or y == 0) else
+        (30, 10, 30, 255) if f == "top" else shade(jitter(rng, stone, 6), 0.8)))
+    paint_box(img, 68, 73, 10, 10, 18, armor)                                # cuello
+
+    def horn(f, x, y, fw, fh):
+        t = y / fh
+        c = mix((60, 40, 110), (120, 240, 255), t)
+        if y >= fh - 2:
+            return TITAN_GLOW[1]
+        return shade(jitter(rng, c, 6), 1.2 if x == 0 else 1.0)
+    paint_box(img, 74, 55, 2, 14, 4, horn)
+
+    def body(f, x, y, fw, fh):
+        if f == "top" and fw // 2 - 1 <= x <= fw // 2 and y % 4 < 2:        # púas de cristal en el lomo
+            return TITAN_GLOW[1]
+        return armor(f, x, y, fw, fh)
+    paint_box(img, 0, 55, 14, 16, 20, body)
+    paint_box(img, 0, 91, 12, 13, 18, belly)
+
+    def leg(f, x, y, fw, fh):
+        if y >= fh - 4:                                                         # pezuña
+            if y == fh - 1 and f == "front" and x % 3 == 1:
+                return jitter(rng, bone, 6)
+            return shade(jitter(rng, stone, 5), 0.55)
+        if y % 9 == 0:                                                          # anillos
+            return shade(jitter(rng, stone, 4), 1.45)
+        return armor(f, x, y, fw, fh)
+    paint_box(img, 96, 0, 8, 37, 8, leg)
+    paint_box(img, 64, 0, 8, 37, 8, leg)
+    out("entity/void_titan.png", img)
+    out("entity/void_titan_glow.png", glow_layer(img, TITAN_GLOW))
+
+
+# ---------------------------------------------------------------- armadura del vacío
 def gen_armor():
     rng = random.Random(800)
-    metal = (58, 30, 96)
-    glow = (110, 230, 250, 255)
+    metal = (66, 36, 110)
+    trim = (196, 172, 236)
+    gem = (110, 235, 255, 255)
+    slit = (14, 6, 24, 255)
 
-    def plate(f, x, y, fw, fh):
-        if x == 0 or x == fw - 1 or y == 0 or y == fh - 1:
-            return glow if (x + y) % 3 == 0 else shade(jitter(rng, metal, 6), 0.7)
-        return jitter(rng, metal, 10)
+    def metal_at(f, x, y, fw, fh, base=metal):
+        c = jitter(rng, shade(base, 1.15 - 0.35 * y / max(fh, 1)), 5)       # degradado de arriba abajo
+        if x == 0 or y == 0:
+            c = shade(c, 1.3)                                                  # bisel claro
+        elif x == fw - 1 or y == fh - 1:
+            c = shade(c, 0.65)                                                 # bisel oscuro
+        return shade(c, 0.8) if f == "bottom" else c
 
     def helmet(f, x, y, fw, fh):
-        if f == "front" and y == 4 and 1 <= x <= 6:
-            return (20, 10, 30, 255)
-        return plate(f, x, y, fw, fh)
+        if f == "front":
+            if y == 1:
+                return jitter(rng, trim, 6)
+            if y == 3 and x not in (3, 4):
+                return gem if x in (2, 5) else slit                           # visor en T con brillo
+            if x in (3, 4) and 3 <= y <= 6:
+                return shade(jitter(rng, trim, 6), 0.85)                      # nasal
+        if f == "top" and x in (3, 4):
+            return jitter(rng, trim, 6)                                        # cresta
+        if f in ("left", "right") and y == fh - 2:
+            return jitter(rng, trim, 6)
+        return metal_at(f, x, y, fw, fh)
+
+    def chest(f, x, y, fw, fh):
+        if y == 0:
+            return jitter(rng, trim, 6)                                        # cuello
+        if f == "front":
+            if 3 <= x <= 4 and 3 <= y <= 4:
+                return gem                                                     # gema
+            if (x, y) in ((2, 3), (5, 3), (2, 4), (5, 4), (3, 2), (4, 2), (3, 5), (4, 5)):
+                return jitter(rng, trim, 6)                                    # engaste
+            if y in (7, 9, 11):
+                return shade(metal_at(f, x, y, fw, fh), 0.6)                   # placas del abdomen
+        if f == "back" and x in (3, 4) and y < 10:
+            return shade(metal_at(f, x, y, fw, fh), 0.75)                      # columna
+        return metal_at(f, x, y, fw, fh)
+
+    def arm(f, x, y, fw, fh):
+        if y == 4 or y == fh - 4:
+            return jitter(rng, trim, 6)                                        # borde de hombrera y guantelete
+        if y < 4:
+            return metal_at(f, x, y, fw, 4, shade(metal, 1.2))                # hombrera
+        if y > fh - 4:
+            return metal_at(f, x, y - (fh - 3), fw, 3, shade(metal, 0.85))    # guantelete
+        return metal_at(f, x, y, fw, fh)
+
+    def boots(f, x, y, fw, fh):
+        if y < 7:
+            return None
+        if y == 7:
+            return jitter(rng, trim, 6)
+        if y == fh - 1:
+            return shade(jitter(rng, metal, 4), 0.45)                          # suela
+        return metal_at(f, x, y - 7, fw, fh - 7, shade(metal, 0.95))
+
+    def belt(f, x, y, fw, fh):
+        if y < 8:
+            return None
+        if y == 8:
+            return gem if f == "front" and x in (3, 4) else jitter(rng, trim, 6)
+        return metal_at(f, x, y - 8, fw, fh - 8)
+
+    def legs(f, x, y, fw, fh):
+        if y > 9:
+            return None
+        if y in (4, 5):
+            return gem if f == "front" and y == 4 and x in (1, 2) else shade(jitter(rng, trim, 6), 0.9 if y == 5 else 1.0)
+        return metal_at(f, x, y, fw, 10)
 
     layer1 = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
     paint_box(layer1, 0, 0, 8, 8, 8, helmet)
-    paint_box(layer1, 16, 16, 8, 12, 4, plate)
-    paint_box(layer1, 40, 16, 4, 12, 4, plate)
-    paint_box(layer1, 0, 16, 4, 12, 4, plate)
+    paint_box(layer1, 16, 16, 8, 12, 4, chest)
+    paint_box(layer1, 40, 16, 4, 12, 4, arm)
+    paint_box(layer1, 0, 16, 4, 12, 4, boots)
     out("models/armor/void_layer_1.png", layer1)
 
     layer2 = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
-    paint_box(layer2, 16, 16, 8, 12, 4, plate)
-    paint_box(layer2, 0, 16, 4, 12, 4, plate)
+    paint_box(layer2, 16, 16, 8, 12, 4, belt)
+    paint_box(layer2, 0, 16, 4, 12, 4, legs)
     out("models/armor/void_layer_2.png", layer2)
+
+
+# ---------------------------------------------------------------- Vigía del Vacío (zombi, 64x64)
+WATCHER_GLOW = [(110, 230, 250, 255), (255, 80, 200, 255)]
+
+
+def gen_watcher():
+    """Armadura vacía con el aspecto original de la armadura del vacío y un ojo en el centro de la cara."""
+    rng = random.Random(850)
+    metal = (58, 30, 96)
+    dots = WATCHER_GLOW[0]
+
+    def plate(f, x, y, fw, fh):
+        if x == 0 or x == fw - 1 or y == 0 or y == fh - 1:
+            return dots if (x + y) % 3 == 0 else shade(jitter(rng, metal, 6), 0.7)
+        return jitter(rng, metal, 10)
+
+    eye = ["..WWWW..",
+           ".WIIIIW.",
+           ".WIPPIW.",
+           "..WWWW.."]
+
+    def head(f, x, y, fw, fh):
+        if f == "front" and 2 <= y <= 5:
+            ch = eye[y - 2][x]
+            if ch != ".":
+                return {"W": (235, 230, 245, 255), "I": WATCHER_GLOW[1], "P": (10, 4, 14, 255)}[ch]
+        return plate(f, x, y, fw, fh)
+
+    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    paint_box(img, 0, 0, 8, 8, 8, head)
+    for u, v, w, h, d in [(16, 16, 8, 12, 4), (40, 16, 4, 12, 4), (0, 16, 4, 12, 4), (32, 48, 4, 12, 4), (16, 48, 4, 12, 4)]:
+        paint_box(img, u, v, w, h, d, plate)
+    out("entity/void_watcher.png", img)
+    out("entity/void_watcher_glow.png", glow_layer(img, WATCHER_GLOW))
+
+
+# ---------------------------------------------------------------- Dragón Abisal (modelo propio, 128x64)
+# Cajas (u, v, w, h, d): deben coincidir con AbyssalDragonModel.java.
+DRAGON_GLOW = [(255, 90, 230, 255), (150, 245, 255, 255)]
+
+
+def gen_abyssal_dragon():
+    rng = random.Random(900)
+    img = Image.new("RGBA", (128, 64), (0, 0, 0, 0))
+    scale_a, scale_b = (30, 18, 58), (44, 26, 82)
+    belly = (120, 96, 150)
+    bone = (215, 200, 230)
+    eye = DRAGON_GLOW[0]
+    scaly = scales(rng, scale_a, scale_b)
+
+    def body(f, x, y, fw, fh):
+        if f == "bottom":
+            return shade(jitter(rng, belly, 6), 0.85 if y % 3 == 0 else 1.0)   # vientre con placas
+        if f == "top" and fw // 2 - 1 <= x <= fw // 2:
+            return shade(jitter(rng, scale_b, 6), 1.5)                           # línea del lomo
+        return scaly(f, x, y, fw, fh)
+
+    def head(f, x, y, fw, fh):
+        if f == "front" and y == 1 and x in (0, 1, fw - 2, fw - 1):
+            return eye
+        if f == "front" and y == 0:
+            return shade(jitter(rng, scale_b, 5), 1.4)                          # ceja
+        return scaly(f, x, y, fw, fh)
+
+    def snout(f, x, y, fw, fh):
+        if f == "front":
+            if y == 0 and x in (1, 3):
+                return (8, 2, 12, 255)                                           # orificios
+            if y == fh - 1:
+                return jitter(rng, bone, 6) if x % 2 == 0 else (60, 10, 40, 255)  # dientes
+        return scaly(f, x, y, fw, fh)
+
+    def jaw(f, x, y, fw, fh):
+        if f == "front" and y == 0:
+            return jitter(rng, bone, 6) if x % 2 == 1 else (60, 10, 40, 255)
+        if f == "top":
+            return (90, 20, 60, 255)                                             # boca
+        return scaly(f, x, y, fw, fh)
+
+    hornish = lambda f, x, y, fw, fh: jitter(rng, mix(bone, (120, 90, 170), y / max(fh, 1)), 6)
+    clawed = lambda f, x, y, fw, fh: jitter(rng, bone, 6) if y == fh - 1 else scaly(f, x, y, fw, fh)
+
+    def spade(f, x, y, fw, fh):
+        if x in (0, fw - 1) or y == fh - 1:
+            return DRAGON_GLOW[0]
+        return jitter(rng, (90, 30, 120), 8)
+
+    def wing_bone(f, x, y, fw, fh):
+        return shade(jitter(rng, scale_b, 6), 1.3 if x % 5 == 0 else 1.0)
+
+    def membrane(f, x, y, fw, fh):
+        # x = 0 es la punta del ala; nervaduras cada 5 píxeles; borde de salida irregular.
+        rib = (x % 5 == 2)
+        if y == fh - 1 and not rib and x % 5 in (0, 4):
+            return None
+        if rib:
+            return shade(jitter(rng, scale_b, 5), 1.2)
+        c = mix((150, 40, 170), (40, 16, 70), x / fw * 0.8 + y / fh * 0.2)
+        return jitter(rng, c, 6)
+
+    boxes = [  # (u, v, w, h, d, painter)
+        (0, 0, 10, 8, 16, body), (52, 0, 5, 5, 8, scaly), (78, 0, 7, 6, 7, head),
+        (106, 0, 5, 3, 5, snout), (106, 8, 5, 2, 5, jaw), (52, 13, 1, 1, 6, hornish),
+        (66, 13, 3, 7, 3, clawed), (0, 24, 6, 5, 10, body), (32, 24, 4, 4, 10, body),
+        (60, 24, 2, 3, 10, body), (84, 24, 6, 1, 4, spade), (104, 24, 1, 2, 2, hornish),
+        (0, 40, 16, 2, 2, wing_bone), (0, 44, 16, 0, 12, membrane),
+        (56, 40, 14, 1, 1, wing_bone), (56, 44, 14, 0, 10, membrane),
+    ]
+    for u, v, w, h, d, painter in boxes:
+        paint_box(img, u, v, w, h, d, painter)
+    out("entity/abyssal_dragon.png", img)
+    out("entity/abyssal_dragon_glow.png", glow_layer(img, DRAGON_GLOW))
 
 
 def portal_tex(c1, c2):
@@ -700,4 +991,6 @@ if __name__ == "__main__":
     gen_items()
     gen_entities()
     gen_armor()
+    gen_watcher()
+    gen_abyssal_dragon()
     print("Texturas generadas en", os.path.normpath(ROOT))
