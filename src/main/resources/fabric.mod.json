@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "mimod",
+  "version": "${version}",
+  "name": "Dragon Realm",
+  "description": "Dimensión de dragones con jefes. Matar a la dragona otorga corazones extra.",
+  "authors": ["Tu nombre"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.mimod.DragonRealmMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
