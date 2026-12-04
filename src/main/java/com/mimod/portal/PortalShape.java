@@ -1,12 +1,8 @@
 package com.mimod.portal;
 
-import com.mimod.DragonRealmMod;
-import com.mimod.ModBlocks;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
@@ -20,8 +16,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Detecta un marco de portal vertical hecho de bloques del tag {@code mimod:dragon_portal_frame}
- * (piedra del End y ladrillos de piedra del End) y rellena su interior con el bloque de portal.
+ * Detecta un marco de portal vertical hecho de bloques de un tag y rellena su interior con el bloque de portal.
  *
  * El interior puede tener cualquier forma cerrada, con un mínimo de 2 de ancho x 3 de alto y
  * un máximo de 21 x 21, igual que un portal del Nether.
@@ -29,29 +24,22 @@ import java.util.Set;
 public final class PortalShape {
     private PortalShape() {}
 
-    public static final TagKey<Block> FRAME_BLOCKS =
-            TagKey.of(RegistryKeys.BLOCK, Identifier.of(DragonRealmMod.MOD_ID, "dragon_portal_frame"));
-
     public static final int MAX_SIZE = 21;
     private static final int MIN_WIDTH = 2;
     private static final int MIN_HEIGHT = 3;
 
     public record Result(Direction.Axis axis, List<BlockPos> interior) {}
 
-    public static boolean isFrame(BlockState state) {
-        return state.isIn(FRAME_BLOCKS);
-    }
-
     /** Busca un marco válido cuyo interior contenga {@code start}, probando ambos ejes horizontales. */
-    public static Optional<Result> find(WorldAccess world, BlockPos start) {
+    public static Optional<Result> find(WorldAccess world, BlockPos start, TagKey<Block> frame) {
         for (Direction.Axis axis : new Direction.Axis[]{Direction.Axis.X, Direction.Axis.Z}) {
-            Optional<Result> result = findOnAxis(world, start, axis);
+            Optional<Result> result = findOnAxis(world, start, axis, frame);
             if (result.isPresent()) return result;
         }
         return Optional.empty();
     }
 
-    private static Optional<Result> findOnAxis(WorldAccess world, BlockPos start, Direction.Axis axis) {
+    private static Optional<Result> findOnAxis(WorldAccess world, BlockPos start, Direction.Axis axis, TagKey<Block> frame) {
         if (!world.getBlockState(start).isAir()) return Optional.empty();
 
         Direction side = axis == Direction.Axis.X ? Direction.EAST : Direction.SOUTH;
@@ -80,7 +68,7 @@ public final class PortalShape {
                     if (maxH - minH >= MAX_SIZE || maxY - minY >= MAX_SIZE) return Optional.empty();
                     visited.add(next);
                     queue.add(next);
-                } else if (!isFrame(state)) {
+                } else if (!state.isIn(frame)) {
                     return Optional.empty();
                 }
             }
@@ -95,8 +83,8 @@ public final class PortalShape {
     }
 
     /** Rellena el interior sin disparar actualizaciones de vecinos (igual que el portal del Nether). */
-    public static void fill(WorldAccess world, Result result) {
-        BlockState portal = ModBlocks.DRAGON_PORTAL.getDefaultState().with(DragonPortalBlock.AXIS, result.axis());
+    public static void fill(WorldAccess world, Result result, PortalLink link) {
+        BlockState portal = link.portalState(result.axis());
         for (BlockPos pos : result.interior()) {
             world.setBlockState(pos, portal, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
         }

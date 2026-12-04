@@ -1,0 +1,62 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0.0,
+  "creature_spawn_probability": 0.12,
+  "effects": {
+    "sky_color": 8010282,
+    "fog_color": 5916744,
+    "water_color": 6963104,
+    "water_fog_color": 2756672,
+    "particle": {
+      "options": {
+        "type": "minecraft:white_ash"
+      },
+      "probability": 0.03
+    },
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {
+    "monster": [],
+    "creature": [
+      {
+        "type": "mimod:ash_fowl",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 4
+      }
+    ],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [
+      "mimod:void_rock"
+    ],
+    [],
+    [],
+    [],
+    [
+      "mimod:crystal_ore"
+    ],
+    [],
+    [],
+    [
+      "mimod:ashen_wastes_trees"
+    ],
+    []
+  ]
+}

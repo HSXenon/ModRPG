@@ -1,0 +1,69 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0.0,
+  "creature_spawn_probability": 0.12,
+  "effects": {
+    "sky_color": 2783882,
+    "fog_color": 3836569,
+    "water_color": 6963104,
+    "water_fog_color": 2756672,
+    "particle": {
+      "options": {
+        "type": "minecraft:end_rod"
+      },
+      "probability": 0.002
+    },
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {
+    "monster": [],
+    "creature": [
+      {
+        "type": "mimod:crystal_hare",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "mimod:void_bison",
+        "weight": 2,
+        "minCount": 2,
+        "maxCount": 4
+      }
+    ],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [
+      "mimod:crystal_rock"
+    ],
+    [],
+    [],
+    [],
+    [
+      "mimod:crystal_ore"
+    ],
+    [],
+    [],
+    [
+      "mimod:crystal_cluster_patch",
+      "mimod:void_bloom_patch"
+    ],
+    []
+  ]
+}

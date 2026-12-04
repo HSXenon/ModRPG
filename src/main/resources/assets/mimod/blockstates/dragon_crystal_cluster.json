@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "mimod:block/dragon_crystal_cluster",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "mimod:block/dragon_crystal_cluster",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "mimod:block/dragon_crystal_cluster",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "mimod:block/dragon_crystal_cluster",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "mimod:block/dragon_crystal_cluster"
+    },
+    "facing=west": {
+      "model": "mimod:block/dragon_crystal_cluster",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

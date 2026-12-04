@@ -31,3 +31,14 @@ tasks.withType(JavaCompile).configureEach {
 java {
     withSourcesJar()
 }
+
+// Pruebas automáticas en un servidor headless: ./gradlew runGameTest
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "mimod-test"
+        enableGameTests = true
+        enableClientGameTests = false
+        eula = true // Aceptada por el autor del mod (https://aka.ms/MinecraftEULA)
+    }
+}

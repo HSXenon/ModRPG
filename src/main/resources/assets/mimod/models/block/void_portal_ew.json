@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/nether_portal_ew",
+  "textures": {
+    "particle": "mimod:block/void_portal",
+    "portal": "mimod:block/void_portal"
+  }
+}

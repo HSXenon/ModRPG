@@ -1,0 +1,32 @@
+package com.mimod.portal;
+
+import com.mimod.DragonRealmMod;
+import com.mimod.ModBlocks;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.item.Items;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
+import net.minecraft.util.Identifier;
+
+import java.util.List;
+
+public final class ModPortals {
+    private ModPortals() {}
+
+    /** Marco de piedra del End + ojo de ender. */
+    public static final PortalLink DRAGON_REALM = new PortalLink(DragonRealmMod.DRAGON_REALM,
+            frameTag("dragon_portal_frame"), Items.ENDER_EYE,
+            () -> ModBlocks.DRAGON_PORTAL, () -> Blocks.OBSIDIAN, () -> Blocks.END_STONE_BRICKS);
+
+    /** Marco de obsidiana llorosa + fragmento de amatista. */
+    public static final PortalLink VOID_LANDS = new PortalLink(DragonRealmMod.VOID_LANDS,
+            frameTag("void_portal_frame"), Items.AMETHYST_SHARD,
+            () -> ModBlocks.VOID_PORTAL, () -> ModBlocks.VOID_STONE_BRICKS, () -> Blocks.CRYING_OBSIDIAN);
+
+    public static final List<PortalLink> ALL = List.of(DRAGON_REALM, VOID_LANDS);
+
+    private static TagKey<Block> frameTag(String name) {
+        return TagKey.of(RegistryKeys.BLOCK, Identifier.of(DragonRealmMod.MOD_ID, name));
+    }
+}

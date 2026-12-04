@@ -30,22 +30,28 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import org.jetbrains.annotations.Nullable;
 
-/** Portal al Dragon Realm. Usa el sistema de portales de vanilla ({@link Portal}). */
-public class DragonPortalBlock extends Block implements Portal {
-    public static final MapCodec<DragonPortalBlock> CODEC = createCodec(DragonPortalBlock::new);
+import java.util.function.Supplier;
+
+/** Portal hacia la dimensión de un {@link PortalLink}. Usa el sistema de portales de vanilla ({@link Portal}). */
+public class RealmPortalBlock extends Block implements Portal {
     public static final EnumProperty<Direction.Axis> AXIS = Properties.HORIZONTAL_AXIS;
 
     private static final VoxelShape X_SHAPE = Block.createCuboidShape(0.0, 0.0, 6.0, 16.0, 16.0, 10.0);
     private static final VoxelShape Z_SHAPE = Block.createCuboidShape(6.0, 0.0, 0.0, 10.0, 16.0, 16.0);
 
-    public DragonPortalBlock(AbstractBlock.Settings settings) {
+    private final Supplier<PortalLink> link;
+    private final MapCodec<RealmPortalBlock> codec;
+
+    public RealmPortalBlock(Supplier<PortalLink> link, AbstractBlock.Settings settings) {
         super(settings);
+        this.link = link;
+        this.codec = createCodec(s -> new RealmPortalBlock(link, s));
         setDefaultState(getStateManager().getDefaultState().with(AXIS, Direction.Axis.X));
     }
 
     @Override
     protected MapCodec<? extends Block> getCodec() {
-        return CODEC;
+        return codec;
     }
 
     @Override
@@ -64,7 +70,7 @@ public class DragonPortalBlock extends Block implements Portal {
                                                    WorldAccess world, BlockPos pos, BlockPos neighborPos) {
         Direction.Axis dirAxis = direction.getAxis();
         boolean inPlane = dirAxis == Direction.Axis.Y || dirAxis == state.get(AXIS);
-        if (inPlane && !neighborState.isOf(this) && !PortalShape.isFrame(neighborState)) {
+        if (inPlane && !neighborState.isOf(this) && !neighborState.isIn(link.get().frame())) {
             return Blocks.AIR.getDefaultState();
         }
         return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
@@ -90,7 +96,7 @@ public class DragonPortalBlock extends Block implements Portal {
 
     @Override
     public @Nullable TeleportTarget createTeleportTarget(ServerWorld world, Entity entity, BlockPos pos) {
-        return RealmTeleporter.createTarget(world, entity, pos);
+        return RealmTeleporter.createTarget(world, entity, pos, link.get());
     }
 
     @Override

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "mimod:void_log"
+    }
+  ],
+  "result": {
+    "id": "mimod:void_planks",
+    "count": 4
+  }
+}

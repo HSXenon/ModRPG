@@ -8,11 +8,7 @@ import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.PhantomEntity;
-import net.minecraft.entity.projectile.DragonFireballEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
@@ -64,12 +60,7 @@ public class VoidWyvernEntity extends PhantomEntity {
         LivingEntity target = getTarget();
         if (target == null || !target.isAlive() || squaredDistanceTo(target) > 40 * 40 || !canSee(target)) return;
 
-        Vec3d from = getPos().add(0, getHeight() * 0.5, 0);
-        Vec3d dir = target.getPos().add(0, target.getHeight() * 0.5, 0).subtract(from).normalize();
-        DragonFireballEntity fireball = new DragonFireballEntity(world, this, dir);
-        fireball.setPosition(from.add(dir.multiply(2.0)));
-        world.spawnEntity(fireball);
-        world.playSound(null, getBlockPos(), SoundEvents.ENTITY_ENDER_DRAGON_SHOOT, SoundCategory.HOSTILE, 1.5F, 1.4F);
+        BossAbilities.dragonFireball(world, this, getPos().add(0, getHeight() * 0.5, 0), target);
         fireballCooldown = 100 + random.nextInt(80);
     }
 }

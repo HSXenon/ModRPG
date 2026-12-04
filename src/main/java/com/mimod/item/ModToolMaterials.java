@@ -1,0 +1,43 @@
+package com.mimod.item;
+
+import net.minecraft.block.Block;
+import net.minecraft.item.Item;
+import net.minecraft.item.ToolMaterial;
+import net.minecraft.recipe.Ingredient;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.TagKey;
+
+import java.util.function.Supplier;
+
+/**
+ * Comparación (durabilidad / velocidad / daño extra):
+ *   diamante  1561 / 8.0 / 3.0
+ *   VACÍO     1800 / 8.5 / 3.5   ← entre diamante y netherita
+ *   netherita 2031 / 9.0 / 4.0
+ *   WITHER    2200 / 9.0 / 4.5   ← solo espada; además aplica Wither
+ */
+public enum ModToolMaterials implements ToolMaterial {
+    VOID(1800, 8.5F, 3.5F, 15, () -> ModItems.VOID_SHARD),
+    WITHER(2200, 9.0F, 4.5F, 15, () -> ModItems.WITHER_ESSENCE);
+
+    private final int durability;
+    private final float speed;
+    private final float damage;
+    private final int enchantability;
+    private final Supplier<Item> repair;
+
+    ModToolMaterials(int durability, float speed, float damage, int enchantability, Supplier<Item> repair) {
+        this.durability = durability;
+        this.speed = speed;
+        this.damage = damage;
+        this.enchantability = enchantability;
+        this.repair = repair;
+    }
+
+    @Override public int getDurability() { return durability; }
+    @Override public float getMiningSpeedMultiplier() { return speed; }
+    @Override public float getAttackDamage() { return damage; }
+    @Override public TagKey<Block> getInverseTag() { return BlockTags.INCORRECT_FOR_NETHERITE_TOOL; }
+    @Override public int getEnchantability() { return enchantability; }
+    @Override public Ingredient getRepairIngredient() { return Ingredient.ofItems(repair.get()); }
+}

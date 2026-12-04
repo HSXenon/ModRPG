@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "mimod:void_grass",
+    "mimod:void_soil",
+    "mimod:dragon_ash",
+    "mimod:void_stone"
+  ]
+}

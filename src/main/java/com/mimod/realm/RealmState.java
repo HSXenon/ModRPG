@@ -4,7 +4,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.world.PersistentState;
+import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -12,9 +14,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Datos guardados del Dragon Realm (en el overworld, archivo data/mimod_realm.dat):
- * - Por qué portal del overworld entró cada jugador, para devolverlo ahí.
- * - Altura de la plataforma de llegada.
+ * Datos guardados del mod (en el overworld, archivo data/mimod_realm.dat):
+ * - Por qué portal del overworld entró cada jugador a cada dimensión, para devolverlo ahí.
+ * - Altura de la plataforma de llegada de cada dimensión.
  * - Progresión de jefes: etapa actual, jefe vivo y cuándo aparece el siguiente.
  */
 public class RealmState extends PersistentState {
@@ -23,10 +25,12 @@ public class RealmState extends PersistentState {
     /** Etapas de la progresión de jefes. */
     public static final int STAGE_KNIGHT = 0;
     public static final int STAGE_SORCERER = 1;
-    public static final int STAGE_DRAGON = 2;
+    public static final int STAGE_TITAN = 2;
+    public static final int STAGE_DRAGON = 3;
 
-    private final Map<UUID, BlockPos> returnPositions = new HashMap<>();
-    private int hubY = Integer.MIN_VALUE;
+    /** Clave: "dimensión|uuid". */
+    private final Map<String, BlockPos> returnPositions = new HashMap<>();
+    private final Map<String, Integer> hubY = new HashMap<>();
     private int stage = STAGE_KNIGHT;
     private @Nullable UUID activeBoss = null;
     private long activeBossSince = 0;
@@ -42,13 +46,9 @@ public class RealmState extends PersistentState {
     private static RealmState fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup lookup) {
         RealmState state = new RealmState();
         NbtCompound returns = nbt.getCompound("Returns");
-        for (String key : returns.getKeys()) {
-            try {
-                state.returnPositions.put(UUID.fromString(key), BlockPos.fromLong(returns.getLong(key)));
-            } catch (IllegalArgumentException ignored) {
-            }
-        }
-        if (nbt.contains("HubY")) state.hubY = nbt.getInt("HubY");
+        for (String key : returns.getKeys()) state.returnPositions.put(key, BlockPos.fromLong(returns.getLong(key)));
+        NbtCompound hubs = nbt.getCompound("HubY");
+        for (String key : hubs.getKeys()) state.hubY.put(key, hubs.getInt(key));
         state.stage = nbt.getInt("Stage");
         if (nbt.containsUuid("ActiveBoss")) state.activeBoss = nbt.getUuid("ActiveBoss");
         state.activeBossSince = nbt.getLong("ActiveBossSince");
@@ -59,9 +59,11 @@ public class RealmState extends PersistentState {
     @Override
     public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup lookup) {
         NbtCompound returns = new NbtCompound();
-        returnPositions.forEach((uuid, pos) -> returns.putLong(uuid.toString(), pos.asLong()));
+        returnPositions.forEach((key, pos) -> returns.putLong(key, pos.asLong()));
         nbt.put("Returns", returns);
-        if (hubY != Integer.MIN_VALUE) nbt.putInt("HubY", hubY);
+        NbtCompound hubs = new NbtCompound();
+        hubY.forEach(hubs::putInt);
+        nbt.put("HubY", hubs);
         nbt.putInt("Stage", stage);
         if (activeBoss != null) nbt.putUuid("ActiveBoss", activeBoss);
         nbt.putLong("ActiveBossSince", activeBossSince);
@@ -69,25 +71,25 @@ public class RealmState extends PersistentState {
         return nbt;
     }
 
-    public @Nullable BlockPos getReturnPos(UUID uuid) {
-        return returnPositions.get(uuid);
+    public @Nullable BlockPos getReturnPos(RegistryKey<World> dim, UUID uuid) {
+        return returnPositions.get(dim.getValue() + "|" + uuid);
     }
 
-    public void setReturnPos(UUID uuid, BlockPos pos) {
-        returnPositions.put(uuid, pos.toImmutable());
+    public void setReturnPos(RegistryKey<World> dim, UUID uuid, BlockPos pos) {
+        returnPositions.put(dim.getValue() + "|" + uuid, pos.toImmutable());
         markDirty();
     }
 
-    public boolean hasHubY() {
-        return hubY != Integer.MIN_VALUE;
+    public boolean hasHubY(RegistryKey<World> dim) {
+        return hubY.containsKey(dim.getValue().toString());
     }
 
-    public int getHubY() {
-        return hubY;
+    public int getHubY(RegistryKey<World> dim) {
+        return hubY.get(dim.getValue().toString());
     }
 
-    public void setHubY(int y) {
-        hubY = y;
+    public void setHubY(RegistryKey<World> dim, int y) {
+        hubY.put(dim.getValue().toString(), y);
         markDirty();
     }
 

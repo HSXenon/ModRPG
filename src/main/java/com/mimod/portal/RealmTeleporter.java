@@ -1,7 +1,5 @@
 package com.mimod.portal;
 
-import com.mimod.DragonRealmMod;
-import com.mimod.ModBlocks;
 import com.mimod.realm.RealmState;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -15,6 +13,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.TeleportTarget;
+import net.minecraft.world.World;
+import net.minecraft.registry.RegistryKey;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -22,8 +22,8 @@ import java.util.List;
 
 /**
  * Decide a dónde lleva el portal:
- * - Desde cualquier dimensión → plataforma de llegada del Dragon Realm (cerca de 0,0, sobre la isla central).
- * - Desde el Dragon Realm → el portal por el que entró ese jugador (o el spawn del mundo).
+ * - Desde cualquier dimensión → plataforma de llegada en (0, 0) de la dimensión del {@link PortalLink}.
+ * - Desde esa dimensión → el portal del overworld por el que entró ese jugador (o el spawn del mundo).
  *
  * La plataforma de llegada tiene un portal de vuelta ya encendido; si alguien lo rompe,
  * se reconstruye la próxima vez que alguien llegue.
@@ -38,13 +38,13 @@ public final class RealmTeleporter {
     private static final int HUB_PORTAL_Z = 4;
     private static final int HUB_RADIUS = 4;
 
-    public static @Nullable TeleportTarget createTarget(ServerWorld from, Entity entity, BlockPos portalPos) {
+    public static @Nullable TeleportTarget createTarget(ServerWorld from, Entity entity, BlockPos portalPos, PortalLink link) {
         MinecraftServer server = from.getServer();
         RealmState state = RealmState.get(server);
 
-        if (from.getRegistryKey().equals(DragonRealmMod.DRAGON_REALM)) {
+        if (from.getRegistryKey().equals(link.destination())) {
             ServerWorld overworld = server.getOverworld();
-            BlockPos target = state.getReturnPos(entity.getUuid());
+            BlockPos target = state.getReturnPos(link.destination(), entity.getUuid());
             if (target == null || !isSafe(overworld, target)) {
                 BlockPos column = target != null ? target : overworld.getSpawnPos();
                 overworld.getChunk(column);
@@ -54,21 +54,21 @@ public final class RealmTeleporter {
                     entity.getYaw(), entity.getPitch(), AFTER_TELEPORT);
         }
 
-        ServerWorld realm = server.getWorld(DragonRealmMod.DRAGON_REALM);
+        ServerWorld realm = server.getWorld(link.destination());
         if (realm == null) return null;
 
         if (entity instanceof PlayerEntity && from.getRegistryKey().equals(net.minecraft.world.World.OVERWORLD)) {
-            state.setReturnPos(entity.getUuid(), lowestPortalBlock(from, portalPos));
+            state.setReturnPos(link.destination(), entity.getUuid(), lowestPortalBlock(from, portalPos, link));
         }
-        BlockPos arrival = ensureHub(realm, state);
+        BlockPos arrival = ensureHub(realm, state, link);
         // Mirando hacia el sur, de frente al portal de vuelta.
         return new TeleportTarget(realm, Vec3d.ofBottomCenter(arrival), Vec3d.ZERO, 0.0F, 0.0F, AFTER_TELEPORT);
     }
 
     /** Baja por la columna de bloques de portal para que el jugador aparezca con los pies en el suelo. */
-    private static BlockPos lowestPortalBlock(ServerWorld world, BlockPos pos) {
+    private static BlockPos lowestPortalBlock(ServerWorld world, BlockPos pos, PortalLink link) {
         BlockPos.Mutable p = pos.mutableCopy();
-        while (world.getBlockState(p.down()).isOf(ModBlocks.DRAGON_PORTAL)) p.move(Direction.DOWN);
+        while (world.getBlockState(p.down()).isOf(link.portal().get())) p.move(Direction.DOWN);
         return p.toImmutable();
     }
 
@@ -80,31 +80,32 @@ public final class RealmTeleporter {
     }
 
     /** Asegura que existe la plataforma de llegada con su portal de vuelta. Devuelve la posición de llegada. */
-    public static BlockPos ensureHub(ServerWorld realm, RealmState state) {
-        if (!state.hasHubY()) {
+    public static BlockPos ensureHub(ServerWorld realm, RealmState state, PortalLink link) {
+        RegistryKey<World> dim = link.destination();
+        if (!state.hasHubY(dim)) {
             realm.getChunk(0, 0);
             int top = realm.getTopY(Heightmap.Type.MOTION_BLOCKING, 0, 0);
             if (top <= realm.getBottomY() + 1) top = 64; // vacío: plataforma flotante
-            state.setHubY(MathHelper.clamp(top, realm.getBottomY() + 2, realm.getTopY() - 8));
+            state.setHubY(dim, MathHelper.clamp(top, realm.getBottomY() + 2, realm.getTopY() - 8));
         }
-        int y = state.getHubY();
-        if (!realm.getBlockState(new BlockPos(0, y, HUB_PORTAL_Z)).isOf(ModBlocks.DRAGON_PORTAL)) {
-            buildHub(realm, y);
+        int y = state.getHubY(dim);
+        if (!realm.getBlockState(new BlockPos(0, y, HUB_PORTAL_Z)).isOf(link.portal().get())) {
+            buildHub(realm, y, link);
         }
         return new BlockPos(0, y, 0);
     }
 
-    private static void buildHub(ServerWorld world, int y) {
-        // Suelo de obsidiana y aire por encima.
+    private static void buildHub(ServerWorld world, int y, PortalLink link) {
+        // Suelo y aire por encima.
         for (int x = -HUB_RADIUS; x <= HUB_RADIUS; x++) {
             for (int z = -HUB_RADIUS; z <= HUB_RADIUS; z++) {
-                world.setBlockState(new BlockPos(x, y - 1, z), Blocks.OBSIDIAN.getDefaultState());
+                world.setBlockState(new BlockPos(x, y - 1, z), link.hubFloor().get().getDefaultState());
                 for (int dy = 0; dy < 5; dy++) {
                     world.setBlockState(new BlockPos(x, y + dy, z), Blocks.AIR.getDefaultState());
                 }
             }
         }
-        // Marco de ladrillos de piedra del End (4 x 5) con interior de 2 x 3.
+        // Marco de 4 x 5 con interior de 2 x 3.
         List<BlockPos> interior = new ArrayList<>();
         for (int x = -2; x <= 1; x++) {
             for (int yy = y - 1; yy <= y + 3; yy++) {
@@ -113,10 +114,10 @@ public final class RealmTeleporter {
                 if (isInterior) {
                     interior.add(pos);
                 } else {
-                    world.setBlockState(pos, Blocks.END_STONE_BRICKS.getDefaultState());
+                    world.setBlockState(pos, link.hubFrame().get().getDefaultState());
                 }
             }
         }
-        PortalShape.fill(world, new PortalShape.Result(Direction.Axis.X, interior));
+        PortalShape.fill(world, new PortalShape.Result(Direction.Axis.X, interior), link);
     }
 }

@@ -7,13 +7,11 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
-import net.minecraft.entity.boss.ServerBossBar;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.EvokerEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.DragonFireballEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -21,7 +19,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
@@ -36,9 +33,7 @@ import org.jetbrains.annotations.Nullable;
  *  - Levitación: lanza por los aires a los jugadores cercanos.
  */
 public class VoidSorcererEntity extends EvokerEntity {
-    private final ServerBossBar bossBar = new ServerBossBar(
-            Text.translatable("entity.mimod.void_sorcerer").formatted(Formatting.LIGHT_PURPLE),
-            BossBar.Color.PINK, BossBar.Style.NOTCHED_10);
+    private final BossBarSupport bossBar = new BossBarSupport("entity.mimod.void_sorcerer", Formatting.LIGHT_PURPLE, BossBar.Color.PINK);
 
     private int fireballCooldown = 60;
     private int blinkCooldown = 200;
@@ -71,7 +66,7 @@ public class VoidSorcererEntity extends EvokerEntity {
     @Override
     protected void mobTick() {
         super.mobTick();
-        bossBar.setPercent(getHealth() / getMaxHealth());
+        bossBar.update(this);
         if (!(getWorld() instanceof ServerWorld world)) return;
 
         if (fireballCooldown > 0) fireballCooldown--;
@@ -85,7 +80,7 @@ public class VoidSorcererEntity extends EvokerEntity {
         double dist = squaredDistanceTo(target);
 
         if (fireballCooldown == 0 && dist < 32 * 32 && canSee(target)) {
-            shootFireball(world, target);
+            BossAbilities.dragonFireball(world, this, getEyePos(), target);
             fireballCooldown = lowHealth ? 40 : 80;
         }
         if (levitationCooldown == 0 && dist < 100.0) {
@@ -98,20 +93,10 @@ public class VoidSorcererEntity extends EvokerEntity {
         }
     }
 
-    private void shootFireball(ServerWorld world, LivingEntity target) {
-        Vec3d from = getEyePos();
-        Vec3d dir = new Vec3d(target.getX() - from.x, target.getBodyY(0.5) - from.y, target.getZ() - from.z).normalize();
-        DragonFireballEntity fireball = new DragonFireballEntity(world, this, dir);
-        fireball.setPosition(from.add(dir.multiply(1.5)));
-        world.spawnEntity(fireball);
-        world.playSound(null, getBlockPos(), SoundEvents.ENTITY_ENDER_DRAGON_SHOOT, SoundCategory.HOSTILE, 1.0F, 1.2F);
-    }
-
     private void levitate(ServerWorld world) {
         world.playSound(null, getBlockPos(), SoundEvents.ENTITY_SHULKER_SHOOT, SoundCategory.HOSTILE, 1.5F, 0.6F);
         world.spawnParticles(ParticleTypes.END_ROD, getX(), getY() + 1, getZ(), 40, 4.0, 1.0, 4.0, 0.05);
-        for (PlayerEntity player : world.getEntitiesByClass(PlayerEntity.class, getBoundingBox().expand(10.0),
-                p -> p.isAlive() && !p.isSpectator() && !p.isCreative())) {
+        for (PlayerEntity player : BossAbilities.playersAround(this, world, 10.0)) {
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 50, 2), this);
         }
     }
@@ -142,12 +127,12 @@ public class VoidSorcererEntity extends EvokerEntity {
     @Override
     public void onStartedTrackingBy(ServerPlayerEntity player) {
         super.onStartedTrackingBy(player);
-        bossBar.addPlayer(player);
+        bossBar.add(player);
     }
 
     @Override
     public void onStoppedTrackingBy(ServerPlayerEntity player) {
         super.onStoppedTrackingBy(player);
-        bossBar.removePlayer(player);
+        bossBar.remove(player);
     }
 }

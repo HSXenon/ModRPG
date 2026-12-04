@@ -3,6 +3,7 @@ package com.mimod.realm;
 import com.mimod.DragonRealmMod;
 import com.mimod.entity.ModEntities;
 import com.mimod.entity.VoidWyvernEntity;
+import com.mimod.portal.ModPortals;
 import com.mimod.portal.RealmTeleporter;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -29,9 +30,10 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Controla lo que pasa dentro del Dragon Realm:
- *  - Dragones del vacío que aparecen alrededor de los jugadores.
- *  - Progresión de jefes: Caballero Dracónico → Hechicero del Vacío → Ender Dragon → (vuelta a empezar).
+ * Controla los enemigos de las dimensiones del mod:
+ *  - Dragones del vacío alrededor de los jugadores (Tierras del Vacío y Dragon Realm).
+ *  - Progresión de jefes: Caballero Dracónico → Hechicero del Vacío → Titán del Vacío (en las Tierras del Vacío)
+ *    → Ender Dragon (en el Dragon Realm) → vuelta a empezar.
  *    Solo hay un jefe a la vez; tras derrotarlo, el siguiente aparece a los {@link #BOSS_RESPAWN_DELAY} ticks.
  *  - Barra de jefe para la Ender Dragon (fuera del End vanilla no tiene).
  */
@@ -52,7 +54,7 @@ public final class RealmDirector {
 
     public static void init() {
         ServerTickEvents.END_WORLD_TICK.register(world -> {
-            if (world.getRegistryKey().equals(DragonRealmMod.DRAGON_REALM)) tick(world);
+            if (isModDimension(world)) tick(world);
         });
         ServerEntityEvents.ENTITY_UNLOAD.register(RealmDirector::onEntityRemoved);
     }
@@ -62,9 +64,9 @@ public final class RealmDirector {
         if (world.getTime() % 10 == 0) updateDragonBar(world, state);
         if (world.getTime() % CHECK_INTERVAL != 0) return;
 
-        if (hubCheckPending) {
+        if (hubCheckPending && world.getRegistryKey().equals(DragonRealmMod.DRAGON_REALM)) {
             hubCheckPending = false;
-            RealmTeleporter.ensureHub(world, state);
+            RealmTeleporter.ensureHub(world, state, ModPortals.DRAGON_REALM);
         }
 
         List<ServerPlayerEntity> players = world.getPlayers(p -> p.isAlive() && !p.isSpectator());
@@ -84,6 +86,9 @@ public final class RealmDirector {
             state.setNextBossTick(now + FIRST_BOSS_DELAY);
             return;
         }
+        // Los jefes de tierra salen en las Tierras del Vacío; la Ender Dragon, en el Dragon Realm.
+        boolean dragonTurn = state.getStage() >= RealmState.STAGE_DRAGON;
+        if (dragonTurn != world.getRegistryKey().equals(DragonRealmMod.DRAGON_REALM)) return;
         if (now >= state.getNextBossTick()) {
             spawnBoss(world, state, players.get(world.random.nextInt(players.size())));
         }
@@ -114,7 +119,8 @@ public final class RealmDirector {
 
     private static void spawnBoss(ServerWorld world, RealmState state, ServerPlayerEntity near) {
         long now = world.getTime();
-        BlockPos hub = RealmTeleporter.ensureHub(world, state);
+        BlockPos hub = RealmTeleporter.ensureHub(world, state,
+                world.getRegistryKey().equals(DragonRealmMod.DRAGON_REALM) ? ModPortals.DRAGON_REALM : ModPortals.VOID_LANDS);
 
         if (state.getStage() >= RealmState.STAGE_DRAGON) {
             EnderDragonEntity dragon = EntityType.ENDER_DRAGON.create(world);
@@ -129,8 +135,11 @@ public final class RealmDirector {
             return;
         }
 
-        EntityType<? extends MobEntity> type = state.getStage() == RealmState.STAGE_KNIGHT
-                ? ModEntities.DRAGON_KNIGHT : ModEntities.VOID_SORCERER;
+        EntityType<? extends MobEntity> type = switch (state.getStage()) {
+            case RealmState.STAGE_KNIGHT -> ModEntities.DRAGON_KNIGHT;
+            case RealmState.STAGE_SORCERER -> ModEntities.VOID_SORCERER;
+            default -> ModEntities.VOID_TITAN;
+        };
         MobEntity boss = type.create(world);
         if (boss == null) return;
 
@@ -158,7 +167,7 @@ public final class RealmDirector {
     }
 
     private static void onEntityRemoved(Entity entity, ServerWorld world) {
-        if (!world.getRegistryKey().equals(DragonRealmMod.DRAGON_REALM)) return;
+        if (!isModDimension(world)) return;
         RealmState state = RealmState.get(world.getServer());
         if (!entity.getUuid().equals(state.getActiveBoss())) return;
 
@@ -200,6 +209,10 @@ public final class RealmDirector {
         } else if (!DRAGON_BAR.getPlayers().isEmpty()) {
             DRAGON_BAR.clearPlayers();
         }
+    }
+
+    private static boolean isModDimension(ServerWorld world) {
+        return world.getRegistryKey().equals(DragonRealmMod.DRAGON_REALM) || world.getRegistryKey().equals(DragonRealmMod.VOID_LANDS);
     }
 
     private static void announce(ServerWorld world, Text message) {

@@ -1,0 +1,48 @@
+{
+  "type": "mimod:void_lands_type",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "mimod:void_lands",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "mimod:void_forest",
+          "parameters": {
+            "continentalness": 0.0,
+            "erosion": 0.0,
+            "weirdness": 0.0,
+            "depth": 0.0,
+            "offset": 0.0,
+            "temperature": 0.0,
+            "humidity": 0.4
+          }
+        },
+        {
+          "biome": "mimod:ashen_wastes",
+          "parameters": {
+            "continentalness": 0.0,
+            "erosion": 0.0,
+            "weirdness": 0.0,
+            "depth": 0.0,
+            "offset": 0.0,
+            "temperature": 0.6,
+            "humidity": -0.5
+          }
+        },
+        {
+          "biome": "mimod:crystal_fields",
+          "parameters": {
+            "continentalness": 0.0,
+            "erosion": 0.0,
+            "weirdness": 0.0,
+            "depth": 0.0,
+            "offset": 0.0,
+            "temperature": -0.6,
+            "humidity": 0.0
+          }
+        }
+      ]
+    }
+  }
+}

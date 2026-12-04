@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mimod:dragon_portal"
+    "mimod:dragon_portal",
+    "mimod:void_portal"
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "mimod:wither_essence"
+    },
+    {
+      "item": "mimod:wither_essence"
+    },
+    {
+      "item": "minecraft:netherite_sword"
+    }
+  ],
+  "result": {
+    "id": "mimod:wither_sword",
+    "count": 1
+  }
+}

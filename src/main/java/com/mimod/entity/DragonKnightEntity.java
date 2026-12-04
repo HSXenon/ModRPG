@@ -8,17 +8,14 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
-import net.minecraft.entity.boss.ServerBossBar;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.AbstractSkeletonEntity;
 import net.minecraft.entity.mob.WitherSkeletonEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -44,9 +41,7 @@ public class DragonKnightEntity extends WitherSkeletonEntity {
     private static final int CHARGE_COOLDOWN = 160;
     private static final int SHOCKWAVE_COOLDOWN = 200;
 
-    private final ServerBossBar bossBar = new ServerBossBar(
-            Text.translatable("entity.mimod.dragon_knight").formatted(Formatting.DARK_PURPLE),
-            BossBar.Color.PURPLE, BossBar.Style.NOTCHED_10);
+    private final BossBarSupport bossBar = new BossBarSupport("entity.mimod.dragon_knight", Formatting.DARK_PURPLE, BossBar.Color.PURPLE);
 
     private int chargeCooldown = 80;
     private int shockwaveCooldown = 120;
@@ -89,7 +84,7 @@ public class DragonKnightEntity extends WitherSkeletonEntity {
     @Override
     protected void mobTick() {
         super.mobTick();
-        bossBar.setPercent(getHealth() / getMaxHealth());
+        bossBar.update(this);
         if (!(getWorld() instanceof ServerWorld world)) return;
 
         if (!enraged && getHealth() < getMaxHealth() / 2) enrage(world);
@@ -111,7 +106,7 @@ public class DragonKnightEntity extends WitherSkeletonEntity {
         double dist = squaredDistanceTo(target);
 
         if (shockwaveCooldown == 0 && dist < 36.0) {
-            shockwave(world);
+            BossAbilities.shockwave(this, world, 6.0, 8.0F, 1.6, 0.0);
             shockwaveCooldown = enraged ? SHOCKWAVE_COOLDOWN / 2 : SHOCKWAVE_COOLDOWN;
         } else if (chargeCooldown == 0 && dist > 25.0 && dist < 400.0 && canSee(target)) {
             Vec3d dir = target.getPos().subtract(getPos()).normalize();
@@ -123,32 +118,12 @@ public class DragonKnightEntity extends WitherSkeletonEntity {
         }
     }
 
-    private void shockwave(ServerWorld world) {
-        world.playSound(null, getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.HOSTILE, 1.5F, 0.6F);
-        world.spawnParticles(ParticleTypes.EXPLOSION, getX(), getY() + 0.5, getZ(), 12, 3.0, 0.5, 3.0, 0.0);
-        for (PlayerEntity player : world.getEntitiesByClass(PlayerEntity.class, getBoundingBox().expand(6.0),
-                p -> p.isAlive() && !p.isSpectator() && !p.isCreative())) {
-            player.damage(getDamageSources().mobAttack(this), 8.0F);
-            player.takeKnockback(1.6, getX() - player.getX(), getZ() - player.getZ());
-            player.velocityModified = true;
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1), this);
-        }
-    }
-
     private void enrage(ServerWorld world) {
         enraged = true;
         addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, StatusEffectInstance.INFINITE, 1));
         addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, StatusEffectInstance.INFINITE, 0));
-        world.playSound(null, getBlockPos(), SoundEvents.ENTITY_ENDER_DRAGON_GROWL, SoundCategory.HOSTILE, 2.0F, 1.0F);
-        for (int i = 0; i < 2; i++) {
-            VoidWyvernEntity wyvern = ModEntities.VOID_WYVERN.create(world);
-            if (wyvern == null) continue;
-            wyvern.refreshPositionAndAngles(getX() + (i == 0 ? 4 : -4), getY() + 8, getZ(), 0, 0);
-            wyvern.initialize(world, world.getLocalDifficulty(getBlockPos()), SpawnReason.MOB_SUMMONED, null);
-            if (getTarget() != null) wyvern.setTarget(getTarget());
-            world.spawnEntity(wyvern);
-        }
-        for (ServerPlayerEntity player : bossBar.getPlayers()) {
+        BossAbilities.summonWyverns(this, world, 2);
+        for (ServerPlayerEntity player : bossBar.players()) {
             player.sendMessage(Text.translatable("message.mimod.dragon_knight.enraged").formatted(Formatting.RED), true);
         }
     }
@@ -168,13 +143,13 @@ public class DragonKnightEntity extends WitherSkeletonEntity {
     @Override
     public void onStartedTrackingBy(ServerPlayerEntity player) {
         super.onStartedTrackingBy(player);
-        bossBar.addPlayer(player);
+        bossBar.add(player);
     }
 
     @Override
     public void onStoppedTrackingBy(ServerPlayerEntity player) {
         super.onStoppedTrackingBy(player);
-        bossBar.removePlayer(player);
+        bossBar.remove(player);
     }
 
     @Override
@@ -187,6 +162,5 @@ public class DragonKnightEntity extends WitherSkeletonEntity {
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         enraged = nbt.getBoolean("Enraged");
-        if (hasCustomName()) bossBar.setName(getDisplayName());
     }
 }

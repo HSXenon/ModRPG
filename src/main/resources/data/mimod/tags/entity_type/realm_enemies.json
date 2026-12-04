@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "mimod:dragon_knight",
+    "mimod:void_sorcerer",
+    "mimod:void_wyvern",
+    "mimod:void_titan"
+  ]
+}

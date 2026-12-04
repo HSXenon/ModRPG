@@ -1,7 +1,9 @@
 package com.mimod;
 
 import com.mimod.entity.ModEntities;
-import com.mimod.portal.PortalShape;
+import com.mimod.item.ModItems;
+import com.mimod.portal.ModPortals;
+import com.mimod.portal.PortalLink;
 import com.mimod.realm.RealmDirector;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -12,7 +14,6 @@ import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -23,7 +24,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
@@ -36,6 +36,10 @@ public class DragonRealmMod implements ModInitializer {
     public static final RegistryKey<World> DRAGON_REALM =
             RegistryKey.of(RegistryKeys.WORLD, Identifier.of(MOD_ID, "dragon_realm"));
 
+    /** Dimensión propia con 3 biomas: data/mimod/dimension/void_lands.json */
+    public static final RegistryKey<World> VOID_LANDS =
+            RegistryKey.of(RegistryKeys.WORLD, Identifier.of(MOD_ID, "void_lands"));
+
     /** Máximo de corazones extra que se pueden ganar (cada corazón = 2 de vida). */
     private static final int MAX_EXTRA_HEARTS = 10;
     private static final String HEART_PREFIX = "heart_";
@@ -43,30 +47,32 @@ public class DragonRealmMod implements ModInitializer {
     @Override
     public void onInitialize() {
         ModBlocks.init();
+        ModItems.init();
         ModEntities.init();
         RealmDirector.init();
         registerPortalIgnition();
         registerDragonReward();
     }
 
-    /** Ojo de ender sobre un marco de piedra del End → se enciende el portal al Dragon Realm. */
+    /** Objeto de encendido sobre un marco válido (ver {@link ModPortals}) → se enciende el portal. */
     private static void registerPortalIgnition() {
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             ItemStack stack = player.getStackInHand(hand);
-            if (!stack.isOf(Items.ENDER_EYE) || player.isSpectator()) return ActionResult.PASS;
-
-            BlockPos framePos = hit.getBlockPos();
-            if (!PortalShape.isFrame(world.getBlockState(framePos))) return ActionResult.PASS;
-
-            var shape = PortalShape.find(world, framePos.offset(hit.getSide()));
-            if (shape.isEmpty()) return ActionResult.PASS;
-
-            if (!world.isClient) {
-                PortalShape.fill(world, shape.get());
-                world.playSound(null, framePos, SoundEvents.BLOCK_END_PORTAL_SPAWN, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                stack.decrementUnlessCreative(1, player);
+            if (player.isSpectator()) return ActionResult.PASS;
+            for (PortalLink link : ModPortals.ALL) {
+                if (!stack.isOf(link.igniter())) continue;
+                // En el cliente solo se comprueba; los bloques los coloca el servidor.
+                boolean valid = world.isClient
+                        ? link.findShape(world, hit.getBlockPos(), hit.getSide()).isPresent()
+                        : link.tryIgnite(world, hit.getBlockPos(), hit.getSide());
+                if (!valid) continue;
+                if (!world.isClient) {
+                    world.playSound(null, hit.getBlockPos(), SoundEvents.BLOCK_END_PORTAL_SPAWN, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                    stack.decrementUnlessCreative(1, player);
+                }
+                return ActionResult.success(world.isClient);
             }
-            return ActionResult.success(world.isClient);
+            return ActionResult.PASS;
         });
     }
 
