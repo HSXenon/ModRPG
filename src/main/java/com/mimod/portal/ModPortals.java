@@ -19,10 +19,10 @@ public final class ModPortals {
             frameTag("dragon_portal_frame"), Items.ENDER_EYE,
             () -> ModBlocks.DRAGON_PORTAL, () -> Blocks.OBSIDIAN, () -> Blocks.END_STONE_BRICKS);
 
-    /** Marco de obsidiana llorosa + fragmento de amatista. */
+    /** Marco de obsidiana dracónica + fragmento de amatista. */
     public static final PortalLink VOID_LANDS = new PortalLink(DragonRealmMod.VOID_LANDS,
             frameTag("void_portal_frame"), Items.AMETHYST_SHARD,
-            () -> ModBlocks.VOID_PORTAL, () -> ModBlocks.VOID_STONE_BRICKS, () -> Blocks.CRYING_OBSIDIAN);
+            () -> ModBlocks.VOID_PORTAL, () -> ModBlocks.VOID_STONE_BRICKS, () -> ModBlocks.DRACONIC_OBSIDIAN);
 
     public static final List<PortalLink> ALL = List.of(DRAGON_REALM, VOID_LANDS);
 

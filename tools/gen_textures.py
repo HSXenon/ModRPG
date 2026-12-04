@@ -226,6 +226,7 @@ def gen_blocks():
     out(b + "void_log_top.png", log_top_tex(8, (46, 32, 60), (130, 80, 170), (100, 55, 140)))
     out(b + "void_planks.png", planks_tex(9, (108, 66, 140)))
     out(b + "void_leaves.png", leaves_tex(10, (120, 44, 170)))
+    out(b + "draconic_obsidian.png", noise_tex(12, (22, 14, 34), 8, (150, 60, 220), 0.07))
     out(b + "dragon_crystal_block.png", crystal_tex(11, (90, 220, 240), (170, 110, 255), 215))
     out(b + "void_sapling.png", cross_sprite(SAPLING, {
         "L": (130, 60, 190, 255), "D": (90, 35, 140, 255), "S": (60, 40, 70, 255)}))
@@ -393,6 +394,25 @@ ESSENCE = [
     "................",
 ]
 
+HEART = [
+    "................",
+    "................",
+    "...OOO...OOO....",
+    "..OLALO.OLLLO...",
+    ".OLAALLOLLLLDO..",
+    ".OLALLLLLLLLDO..",
+    ".OLLLLLLLLLLDO..",
+    ".OLLLLLLLLLDDO..",
+    "..OLLLLLLLLDO...",
+    "...OLLLLLLDO....",
+    "....OLLLLDO.....",
+    ".....OLLDO......",
+    "......OLO.......",
+    ".......O........",
+    "................",
+    "................",
+]
+
 
 def shift(art, dy):
     blank = "." * 16
@@ -416,6 +436,10 @@ def gen_items():
     out(i + "void_shard.png", item_from_art(SHARD, void))
     out(i + "wither_sword.png", item_from_art(SWORD, wither))
     out(i + "wither_essence.png", item_from_art(ESSENCE, wither))
+    dragon = {"O": (40, 6, 10, 255), "L": (200, 30, 40, 255), "A": (255, 170, 120, 255),
+              "D": (120, 14, 24, 255), "H": (70, 40, 20, 255), "G": (240, 190, 60, 255), "P": (190, 90, 255, 255)}
+    out(i + "dragon_sword.png", item_from_art(SWORD, dragon))
+    out(i + "dragon_heart.png", item_from_art(HEART, dragon))
 
 
 # ------------------------------------------------------------------------------------------- cajas UV

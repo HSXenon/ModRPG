@@ -49,5 +49,9 @@
   "biome.mimod.void_forest": "Void Forest",
   "biome.mimod.ashen_wastes": "Ashen Wastes",
   "biome.mimod.crystal_fields": "Crystal Fields",
-  "message.mimod.void_titan.enraged": "The Void Titan roars and calls its dragons!"
+  "message.mimod.void_titan.enraged": "The Void Titan roars and calls its dragons!",
+  "block.mimod.draconic_obsidian": "Draconic Obsidian",
+  "item.mimod.dragon_heart": "Dragon Heart",
+  "item.mimod.dragon_sword": "Dragon Sword",
+  "tooltip.mimod.dragon_sword": "+30% damage to Void Lands enemies"
 }

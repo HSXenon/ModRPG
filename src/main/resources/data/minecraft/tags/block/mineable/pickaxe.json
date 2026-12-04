@@ -4,6 +4,7 @@
     "mimod:void_stone",
     "mimod:void_stone_bricks",
     "mimod:dragon_crystal_block",
-    "mimod:dragon_crystal_cluster"
+    "mimod:dragon_crystal_cluster",
+    "mimod:draconic_obsidian"
   ]
 }

@@ -66,7 +66,7 @@ public class ModGameTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void voidPortalLightsWithCryingObsidianFrame(TestContext ctx) {
-        BlockPos bottom = buildFrame(ctx, Blocks.CRYING_OBSIDIAN);
+        BlockPos bottom = buildFrame(ctx, ModBlocks.DRACONIC_OBSIDIAN);
         ignite(ctx, ModPortals.VOID_LANDS, bottom, true);
         assertInteriorIs(ctx, ModBlocks.VOID_PORTAL);
         ctx.complete();
@@ -82,7 +82,7 @@ public class ModGameTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void portalDoesNotLightWithWrongFrameOrGap(TestContext ctx) {
-        BlockPos bottom = buildFrame(ctx, Blocks.CRYING_OBSIDIAN);
+        BlockPos bottom = buildFrame(ctx, ModBlocks.DRACONIC_OBSIDIAN);
         ignite(ctx, ModPortals.DRAGON_REALM, bottom, false); // marco de otro portal
         ctx.setBlockState(new BlockPos(3, 3, 1), Blocks.AIR); // hueco en el marco
         ignite(ctx, ModPortals.VOID_LANDS, bottom, false);
@@ -92,7 +92,7 @@ public class ModGameTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void portalCollapsesWhenFrameBreaks(TestContext ctx) {
-        BlockPos bottom = buildFrame(ctx, Blocks.CRYING_OBSIDIAN);
+        BlockPos bottom = buildFrame(ctx, ModBlocks.DRACONIC_OBSIDIAN);
         ignite(ctx, ModPortals.VOID_LANDS, bottom, true);
         ctx.setBlockState(new BlockPos(0, 3, 1), Blocks.AIR);
         ctx.runAtTick(2, () -> {
@@ -103,7 +103,7 @@ public class ModGameTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 600)
     public void portalTeleportsEntityToVoidLandsHub(TestContext ctx) {
-        BlockPos bottom = buildFrame(ctx, Blocks.CRYING_OBSIDIAN);
+        BlockPos bottom = buildFrame(ctx, ModBlocks.DRACONIC_OBSIDIAN);
         ignite(ctx, ModPortals.VOID_LANDS, bottom, true);
         PigEntity pig = ctx.spawnEntity(EntityType.PIG, new BlockPos(1, 2, 1));
         ServerWorld voidLands = ctx.getWorld().getServer().getWorld(DragonRealmMod.VOID_LANDS);
@@ -231,17 +231,52 @@ public class ModGameTests implements FabricGameTest {
     public void voidGearSitsBetweenDiamondAndNetherite(TestContext ctx) {
         ctx.assertTrue(attack(ModItems.VOID_SWORD) > attack(net.minecraft.item.Items.DIAMOND_SWORD)
                 && attack(ModItems.VOID_SWORD) < attack(net.minecraft.item.Items.NETHERITE_SWORD), "Daño de la espada del vacío");
-        ctx.assertTrue(attack(ModItems.WITHER_SWORD) > attack(net.minecraft.item.Items.NETHERITE_SWORD), "Daño de la espada del Wither");
+        ctx.assertTrue(attack(ModItems.WITHER_SWORD) == 7.0, "Daño de la espada del Wither: " + attack(ModItems.WITHER_SWORD));
+        ctx.assertTrue(attack(ModItems.DRAGON_SWORD) == 9.0, "Daño de la espada del dragón: " + attack(ModItems.DRAGON_SWORD));
         int voidDurability = new ItemStack(ModItems.VOID_CHESTPLATE).getMaxDamage();
         ctx.assertTrue(voidDurability > new ItemStack(net.minecraft.item.Items.DIAMOND_CHESTPLATE).getMaxDamage()
                 && voidDurability < new ItemStack(net.minecraft.item.Items.NETHERITE_CHESTPLATE).getMaxDamage(), "Durabilidad de la pechera");
         ctx.complete();
     }
 
+    private static float hitWith(TestContext ctx, EntityType<? extends LivingEntity> targetType, Item weapon) {
+        LivingEntity target = ctx.spawnEntity(targetType, new BlockPos(1, 2, 1));
+        ZombieEntity attacker = EntityType.ZOMBIE.create(ctx.getWorld());
+        attacker.equipStack(EquipmentSlot.MAINHAND, new ItemStack(weapon));
+        float before = target.getHealth();
+        target.damage(ctx.getWorld().getDamageSources().mobAttack(attacker), 10.0F);
+        return before - target.getHealth();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void dragonSwordHitsRealmEnemiesHarder(TestContext ctx) {
+        float knight = hitWith(ctx, ModEntities.DRAGON_KNIGHT, ModItems.DRAGON_SWORD);
+        float knightPlain = hitWith(ctx, ModEntities.DRAGON_KNIGHT, ModItems.WITHER_SWORD);
+        float zombie = hitWith(ctx, EntityType.ZOMBIE, ModItems.DRAGON_SWORD);
+        float zombiePlain = hitWith(ctx, EntityType.ZOMBIE, ModItems.WITHER_SWORD);
+        ctx.assertTrue(knightPlain > 0 && Math.abs(knight - knightPlain * 1.3F) < 0.01F,
+                "Caballero: " + knight + " vs " + knightPlain + " (esperado +30 %)");
+        ctx.assertTrue(Math.abs(zombie - zombiePlain) < 0.01F, "Sin bonus contra mobs normales: " + zombie + " vs " + zombiePlain);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void enderDragonDropsOneHeart(TestContext ctx) {
+        var dragon = ctx.spawnEntity(EntityType.ENDER_DRAGON, new BlockPos(1, 2, 1));
+        dragon.remove(net.minecraft.entity.Entity.RemovalReason.KILLED);
+        int hearts = ctx.getWorld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class,
+                        new Box(ctx.getAbsolutePos(BlockPos.ORIGIN)).expand(16), e -> e.getStack().isOf(ModItems.DRAGON_HEART))
+                .stream().mapToInt(e -> e.getStack().getCount()).sum();
+        ctx.assertTrue(hearts == 1, "Corazones soltados: " + hearts);
+        ctx.complete();
+    }
+
     private static double attack(Item item) {
-        return item.getComponents().getOrDefault(net.minecraft.component.DataComponentTypes.ATTRIBUTE_MODIFIERS,
-                        net.minecraft.component.type.AttributeModifiersComponent.DEFAULT)
-                .applyOperations(1.0, EquipmentSlot.MAINHAND);
+        // Daño base del jugador (1) + modificadores de daño de ataque del objeto.
+        return 1.0 + item.getComponents().getOrDefault(net.minecraft.component.DataComponentTypes.ATTRIBUTE_MODIFIERS,
+                        net.minecraft.component.type.AttributeModifiersComponent.DEFAULT).modifiers().stream()
+                .filter(e -> e.attribute().equals(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE))
+                .mapToDouble(e -> e.modifier().value()).sum();
     }
 
     private static List<ItemStack> loot(TestContext ctx, EntityType<?> type) {
@@ -268,9 +303,12 @@ public class ModGameTests implements FabricGameTest {
     public void recipesAreLoaded(TestContext ctx) {
         var recipes = ctx.getWorld().getRecipeManager();
         for (String name : List.of("void_sword", "void_axe", "void_pickaxe", "void_helmet", "void_chestplate",
-                "void_leggings", "void_boots", "wither_sword", "void_planks", "void_stone_bricks")) {
+                "void_leggings", "void_boots", "wither_sword", "void_planks", "void_stone_bricks", "dragon_sword", "draconic_obsidian")) {
             ctx.assertTrue(recipes.get(Identifier.of(DragonRealmMod.MOD_ID, name)).isPresent(), "Falta la receta " + name);
         }
+        var frame = recipes.get(Identifier.of(DragonRealmMod.MOD_ID, "draconic_obsidian")).orElseThrow().value()
+                .getResult(ctx.getWorld().getRegistryManager());
+        ctx.assertTrue(frame.isOf(ModBlocks.DRACONIC_OBSIDIAN.asItem()) && frame.getCount() == 5, "El corazón debe dar 5 bloques: " + frame);
         ctx.complete();
     }
 }

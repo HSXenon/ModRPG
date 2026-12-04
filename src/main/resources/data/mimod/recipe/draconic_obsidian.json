@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " O ",
+    "OHO",
+    " O "
+  ],
+  "key": {
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "H": {
+      "item": "mimod:dragon_heart"
+    }
+  },
+  "result": {
+    "id": "mimod:draconic_obsidian",
+    "count": 5
+  }
+}

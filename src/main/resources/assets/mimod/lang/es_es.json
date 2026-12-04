@@ -49,5 +49,9 @@
   "biome.mimod.void_forest": "Bosque del Vacío",
   "biome.mimod.ashen_wastes": "Páramo de Ceniza",
   "biome.mimod.crystal_fields": "Campos de Cristal",
-  "message.mimod.void_titan.enraged": "¡El Titán del Vacío ruge y llama a sus dragones!"
+  "message.mimod.void_titan.enraged": "¡El Titán del Vacío ruge y llama a sus dragones!",
+  "block.mimod.draconic_obsidian": "Obsidiana dracónica",
+  "item.mimod.dragon_heart": "Corazón del dragón",
+  "item.mimod.dragon_sword": "Espada del dragón",
+  "tooltip.mimod.dragon_sword": "+30 % de daño a enemigos de las Tierras del Vacío"
 }

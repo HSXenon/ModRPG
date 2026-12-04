@@ -39,6 +39,8 @@ public final class ModItems {
     public static final Item VOID_SHARD = register("void_shard", new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
     /** Lo suelta el Wither. */
     public static final Item WITHER_ESSENCE = register("wither_essence", new Item(new Item.Settings().rarity(Rarity.RARE).fireproof()));
+    /** Lo suelta la Ender Dragon (1 por muerte). */
+    public static final Item DRAGON_HEART = register("dragon_heart", new Item(new Item.Settings().rarity(Rarity.EPIC).fireproof()));
 
     // ---------------------------------------------------------------- armadura del vacío
     /** Defensa igual al diamante/netherita (3/8/6/3); dureza 2.5 (diamante 2, netherita 3). */
@@ -66,6 +68,9 @@ public final class ModItems {
     public static final Item WITHER_SWORD = register("wither_sword", new WitherSwordItem(ModToolMaterials.WITHER,
             new Item.Settings().rarity(Rarity.EPIC).fireproof()
                     .attributeModifiers(SwordItem.createAttributeModifiers(ModToolMaterials.WITHER, 3, -2.4F))));
+    public static final Item DRAGON_SWORD = register("dragon_sword", new DragonSwordItem(ModToolMaterials.DRAGON,
+            new Item.Settings().rarity(Rarity.EPIC).fireproof()
+                    .attributeModifiers(SwordItem.createAttributeModifiers(ModToolMaterials.DRAGON, 3, -2.4F))));
 
     private static Item armor(ArmorItem.Type type) {
         return new VoidArmorItem(VOID_ARMOR_MATERIAL, type,
@@ -84,6 +89,7 @@ public final class ModItems {
                     .entries((context, entries) -> {
                         entries.add(VOID_SHARD);
                         entries.add(WITHER_ESSENCE);
+                        entries.add(DRAGON_HEART);
                         entries.add(VOID_SWORD);
                         entries.add(VOID_AXE);
                         entries.add(VOID_PICKAXE);
@@ -92,6 +98,7 @@ public final class ModItems {
                         entries.add(VOID_LEGGINGS);
                         entries.add(VOID_BOOTS);
                         entries.add(WITHER_SWORD);
+                        entries.add(DRAGON_SWORD);
                         for (Block block : ModBlocks.WITH_ITEMS) entries.add(block);
                         for (Item egg : ModEntities.SPAWN_EGGS) entries.add(egg);
                     })

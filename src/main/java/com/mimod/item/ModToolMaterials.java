@@ -14,11 +14,13 @@ import java.util.function.Supplier;
  *   diamante  1561 / 8.0 / 3.0
  *   VACÍO     1800 / 8.5 / 3.5   ← entre diamante y netherita
  *   netherita 2031 / 9.0 / 4.0
- *   WITHER    2200 / 9.0 / 4.5   ← solo espada; además aplica Wither
+ *   WITHER    2200 / 9.0 / 3.0   ← solo espada (7 de daño); aplica Wither
+ *   DRAGÓN    2500 / 9.0 / 5.0   ← solo espada (9 de daño); +30 % a enemigos de las Tierras del Vacío
  */
 public enum ModToolMaterials implements ToolMaterial {
     VOID(1800, 8.5F, 3.5F, 15, () -> ModItems.VOID_SHARD),
-    WITHER(2200, 9.0F, 4.5F, 15, () -> ModItems.WITHER_ESSENCE);
+    WITHER(2200, 9.0F, 3.0F, 15, () -> ModItems.WITHER_ESSENCE),
+    DRAGON(2500, 9.0F, 5.0F, 15, () -> ModItems.DRAGON_HEART);
 
     private final int durability;
     private final float speed;

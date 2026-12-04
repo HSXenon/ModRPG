@@ -5,6 +5,7 @@ import com.mimod.portal.RealmPortalBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.AmethystClusterBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerBlock;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.MapColor;
@@ -86,6 +87,10 @@ public final class ModBlocks {
             AbstractBlock.Settings.create().mapColor(MapColor.CYAN).noCollision().breakInstantly()
                     .sounds(BlockSoundGroup.GRASS).luminance(s -> 7).offset(AbstractBlock.OffsetType.XZ)
                     .pistonBehavior(PistonBehavior.DESTROY)), true);
+
+    /** Marco del portal a las Tierras del Vacío: 4 obsidianas + 1 corazón del dragón = 5. */
+    public static final Block DRACONIC_OBSIDIAN = register("draconic_obsidian", new Block(AbstractBlock.Settings.copy(Blocks.OBSIDIAN)
+            .mapColor(MapColor.PURPLE).luminance(s -> 7)), true);
 
     public static final Block DRAGON_CRYSTAL_BLOCK = register("dragon_crystal_block", new Block(AbstractBlock.Settings.create()
             .mapColor(MapColor.CYAN).strength(1.5F).sounds(BlockSoundGroup.AMETHYST_BLOCK)

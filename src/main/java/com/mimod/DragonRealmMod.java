@@ -13,6 +13,7 @@ import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -77,7 +78,8 @@ public class DragonRealmMod implements ModInitializer {
     }
 
     /**
-     * Al morir una Ender Dragon dentro del Dragon Realm, los jugadores cercanos ganan +1 corazón.
+     * Al morir cualquier Ender Dragon suelta 1 corazón del dragón; dentro del Dragon Realm, además,
+     * los jugadores cercanos ganan +1 corazón.
      *
      * Nota: la dragona no pasa por LivingEntity#onDeath en un combate normal (su fase DYING le pone
      * la vida a 0 directamente), así que AFTER_DEATH no se dispara. Por eso se detecta cuando se
@@ -87,9 +89,18 @@ public class DragonRealmMod implements ModInitializer {
         ServerEntityEvents.ENTITY_UNLOAD.register((entity, world) -> {
             if (!(entity instanceof EnderDragonEntity)) return;
             if (entity.getRemovalReason() != Entity.RemovalReason.KILLED) return;
+            dropDragonHeart(world, entity);
             if (!world.getRegistryKey().equals(DRAGON_REALM)) return;
             rewardNearbyPlayers(world, entity, 128);
         });
+    }
+
+    /** 1 corazón del dragón por muerte, en cualquier dimensión: al jugador más cercano o donde murió. */
+    public static void dropDragonHeart(ServerWorld world, Entity dragon) {
+        ItemStack heart = new ItemStack(ModItems.DRAGON_HEART);
+        PlayerEntity player = world.getClosestPlayer(dragon, 128);
+        if (player != null) player.getInventory().offerOrDrop(heart);
+        else dragon.dropStack(heart);
     }
 
     public static void rewardNearbyPlayers(ServerWorld world, Entity source, double radius) {
