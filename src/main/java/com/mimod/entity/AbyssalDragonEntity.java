@@ -6,10 +6,9 @@ import net.minecraft.entity.Flutterer;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.control.FlightMoveControl;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
-import net.minecraft.entity.ai.goal.FlyGoal;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.pathing.BirdNavigation;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
@@ -25,11 +24,15 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
+
+import java.util.EnumSet;
 
 /**
  * Dragón Abisal — dragón volador de las Tierras del Vacío con modelo propio.
- * Vuela libremente, muerde cuerpo a cuerpo y lanza un abanico de llamas cuando su objetivo está a media distancia.
+ * Vuela alto (12 a 24 bloques sobre el suelo), da vueltas sobre su objetivo lanzando un abanico de llamas y cada pocos
+ * segundos baja en picado a morder antes de volver a subir.
  */
 public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
     private static final int BREATH_COOLDOWN = 100;
@@ -39,6 +42,7 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
         super(type, world);
         this.moveControl = new FlightMoveControl(this, 20, true);
         this.experiencePoints = 30;
+        setNoGravity(true);
     }
 
     public static DefaultAttributeContainer.Builder createAttributes() {
@@ -54,8 +58,8 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
 
     @Override
     protected void initGoals() {
-        goalSelector.add(2, new MeleeAttackGoal(this, 1.3, true));
-        goalSelector.add(5, new FlyGoal(this, 1.0));
+        goalSelector.add(2, new SwoopAttackGoal());
+        goalSelector.add(5, new SoarGoal());
         goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 16.0F));
         goalSelector.add(7, new LookAroundGoal(this));
         targetSelector.add(1, new RevengeGoal(this));
@@ -108,6 +112,101 @@ public class AbyssalDragonEntity extends HostileEntity implements Flutterer {
 
     @Override
     protected void fall(double heightDifference, boolean onGround, BlockState state, BlockPos landedPosition) {
+    }
+
+    /** Altura del suelo bajo (x, z); en el vacío o bajo techo, una que lo deja a su altura actual. */
+    private double groundY(double x, double z) {
+        if (getWorld().getDimension().hasCeiling()) return getY() - 12;
+        int top = getWorld().getTopY(Heightmap.Type.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));
+        return top <= getWorld().getBottomY() ? getY() - 16 : top;
+    }
+
+    /** Sin objetivo: planea a puntos altos al azar. */
+    private class SoarGoal extends Goal {
+        SoarGoal() {
+            setControls(EnumSet.of(Control.MOVE));
+        }
+
+        @Override
+        public boolean canStart() {
+            var move = getMoveControl();
+            return getTarget() == null && (!move.isMoving() || random.nextInt(60) == 0);
+        }
+
+        @Override
+        public boolean shouldContinue() {
+            return false;
+        }
+
+        @Override
+        public void start() {
+            double x = getX() + (random.nextDouble() * 2 - 1) * 20;
+            double z = getZ() + (random.nextDouble() * 2 - 1) * 20;
+            double y = groundY(x, z) + 12 + random.nextInt(13);
+            y = Math.min(y, getWorld().getTopY() - 4);
+            getMoveControl().moveTo(x, y, z, 1.0);
+        }
+    }
+
+    /** Con objetivo: da vueltas 10 bloques por encima (el aliento se lanza solo) y cada tanto baja en picado a morder. */
+    private class SwoopAttackGoal extends Goal {
+        private int phaseTicks;
+        private boolean diving;
+        private int biteCooldown;
+        private float angle;
+
+        SwoopAttackGoal() {
+            setControls(EnumSet.of(Control.MOVE, Control.LOOK));
+        }
+
+        @Override
+        public boolean canStart() {
+            LivingEntity target = getTarget();
+            return target != null && target.isAlive();
+        }
+
+        @Override
+        public void start() {
+            diving = false;
+            phaseTicks = 80 + random.nextInt(60);
+            angle = random.nextFloat() * 6.28F;
+        }
+
+        @Override
+        public boolean shouldRunEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity target = getTarget();
+            if (target == null) return;
+            getLookControl().lookAt(target, 30, 30);
+            if (biteCooldown > 0) biteCooldown--;
+            if (diving) {
+                getMoveControl().moveTo(target.getX(), target.getBodyY(0.5), target.getZ(), 1.6);
+                double reach = getWidth() * 0.8 + target.getWidth() + 1.5;
+                if (biteCooldown == 0 && squaredDistanceTo(target) < reach * reach) {
+                    tryAttack(target);
+                    biteCooldown = 20;
+                    phaseTicks = Math.min(phaseTicks, 10);
+                }
+                if (--phaseTicks <= 0) {
+                    diving = false;
+                    phaseTicks = 100 + random.nextInt(60);
+                }
+            } else {
+                angle += 0.05F;
+                double x = target.getX() + Math.cos(angle) * 10;
+                double z = target.getZ() + Math.sin(angle) * 10;
+                double y = Math.min(Math.max(target.getY(), groundY(x, z)) + 10, getWorld().getTopY() - 4);
+                getMoveControl().moveTo(x, y, z, 1.1);
+                if (--phaseTicks <= 0) {
+                    diving = true;
+                    phaseTicks = 60;
+                }
+            }
+        }
     }
 
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_ENDER_DRAGON_AMBIENT; }

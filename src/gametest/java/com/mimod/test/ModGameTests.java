@@ -538,6 +538,33 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void sorcererSometimesDropsAModTotem(TestContext ctx) {
+        int totems = 0, rolls = 2000;
+        for (int i = 0; i < rolls; i++) {
+            for (ItemStack stack : loot(ctx, ModEntities.VOID_SORCERER)) {
+                ctx.assertTrue(!stack.isOf(net.minecraft.item.Items.TOTEM_OF_UNDYING), "El hechicero no debe soltar el tótem normal");
+                if (Totems.DEATH.contains(stack.getItem()) || Totems.PASSIVE.contains(stack.getItem())) totems++;
+            }
+        }
+        ctx.assertTrue(totems > rolls * 0.11 && totems < rolls * 0.19, "Tótems nuevos: " + totems + " de " + rolls + " (debía ser ~15 %)");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 220)
+    public void abyssalDragonFliesHigh(TestContext ctx) {
+        // Se suelta por encima del techo de barreras del área de prueba; sin gravedad no cae y planea alto.
+        var dragon = ctx.spawnEntity(ModEntities.ABYSSAL_DRAGON, new BlockPos(1, 14, 1));
+        double ground = ctx.getAbsolutePos(BlockPos.ORIGIN).getY();
+        Vec3d start = dragon.getPos();
+        ctx.runAtTick(200, () -> {
+            ctx.assertTrue(dragon.getY() - ground >= 11, "El dragón bajó: está a " + (dragon.getY() - ground) + " bloques del suelo");
+            ctx.assertTrue(dragon.getPos().distanceTo(start) > 4, "El dragón no se movió");
+            dragon.discard();
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void recipesAreLoaded(TestContext ctx) {
         var recipes = ctx.getWorld().getRecipeManager();
         for (String name : List.of("void_sword", "void_axe", "void_pickaxe", "void_helmet", "void_chestplate",

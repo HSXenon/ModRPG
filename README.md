@@ -42,12 +42,12 @@ del vacío, flor del vacío, bloque y racimo de cristal dracónico (vetas brilla
 |---|---|---|
 | Dragón del Vacío | 40 | Picados y bolas de aliento de dragón. Aparece alrededor de los jugadores en ambas dimensiones. |
 | Caballero Dracónico | 250 | Embestida, onda sísmica; al 50 %: furia y llama 2 dragones. |
-| Hechicero del Vacío | 200 | Colmillos y vex, bolas de fuego de dragón, teletransporte, levitación. Suelta **fragmentos del vacío**. |
+| Hechicero del Vacío | 200 | Colmillos y vex, bolas de fuego de dragón, teletransporte, levitación. Suelta **fragmentos del vacío** y, con un 15 %, uno de los tótems nuevos al azar. |
 | **Titán del Vacío** | 600 | Jefe gigante (único con barra de vida): pisotón sísmico, lluvia de meteoros; al 50 %: resistencia y llama 3 dragones. Vetas y ojos que brillan. |
 | Vigía del Vacío | 30 | Armadura vacía con un ojo. Si te ve (16 bloques): fatiga minera 30 s y lentitud I 10 s. Aparece en los 3 biomas. |
 | Ballestero del Vacío | 32 | Ballesta (40 % encantada: carga rápida, multidisparo o perforación). Nunca suelta la ballesta. |
 | Acechador Cristalino | 26 | Ballesta (25 % encantada) con flechas de veneno. Nunca suelta la ballesta. |
-| Dragón Abisal | 80 | Modelo propio (alas articuladas, cola, cuernos). Vuela, muerde y lanza un abanico de llamas. Aparece en los 3 biomas. |
+| Dragón Abisal | 80 | Modelo propio (alas articuladas, cola, cuernos). Vuela alto, da vueltas sobre ti lanzando un abanico de llamas y baja en picado a morder. Aparece en los 3 biomas. |
 
 En las Tierras del Vacío los monstruos aparecen con cualquier luz del cielo (solo las antorchas lo impiden).
 
