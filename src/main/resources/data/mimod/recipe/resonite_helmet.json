@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "minecraft:diamond_helmet"
+    },
+    {
+      "item": "mimod:resonite"
+    },
+    {
+      "item": "mimod:resonite"
+    }
+  ],
+  "result": {
+    "id": "mimod:resonite_helmet",
+    "count": 1
+  }
+}

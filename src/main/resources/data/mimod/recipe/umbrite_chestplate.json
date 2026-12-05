@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "minecraft:diamond_chestplate"
+    },
+    {
+      "item": "mimod:umbrite"
+    },
+    {
+      "item": "mimod:umbrite"
+    },
+    {
+      "item": "mimod:umbrite"
+    },
+    {
+      "item": "mimod:umbrite"
+    }
+  ],
+  "result": {
+    "id": "mimod:umbrite_chestplate",
+    "count": 1
+  }
+}

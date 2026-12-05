@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "minecraft:diamond_chestplate"
+    },
+    {
+      "item": "mimod:draconite"
+    },
+    {
+      "item": "mimod:draconite"
+    },
+    {
+      "item": "mimod:draconite"
+    },
+    {
+      "item": "mimod:draconite"
+    }
+  ],
+  "result": {
+    "id": "mimod:draconite_chestplate",
+    "count": 1
+  }
+}

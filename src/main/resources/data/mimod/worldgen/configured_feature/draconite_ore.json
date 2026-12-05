@@ -1,0 +1,17 @@
+{
+  "type": "mimod:single_ore",
+  "config": {
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:end_stone"
+        },
+        "state": {
+          "Name": "mimod:draconite_ore"
+        }
+      }
+    ],
+    "dimension": "mimod:dragon_realm"
+  }
+}

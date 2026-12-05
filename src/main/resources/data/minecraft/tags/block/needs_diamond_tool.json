@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "mimod:draconic_obsidian",
-    "mimod:sculk_obsidian"
+    "mimod:sculk_obsidian",
+    "mimod:draconite_ore",
+    "mimod:resonite_ore"
   ]
 }

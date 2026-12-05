@@ -619,7 +619,21 @@ public class ModGameTests implements FabricGameTest {
             var contents = result.get(net.minecraft.component.DataComponentTypes.POTION_CONTENTS);
             ctx.assertTrue(contents != null && contents.matches(c.out()), c.ingredient() + " no da " + c.out().getIdAsString());
             ctx.assertTrue(c.out().value().getEffects().size() >= 2, c.out().getIdAsString() + " no combina efectos");
+
+            // Nivel II con piedra luminosa: cada efecto sube un nivel y dura 2/3 de la normal.
+            var strong = ModPotions.STRONG.get(c.out());
+            ItemStack strongStack = brewing.craft(new ItemStack(net.minecraft.item.Items.GLOWSTONE_DUST), result);
+            var strongContents = strongStack.get(net.minecraft.component.DataComponentTypes.POTION_CONTENTS);
+            ctx.assertTrue(strongContents != null && strongContents.matches(strong), c.out().getIdAsString() + " no tiene nivel II");
+            var normalEffects = c.out().value().getEffects();
+            var strongEffects = strong.value().getEffects();
+            for (int i = 0; i < normalEffects.size(); i++) {
+                ctx.assertTrue(strongEffects.get(i).getAmplifier() == normalEffects.get(i).getAmplifier() + 1
+                        && strongEffects.get(i).getDuration() * 3 / 2 == normalEffects.get(i).getDuration(), strong.getIdAsString() + " mal calculada");
+            }
         }
+        var berserker = ModPotions.BERSERKER.value().getEffects().getFirst();
+        ctx.assertTrue(berserker.getDuration() == 5400, "La poción del berserker debía durar 4:30, dura " + berserker.getDuration());
         ctx.complete();
     }
 
@@ -757,6 +771,62 @@ public class ModGameTests implements FabricGameTest {
         ctx.assertTrue(Artifacts.inventory(player).isEmpty(), "Las ranuras debían vaciarse al morir");
         ctx.expectItem(ModItems.VITALITY_AMULET);
         removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    // ------------------------------------------------------------------ menas y sus armaduras
+
+    /** Cuenta la mena en un bloque de 6x6 chunks: como mucho 1 por chunk y no en todos. */
+    private static void assertSparseOre(TestContext ctx, String dimension, Block ore, int firstChunkX, int firstChunkZ) {
+        ServerWorld world = ctx.getWorld().getServer().getWorld(RegistryKey.of(RegistryKeys.WORLD, Identifier.of(dimension)));
+        int chunks = 0, withOre = 0;
+        for (int cx = 0; cx < 6; cx++) for (int cz = 0; cz < 6; cz++) {
+            var chunk = world.getChunk(firstChunkX + cx, firstChunkZ + cz);
+            int count = 0;
+            for (var section : chunk.getSectionArray()) {
+                if (section.isEmpty() || !section.hasAny(state -> state.isOf(ore))) continue;
+                for (int x = 0; x < 16; x++) for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) {
+                    if (section.getBlockState(x, y, z).isOf(ore)) count++;
+                }
+            }
+            ctx.assertTrue(count <= 1, ore + ": " + count + " en el chunk " + chunk.getPos());
+            chunks++;
+            if (count == 1) withOre++;
+        }
+        ctx.assertTrue(withOre > 0 && withOre < chunks, ore + " aparece en " + withOre + " de " + chunks + " chunks");
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1200)
+    public void dimensionOresAreOnePerChunkAndNotEverywhere(TestContext ctx) {
+        assertSparseOre(ctx, "mimod:void_lands", ModBlocks.UMBRITE_ORE, 40, 40);
+        assertSparseOre(ctx, "mimod:dragon_realm", ModBlocks.DRACONITE_ORE, -3, -3);
+        assertSparseOre(ctx, "mimod:sculk_abyss", ModBlocks.RESONITE_ORE, 40, 40);
+        // En el End normal (mismo bioma que el Reino del Dragón) no debe aparecer draconita.
+        ServerWorld end = ctx.getWorld().getServer().getWorld(net.minecraft.world.World.END);
+        if (end != null) {
+            for (int cx = -3; cx < 3; cx++) for (int cz = -3; cz < 3; cz++) {
+                for (var section : end.getChunk(cx, cz).getSectionArray()) {
+                    ctx.assertTrue(section.isEmpty() || !section.hasAny(state -> state.isOf(ModBlocks.DRACONITE_ORE)), "Hay draconita en el End");
+                }
+            }
+        }
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void gemArmorIsCraftedFromDiamondArmor(TestContext ctx) {
+        var recipes = ctx.getWorld().getRecipeManager();
+        int[] gems = {2, 4, 3, 2};
+        for (List<Item> set : List.of(ModItems.UMBRITE_ARMOR, ModItems.DRACONITE_ARMOR, ModItems.RESONITE_ARMOR)) {
+            for (int i = 0; i < 4; i++) {
+                Identifier id = Registries.ITEM.getId(set.get(i));
+                var recipe = recipes.get(id);
+                ctx.assertTrue(recipe.isPresent(), "Falta la receta de " + id);
+                var ingredients = recipe.get().value().getIngredients();
+                ctx.assertTrue(ingredients.size() == 1 + gems[i], id + " usa " + (ingredients.size() - 1) + " gemas");
+            }
+            ctx.assertTrue(((net.minecraft.item.ArmorItem) set.get(1)).getProtection() == 8, "El peto debía tener 8 de defensa");
+        }
         ctx.complete();
     }
 }

@@ -596,6 +596,56 @@ def gen_artifacts():
                                                             "A": (255, 170, 120, 255), "D": (120, 14, 24, 255)}))
 
 
+GEM = [
+    "................",
+    "................",
+    "................",
+    ".....OOOOOO.....",
+    "....OAALLLLO....",
+    "...OALLLLLLDO...",
+    "..OALLLLLLLLDO..",
+    "..OLLLLLLLLLDO..",
+    "...OLLLLLLLDO...",
+    "....OLLLLLDO....",
+    ".....OLLLDO.....",
+    "......OLDO......",
+    ".......OO.......",
+    "................",
+    "................",
+    "................",
+]
+
+# Gemas de las menas (una por dimensión): paleta O borde, L cuerpo, A brillo, D sombra.
+ORE_GEMS = {
+    "umbrite": ({"O": (50, 10, 45, 255), "L": (220, 70, 200, 255), "A": (255, 190, 250, 255), "D": (130, 30, 120, 255)},
+                (54, 42, 72), (36, 28, 50), 21),
+    "draconite": ({"O": (60, 15, 5, 255), "L": (255, 120, 40, 255), "A": (255, 220, 150, 255), "D": (170, 60, 15, 255)},
+                  (219, 222, 158), (196, 196, 136), 22),
+    "resonite": ({"O": (5, 40, 25, 255), "L": (80, 230, 140, 255), "A": (200, 255, 220, 255), "D": (30, 130, 80, 255)},
+                 (78, 78, 84), (58, 58, 64), 23),
+}
+
+
+def ore_tex(seed, base, speckle, pal):
+    """Piedra de la dimensión con cuatro incrustaciones de la gema."""
+    img = noise_tex(seed, base, 10, speckle, 0.15)
+    for cx, cy in ((3, 3), (11, 2), (6, 9), (12, 11)):
+        for dx, dy, key in ((0, 0, "L"), (1, 0, "A"), (0, 1, "D"), (1, 1, "L"), (-1, 1, "O"), (2, 1, "O")):
+            img.putpixel((cx + dx, cy + dy), pal[key])
+    return img
+
+
+def gen_ores():
+    for name, (pal, base, speckle, seed) in ORE_GEMS.items():
+        out(f"block/{name}_ore.png", ore_tex(seed, base, speckle, pal))
+        out(f"item/{name}.png", item_from_art(GEM, pal))
+        armor = dict(pal, H=shade(pal["O"], 1.4), G=pal["A"], P=pal["A"])
+        out(f"item/{name}_helmet.png", item_from_art(shift(HELMET, 2), armor))
+        out(f"item/{name}_chestplate.png", item_from_art(shift(CHESTPLATE, 3), armor))
+        out(f"item/{name}_leggings.png", item_from_art(shift(LEGGINGS, 3), armor))
+        out(f"item/{name}_boots.png", item_from_art(shift(BOOTS, 2), armor))
+
+
 def gen_items():
     void = {"O": (34, 14, 60, 255), "L": (150, 92, 232, 255), "A": (225, 195, 255, 255),
             "D": (90, 50, 150, 255), "H": (70, 46, 92, 255), "G": (90, 220, 240, 255), "P": (60, 200, 230, 255)}
@@ -916,6 +966,10 @@ if __name__ == "__main__":
     gen_armor()
     gen_armor("warden", 870, metal=(14, 52, 60), trim=(60, 200, 190), gem=(90, 255, 240, 255), slit=(2, 10, 14, 255))
     gen_armor("wither", 930, metal=(30, 28, 34), trim=(150, 146, 160), gem=(220, 40, 40, 255), slit=(6, 4, 6, 255))
+    gen_ores()
+    gen_armor("umbrite", 960, metal=(110, 30, 100), trim=(240, 150, 230), gem=(255, 190, 250, 255), slit=(30, 6, 28, 255))
+    gen_armor("draconite", 990, metal=(150, 60, 20), trim=(255, 200, 120), gem=(255, 240, 180, 255), slit=(40, 12, 4, 255))
+    gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))
     gen_abyssal_dragon()
     import gen_rigs
     gen_rigs.main()

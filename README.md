@@ -125,9 +125,12 @@ Se ve en la descripción y se sube con el **cristal de refinamiento**.
 | Warden | Rugido sónico: onda de 15 bloques que ignora la armadura | 16 s |
 
 ### Pociones combinadas
+Duran un 50 % más que antes. Con **polvo de piedra luminosa** pasan a **nivel II** (cada efecto sube un nivel; como en
+vanilla, la de nivel II dura menos: 2/3 de la normal). Funcionan también como arrojadizas y persistentes.
+
 | Poción | Receta (destilado) | Efectos |
 |---|---|---|
-| del berserker | fuerza + azúcar | Fuerza, Velocidad (3 min) |
+| del berserker | fuerza + azúcar | Fuerza, Velocidad (4:30) |
 | del guardián | regeneración + lingote de hierro | Resistencia, Regeneración |
 | del explorador | visión nocturna + cristales de prismarina | Visión nocturna, Respiración acuática, Velocidad |
 | del fénix | resistencia al fuego + lágrima de ghast | Resistencia al fuego, Regeneración II |
@@ -138,6 +141,20 @@ Se ve en la descripción y se sube con el **cristal de refinamiento**.
 | de la decadencia | debilidad + rosa del Wither | Marchitamiento, Debilidad, Lentitud |
 
 Todas admiten pólvora (arrojadiza), aliento de dragón (persistente) y flechas con efecto.
+
+### Menas y armaduras de gema
+Cada dimensión del mod tiene su mena: **un solo bloque por chunk, y solo en más o menos la mitad de los chunks**.
+Necesitan pico de hierro (umbrita) o de diamante (draconita y resonita); sueltan la gema (Fortuna aumenta la cantidad,
+Toque de seda da la mena, que se puede fundir).
+
+| Mena | Dónde | Alturas | Armadura (sobre la de diamante) |
+|---|---|---|---|
+| Umbrita | Tierras del Vacío, en piedra del vacío | -60 a 100 | dureza 3, empuje 10 % |
+| Draconita | Reino del Dragón, en piedra del End | 10 a 80 | dureza 3.5, empuje 10 %, no arde |
+| Resonita | Abismo de Sculk, en pizarra profunda | 4 a 120 | dureza 4, empuje 15 %, no arde |
+
+Las tres tienen la defensa de la netherita (3/8/6/3). Cada pieza se fabrica (sin forma) con la pieza de diamante y gemas:
+casco 2, peto 4, grebas 3, botas 2.
 
 ### Artefactos
 Objetos que suben la **vida máxima** mientras están puestos en sus ranuras. Las ranuras se abren con la tecla **K**

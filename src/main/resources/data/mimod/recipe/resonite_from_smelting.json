@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "mimod:resonite_ore"
+  },
+  "result": {
+    "id": "mimod:resonite"
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

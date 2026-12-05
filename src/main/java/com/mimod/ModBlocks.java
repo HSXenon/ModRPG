@@ -1,5 +1,7 @@
 package com.mimod;
 
+import net.minecraft.block.ExperienceDroppingBlock;
+import net.minecraft.util.math.intprovider.UniformIntProvider;
 import com.mimod.portal.ModPortals;
 import com.mimod.portal.RealmPortalBlock;
 import net.minecraft.block.AbstractBlock;
@@ -106,6 +108,14 @@ public final class ModBlocks {
             AbstractBlock.Settings.create().mapColor(MapColor.CYAN).solid().nonOpaque().ticksRandomly()
                     .sounds(BlockSoundGroup.AMETHYST_CLUSTER).strength(1.5F).luminance(s -> 10)
                     .pistonBehavior(PistonBehavior.DESTROY)), true);
+
+    // Menas: un solo bloque por chunk, y no en todos (ver SingleOreFeature). Sueltan su gema; experiencia como el diamante.
+    public static final Block UMBRITE_ORE = register("umbrite_ore", new ExperienceDroppingBlock(UniformIntProvider.create(3, 7),
+            AbstractBlock.Settings.copy(VOID_STONE).strength(4.0F, 4.0F).requiresTool().luminance(s -> 3)), true);
+    public static final Block DRACONITE_ORE = register("draconite_ore", new ExperienceDroppingBlock(UniformIntProvider.create(4, 8),
+            AbstractBlock.Settings.copy(Blocks.END_STONE).strength(4.5F, 9.0F).requiresTool().luminance(s -> 5)), true);
+    public static final Block RESONITE_ORE = register("resonite_ore", new ExperienceDroppingBlock(UniformIntProvider.create(5, 9),
+            AbstractBlock.Settings.copy(Blocks.DEEPSLATE).strength(5.0F, 6.0F).requiresTool().luminance(s -> 4)), true);
 
     private static <T extends Block> T register(String name, T block, boolean withItem) {
         Identifier id = Identifier.of(DragonRealmMod.MOD_ID, name);

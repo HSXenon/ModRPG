@@ -53,8 +53,6 @@ public final class ModItems {
     /** Sube un nivel la rareza de fabricación del objeto de la otra mano. */
     public static final Item REFINING_CRYSTAL = register("refining_crystal", new RefiningCrystalItem(new Item.Settings().rarity(Rarity.RARE)));
 
-    // ---------------------------------------------------------------- armadura del vacío
-    /** Defensa igual al diamante/netherita (3/8/6/3); dureza 2.5 (diamante 2, netherita 3). */
     // Artefactos: van en las ranuras de artefactos (tecla K) y suben la vida máxima.
     public static final Item LIFE_RING = register("life_ring", new ArtifactItem(ArtifactSlot.RING, 2, new Item.Settings().rarity(Rarity.UNCOMMON)));
     public static final Item ECHO_RING = register("echo_ring", new ArtifactItem(ArtifactSlot.RING, 4, new Item.Settings().rarity(Rarity.RARE)));
@@ -62,6 +60,8 @@ public final class ModItems {
     public static final Item VOID_BELT = register("void_belt", new ArtifactItem(ArtifactSlot.BELT, 6, new Item.Settings().rarity(Rarity.RARE)));
     public static final Item DRAGON_TALISMAN = register("dragon_talisman", new ArtifactItem(ArtifactSlot.CHARM, 10, new Item.Settings().rarity(Rarity.EPIC).fireproof()));
 
+    // ---------------------------------------------------------------- armadura del vacío
+    /** Defensa igual al diamante/netherita (3/8/6/3); dureza 2.5 (diamante 2, netherita 3). */
     public static final RegistryEntry<ArmorMaterial> VOID_ARMOR_MATERIAL = Registry.registerReference(
             Registries.ARMOR_MATERIAL, Identifier.of(DragonRealmMod.MOD_ID, "void"),
             new ArmorMaterial(Util.defense(3, 6, 8, 3, 11), 15, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
@@ -105,6 +105,35 @@ public final class ModItems {
     public static final Item WITHER_CHESTPLATE = register("wither_chestplate", witherArmor(ArmorItem.Type.CHESTPLATE));
     public static final Item WITHER_LEGGINGS = register("wither_leggings", witherArmor(ArmorItem.Type.LEGGINGS));
     public static final Item WITHER_BOOTS = register("wither_boots", witherArmor(ArmorItem.Type.BOOTS));
+
+    // ---------------------------------------------------------------- gemas de las menas y sus armaduras
+    public static final Item UMBRITE = register("umbrite", new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
+    public static final Item DRACONITE = register("draconite", new Item(new Item.Settings().rarity(Rarity.RARE).fireproof()));
+    public static final Item RESONITE = register("resonite", new Item(new Item.Settings().rarity(Rarity.EPIC).fireproof()));
+
+    /** Defensa de netherita; cada mena es más difícil de conseguir y su armadura más dura. Se fabrican sobre armadura de diamante. */
+    public static final RegistryEntry<ArmorMaterial> UMBRITE_ARMOR_MATERIAL = gemMaterial("umbrite", UMBRITE, 18, 3.0F, 0.1F);
+    public static final RegistryEntry<ArmorMaterial> DRACONITE_ARMOR_MATERIAL = gemMaterial("draconite", DRACONITE, 20, 3.5F, 0.1F);
+    public static final RegistryEntry<ArmorMaterial> RESONITE_ARMOR_MATERIAL = gemMaterial("resonite", RESONITE, 22, 4.0F, 0.15F);
+    public static final List<Item> UMBRITE_ARMOR = gemArmor("umbrite", UMBRITE_ARMOR_MATERIAL, 38, Rarity.UNCOMMON, false);
+    public static final List<Item> DRACONITE_ARMOR = gemArmor("draconite", DRACONITE_ARMOR_MATERIAL, 40, Rarity.RARE, true);
+    public static final List<Item> RESONITE_ARMOR = gemArmor("resonite", RESONITE_ARMOR_MATERIAL, 44, Rarity.EPIC, true);
+
+    private static RegistryEntry<ArmorMaterial> gemMaterial(String name, Item gem, int enchantability, float toughness, float knockback) {
+        return Registry.registerReference(Registries.ARMOR_MATERIAL, Identifier.of(DragonRealmMod.MOD_ID, name),
+                new ArmorMaterial(Util.defense(3, 6, 8, 3, 11), enchantability, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
+                        () -> Ingredient.ofItems(gem), List.of(new ArmorMaterial.Layer(Identifier.of(DragonRealmMod.MOD_ID, name))),
+                        toughness, knockback));
+    }
+
+    /** Casco, peto, grebas y botas. */
+    private static List<Item> gemArmor(String name, RegistryEntry<ArmorMaterial> material, int durability, Rarity rarity, boolean fireproof) {
+        return List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS).stream().map(type -> {
+            Item.Settings settings = new Item.Settings().rarity(rarity).maxDamage(type.getMaxDamage(durability));
+            if (fireproof) settings.fireproof();
+            return register(name + "_" + type.getName(), new ArmorItem(material, type, settings));
+        }).toList();
+    }
 
     // ---------------------------------------------------------------- herramientas y armas
     public static final Item VOID_SWORD = register("void_sword", new SwordItem(ModToolMaterials.VOID,
@@ -169,6 +198,12 @@ public final class ModItems {
                         entries.add(WARDEN_INGOT);
                         entries.add(QUEST_BOOK);
                         entries.add(REFINING_CRYSTAL);
+                        entries.add(UMBRITE);
+                        entries.add(DRACONITE);
+                        entries.add(RESONITE);
+                        UMBRITE_ARMOR.forEach(entries::add);
+                        DRACONITE_ARMOR.forEach(entries::add);
+                        RESONITE_ARMOR.forEach(entries::add);
                         entries.add(LIFE_RING);
                         entries.add(ECHO_RING);
                         entries.add(VITALITY_AMULET);

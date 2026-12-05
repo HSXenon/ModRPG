@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "minecraft:diamond_leggings"
+    },
+    {
+      "item": "mimod:resonite"
+    },
+    {
+      "item": "mimod:resonite"
+    },
+    {
+      "item": "mimod:resonite"
+    }
+  ],
+  "result": {
+    "id": "mimod:resonite_leggings",
+    "count": 1
+  }
+}

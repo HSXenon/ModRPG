@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "minecraft:diamond_chestplate"
+    },
+    {
+      "item": "mimod:resonite"
+    },
+    {
+      "item": "mimod:resonite"
+    },
+    {
+      "item": "mimod:resonite"
+    },
+    {
+      "item": "mimod:resonite"
+    }
+  ],
+  "result": {
+    "id": "mimod:resonite_chestplate",
+    "count": 1
+  }
+}

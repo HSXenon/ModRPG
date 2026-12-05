@@ -6,6 +6,9 @@
     "mimod:dragon_crystal_block",
     "mimod:dragon_crystal_cluster",
     "mimod:draconic_obsidian",
-    "mimod:sculk_obsidian"
+    "mimod:sculk_obsidian",
+    "mimod:umbrite_ore",
+    "mimod:draconite_ore",
+    "mimod:resonite_ore"
   ]
 }

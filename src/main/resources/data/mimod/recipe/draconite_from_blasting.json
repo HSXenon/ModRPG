@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "mimod:draconite_ore"
+  },
+  "result": {
+    "id": "mimod:draconite"
+  },
+  "experience": 1.0,
+  "cookingtime": 100
+}

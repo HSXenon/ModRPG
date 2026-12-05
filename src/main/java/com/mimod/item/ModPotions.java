@@ -14,9 +14,19 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 
-/** Pociones que combinan varios efectos; se destilan a partir de una poción vanilla + un ingrediente. */
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * Pociones que combinan varios efectos; se destilan a partir de una poción vanilla + un ingrediente.
+ * Duran un 50 % más que los valores escritos abajo; con polvo de piedra luminosa pasan a nivel II
+ * (+1 nivel en cada efecto) y, como en vanilla, duran menos: exactamente los valores escritos.
+ */
 public final class ModPotions {
     private ModPotions() {}
+
+    /** Poción normal → su versión de nivel II. */
+    public static final Map<RegistryEntry<Potion>, RegistryEntry<Potion>> STRONG = new LinkedHashMap<>();
 
     public static final RegistryEntry<Potion> BERSERKER = register("berserker",
             effect(StatusEffects.STRENGTH, 3600, 0), effect(StatusEffects.SPEED, 3600, 0));
@@ -42,7 +52,16 @@ public final class ModPotions {
     }
 
     private static RegistryEntry<Potion> register(String name, StatusEffectInstance... effects) {
-        return Registry.registerReference(Registries.POTION, Identifier.of(DragonRealmMod.MOD_ID, name), new Potion(name, effects));
+        StatusEffectInstance[] normal = new StatusEffectInstance[effects.length], strong = new StatusEffectInstance[effects.length];
+        for (int i = 0; i < effects.length; i++) {
+            StatusEffectInstance e = effects[i];
+            normal[i] = effect(e.getEffectType(), e.getDuration() * 3 / 2, e.getAmplifier());
+            strong[i] = effect(e.getEffectType(), e.getDuration(), e.getAmplifier() + 1);
+        }
+        // Mismo nombre base: comparten el texto traducido, como las pociones "fuertes" vanilla.
+        RegistryEntry<Potion> potion = Registry.registerReference(Registries.POTION, Identifier.of(DragonRealmMod.MOD_ID, name), new Potion(name, normal));
+        STRONG.put(potion, Registry.registerReference(Registries.POTION, Identifier.of(DragonRealmMod.MOD_ID, "strong_" + name), new Potion(name, strong)));
+        return potion;
     }
 
     static void init() {
@@ -56,6 +75,7 @@ public final class ModPotions {
             builder.registerPotionRecipe(Potions.NIGHT_VISION, Items.AMETHYST_SHARD, MINER);
             builder.registerPotionRecipe(BERSERKER, Items.BLAZE_ROD, DRAGON_FURY);
             builder.registerPotionRecipe(Potions.WEAKNESS, Items.WITHER_ROSE, DECAY);
+            STRONG.forEach((potion, strong) -> builder.registerPotionRecipe(potion, Items.GLOWSTONE_DUST, strong));
         });
     }
 }

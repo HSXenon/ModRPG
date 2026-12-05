@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "minecraft:diamond_boots"
+    },
+    {
+      "item": "mimod:draconite"
+    },
+    {
+      "item": "mimod:draconite"
+    }
+  ],
+  "result": {
+    "id": "mimod:draconite_boots",
+    "count": 1
+  }
+}

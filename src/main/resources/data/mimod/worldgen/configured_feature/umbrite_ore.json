@@ -1,0 +1,16 @@
+{
+  "type": "mimod:single_ore",
+  "config": {
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "mimod:void_stone"
+        },
+        "state": {
+          "Name": "mimod:umbrite_ore"
+        }
+      }
+    ]
+  }
+}
