@@ -868,6 +868,32 @@ public class ModGameTests implements FabricGameTest {
         ctx.complete();
     }
 
+
+    // ------------------------------------------------------------------ niveles y talentos
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void playerLevelsGivePointsForTalents(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        ctx.assertTrue(!com.mimod.rpg.PlayerLevels.raise(player, com.mimod.rpg.PlayerLevels.Talent.VITALITY), "Sin puntos no se sube");
+        com.mimod.rpg.PlayerLevels.addXp(player, com.mimod.rpg.PlayerLevels.xpToNext(1) + 5);
+        var stats = com.mimod.rpg.PlayerLevels.stats(player);
+        ctx.assertTrue(stats.level() == 2 && stats.xp() == 5 && stats.points() == 1, "Debía subir a nivel 2 con 1 punto");
+        float health = player.getMaxHealth();
+        ctx.assertTrue(com.mimod.rpg.PlayerLevels.raise(player, com.mimod.rpg.PlayerLevels.Talent.VITALITY) && player.getMaxHealth() == health + 2,
+                "Vitalidad debía dar +1 corazón");
+        com.mimod.rpg.PlayerLevels.addXp(player, 1_000_000);
+        ctx.assertTrue(com.mimod.rpg.PlayerLevels.stats(player).level() == com.mimod.rpg.PlayerLevels.MAX_LEVEL, "Tope de nivel");
+        ctx.assertTrue(!com.mimod.rpg.PlayerLevels.raise(player, com.mimod.rpg.PlayerLevels.Talent.MINER), "La segunda fila empieza bloqueada");
+        for (int i = 0; i < 9; i++) com.mimod.rpg.PlayerLevels.raise(player, com.mimod.rpg.PlayerLevels.Talent.values()[1 + i % 3]);
+        ctx.assertTrue(com.mimod.rpg.PlayerLevels.raise(player, com.mimod.rpg.PlayerLevels.Talent.MINER), "Con 10 puntos en la primera fila se abre la segunda");
+        ZombieEntity zombie = ctx.spawnEntity(EntityType.ZOMBIE, new BlockPos(1, 2, 3));
+        player.setAttached(com.mimod.rpg.PlayerLevels.STATS, com.mimod.rpg.PlayerLevels.Stats.START);
+        zombie.damage(ctx.getWorld().getDamageSources().playerAttack(player), 1000);
+        ctx.assertTrue(com.mimod.rpg.PlayerLevels.stats(player).xp() == 10, "Matar un zombi (20 de vida) da 10 de experiencia");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
     // ------------------------------------------------------------------ pociones
 
     @GameTest(templateName = EMPTY_STRUCTURE)

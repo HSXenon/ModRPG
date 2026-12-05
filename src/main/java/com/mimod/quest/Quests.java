@@ -32,6 +32,8 @@ public final class Quests {
         add(c, Type.KILL, "mimod:mini_spider", 5, "minecraft:string", 12, 40);
         add(c, Type.KILL, "mimod:mini_enderman", 3, "minecraft:ender_pearl", 3, 60);
         add(c, Type.KILL, "mimod:cyclops_king", 1, "mimod:refining_crystal", 4, 500);
+        add(c, Type.KILL, "minecraft:husk", 10, "minecraft:experience_bottle", 12, 80);
+        add(c, Type.KILL, "minecraft:drowned", 10, "minecraft:experience_bottle", 12, 80);
 
         c = Chapter.NETHER_END;
         add(c, Type.OBTAIN, "minecraft:netherite_sword", 1, "mimod:refining_crystal", 2, 200);

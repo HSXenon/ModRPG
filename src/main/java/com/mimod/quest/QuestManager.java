@@ -105,6 +105,7 @@ public final class QuestManager {
         if (value < quest.count()) return;
         player.getInventory().offerOrDrop(quest.rewardStack());
         player.addExperience(quest.xp());
+        com.mimod.rpg.PlayerLevels.addXp(player, quest.xp());
         player.sendMessage(Text.translatable("quest.mimod.completed", quest.description().copy().formatted(Formatting.WHITE))
                 .formatted(Formatting.GOLD), false);
         player.sendMessage(Text.translatable("quest.mimod.reward", quest.rewardStack().toHoverableText(), quest.xp())

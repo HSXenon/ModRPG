@@ -205,6 +205,21 @@ jugador). Úsalo en el suelo: nace una **cría que es tuya**. Te sigue, defiende
 - **Nivel 10: montura voladora.** Clic derecho (sin agacharte) para subir; vuela hacia donde miras (mira arriba para
   subir y abajo para bajar). Mayúsculas para bajarte. No recibe daño por caída ni por fuego.
 
+### Niveles del jugador y talentos
+Nivel propio de 1 a 50 (aparte de la experiencia vanilla): ganas experiencia **matando monstruos** (la mitad de su
+vida) y **completando misiones** (la misma que da la misión). Cada nivel da **1 punto de talento**. Tecla **L**
+(configurable) abre la pantalla con el nivel, la barra y los talentos (máx. 5 rangos cada uno). Se conserva al morir.
+
+| Fila | Talento | Por rango |
+|---|---|---|
+| 1 | Vitalidad | +1 corazón |
+| 1 | Fuerza | +1 de daño |
+| 1 | Agilidad | +3 % de velocidad |
+| 1 | Defensa | +1 de armadura |
+| 2 (10 puntos en la fila 1) | Minero | +15 % de velocidad al picar |
+| 2 | Alcance | +0,5 bloques de alcance de ataque |
+| 2 | Vampirismo | te curas el 3 % del daño que haces |
+
 ### Gemas encajables
 Se fabrican con un **diamante rodeado de 8** del material. Clic derecho con la gema y el arma o armadura en la otra mano
 para encajarla. **Huecos según la rareza:** común y poco común 1, rara y épica 2, mítica 3.
@@ -342,7 +357,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-77 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+79 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones y **explorar** estructuras (entrar en ellas).
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
@@ -373,10 +388,10 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 61 GameTests en un servidor headless:
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 62 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
-rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
+rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
 Uno de ellos revisa lo visual sin abrir el juego: que cada objeto, bloque y criatura tenga modelo y texturas,
 que cada nombre tenga traducción y que cada receta y botín cargue.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).
