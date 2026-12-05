@@ -296,6 +296,45 @@ Salen en la mesa de encantamientos, en libros de cofres y con aldeanos.
 | Vitalidad | Pechera | +1 ❤ por nivel | 3 |
 | Celeridad | Grebas | +10 % de velocidad por nivel | 3 |
 | Sabiduría | Armas | +50 % de experiencia de criaturas (+50 %/nivel) | 3 |
+| Trueno | Arcos | 10 %/nivel de que caiga un rayo sobre el blanco | 3 |
+| Cegador | Armas | 15 %/nivel de cegar al blanco (incompatible con Marchitar) | 3 |
+| Marchitar | Armas | 20 %/nivel de aplicar Wither | 3 |
+| Ingravidez | Arcos | 25 %/nivel de hacer levitar al blanco | 3 |
+| Azote del vacío | Armas | +2,5 de daño por nivel a los enemigos de las dimensiones del mod | 5 |
+| Alcance | Herramientas | +1 bloque de alcance por nivel (+0,5 a criaturas) | 3 |
+| Zancada | Botas | subes bloques sin saltar (+0,5 por nivel) | 2 |
+| Saltarín | Grebas | saltas más alto | 3 |
+| Firmeza | Pechera | +20 % de resistencia al empuje por nivel | 3 |
+| Buscafortunas | Casco | +1 de suerte por nivel (mejor botín y pesca) | 3 |
+
+**Encantamientos vanilla con 3 niveles más** (Filo VIII, Protección VII, Irrompibilidad VI, Fortuna VI, Eficiencia VIII…).
+Los de un solo nivel no cambian (Reparación, Toque de seda, Infinidad, Llama, Multidisparo, Canalización, Afinidad acuática y
+maldiciones). Los niveles extra se consiguen con el yunque o el Encantador rúnico. Carga rápida está ajustada para que la
+ballesta nunca dispare al instante.
+
+### Manzanas de mena
+Como la manzana dorada, pero de cada mena (el oro ya existe): **8 del material + manzana** da la normal y **8 bloques +
+manzana** la encantada. Curan (Regeneración II y Absorción) y dan el efecto de su mena; cuanto más rara la mena, más dura
+(1-4 min). La encantada dura el triple, da el efecto en nivel II y Absorción IV.
+
+| Mena | Efecto | Mena | Efecto |
+|---|---|---|---|
+| Carbón | Resistencia al fuego | Esmeralda | Héroe de la aldea |
+| Cobre | Prisa minera | Diamante | Fuerza |
+| Hierro | Resistencia | Netherita | Resistencia al fuego |
+| Redstone | Velocidad | Umbrita | Salto |
+| Lapislázuli | Suerte | Draconita | Fuerza |
+| Cuarzo | Visión nocturna | Resonita | Resistencia |
+
+Nuevos **bloques de umbrita, draconita y resonita** (9 gemas; se deshacen en 9).
+
+### Gólems de mena
+Un gólem por mena (el de hierro ya es vanilla): carbón, cobre, oro, redstone, lapislázuli, cuarzo, esmeralda, diamante,
+netherita, umbrita, draconita y resonita. Se construyen **igual que el de hierro**: 4 bloques de la mena en T y una calabaza
+tallada encima. Protegen al jugador, se curan con su material (clic derecho) y al morir lo sueltan. Cuanto más rara la mena,
+más vida, daño y armadura (de 70 puntos de vida el de carbón a 220 el de resonita; el de hierro tiene 100), y cada uno tiene un golpe especial: quema (carbón,
+draconita), lanza al aire (cobre), debilita (oro), ralentiza (redstone), hace levitar (lapislázuli), ciega (cuarzo), le cura
+(esmeralda), empuja muy lejos (netherita), teletransporta (umbrita) u oscurece (resonita).
 
 ### Frasco de experiencia
 Clic derecho guarda **toda** tu experiencia en el frasco; Mayúsculas + clic derecho te la devuelve. Brilla si tiene
@@ -335,6 +374,7 @@ Los monstruos vanilla (y los mini) se endurecen según los días del mundo: a pa
 un nivel. Cada nivel da +10 % de vida y daño; zombis, esqueletos y piglins además pueden llevar armadura (cuero/oro →
 cota de malla/hierro → hierro/diamante → diamante → diamante/netherita) y los zombis armas. Desde el nivel 3 el equipo
 puede venir encantado. Solo sueltan ese equipo un 2 % de las veces. Los jefes no cambian.
+Cada vez que sube (o baja) el nivel sale un **aviso en el chat**.
 
 Los **illagers** (evocador, vindicador, saqueador, ilusionista), las **brujas** y el **devastador** ya no sueltan botín
 (tampoco el tótem de inmortalidad).
@@ -377,7 +417,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-82 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+85 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones y **explorar** estructuras (entrar en ellas). Además, un capítulo de **3 misiones diarias** que cambian cada día.
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
@@ -408,10 +448,10 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 67 GameTests en un servidor headless:
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 71 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
-rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, misiones diarias, aldeanos nuevos, mazmorras con oleadas, eventos al azar, brújula del explorador, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
+rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, misiones diarias, aldeanos nuevos, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
 Uno de ellos revisa lo visual sin abrir el juego: que cada objeto, bloque y criatura tenga modelo y texturas,
 que cada nombre tenga traducción y que cada receta y botín cargue.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).

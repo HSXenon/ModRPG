@@ -1294,6 +1294,49 @@ def gen_gems_enchanter():
     out("block/runic_enchanter_bottom.png", bottom)
 
 
+APPLE = [
+    "................",
+    ".......S........",
+    "........SGG.....",
+    "....OOO.SOGG....",
+    "...OLLLOOLLO....",
+    "..OLAALLLLLLO...",
+    "..OLALLLLLLLO...",
+    ".OLALLLLLLLLLO..",
+    ".OLLLLLLLLLLDO..",
+    ".OLLLLLLLLLLDO..",
+    ".OLLLLLLLLLDDO..",
+    "..OLLLLLLLLDO...",
+    "..OLLLLLLLDDO...",
+    "...OLLLOLLDO....",
+    "....OOO.OOO.....",
+    "................",
+]
+
+# Menas con manzana (el oro ya es vanilla): (id, color, brillo).
+ORE_COLORS = [("coal", (60, 60, 64), (120, 120, 126)), ("copper", (192, 106, 71), (95, 184, 154)), ("iron", (200, 200, 200), (255, 255, 255)),
+              ("redstone", (176, 26, 14), (255, 90, 70)), ("lapis", (35, 80, 168), (127, 166, 240)), ("quartz", (226, 218, 206), (255, 255, 250)),
+              ("emerald", (44, 196, 90), (160, 255, 180)), ("diamond", (92, 228, 218), (220, 255, 252)), ("netherite", (74, 63, 66), (150, 130, 130)),
+              ("umbrite", (110, 50, 160), (200, 140, 255)), ("draconite", (170, 40, 28), (255, 200, 70)), ("resonite", (20, 90, 100), (60, 240, 225))]
+
+
+def gen_ore_apples():
+    """Manzanas de mena: la normal con el color de la mena y la encantada más brillante (con borde dorado)."""
+    rgba = lambda c: tuple(c) + (255,)
+    for ore, color, shine in ORE_COLORS:
+        dark = tuple(int(c * 0.6) for c in color)
+        for prefix, outline in (("", tuple(int(c * 0.35) for c in color)), ("enchanted_", (230, 180, 40))):
+            palette = {"O": rgba(outline), "L": rgba(color), "A": rgba(shine), "D": rgba(dark), "S": rgba((90, 60, 30)), "G": rgba((60, 160, 60))}
+            out(f"item/{prefix}{ore}_apple.png", item_from_art(APPLE, palette))
+    for name, base, spot in (("umbrite", (90, 40, 140), (200, 140, 255)), ("draconite", (150, 34, 24), (255, 200, 70)),
+                             ("resonite", (16, 70, 80), (60, 240, 225))):
+        img = noise_tex(1500 + len(name), base, 10, spot, 0.08)
+        for i in range(16):
+            for x, y in ((i, 0), (i, 15), (0, i), (15, i)):
+                img.putpixel((x, y), rgba(tuple(int(c * 0.6) for c in base)))
+        out(f"block/{name}_block.png", img)
+
+
 if __name__ == "__main__":
     gen_portals()
     gen_blocks()
@@ -1307,6 +1350,7 @@ if __name__ == "__main__":
     gen_totems()
     gen_waystone()
     gen_gems_enchanter()
+    gen_ore_apples()
     gen_armor("umbrite", 960, metal=(110, 30, 100), trim=(240, 150, 230), gem=(255, 190, 250, 255), slit=(30, 6, 28, 255))
     gen_armor("draconite", 990, metal=(150, 60, 20), trim=(255, 200, 120), gem=(255, 240, 180, 255), slit=(40, 12, 4, 255))
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))

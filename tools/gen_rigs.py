@@ -553,6 +553,24 @@ def cyclops(king=False):
                  mats, legend=legend, scale=1.25, shadow=1.0, seed=48, variants=variants)
 
 
+# (id, color, veta): gólems de mena (el de hierro ya es vanilla).
+ORE_GOLEMS = [("coal", (50, 50, 54), (110, 110, 116)), ("copper", (192, 106, 71), (95, 184, 154)), ("gold", (245, 209, 74), (179, 138, 30)),
+              ("redstone", (120, 110, 110), (255, 50, 30)), ("lapis", (35, 80, 168), (127, 166, 240)), ("quartz", (226, 218, 206), (184, 174, 158)),
+              ("emerald", (44, 196, 90), (15, 122, 48)), ("diamond", (92, 228, 218), (30, 154, 152)), ("netherite", (74, 63, 66), (42, 34, 36)),
+              ("umbrite", (90, 44, 140), (176, 112, 255)), ("draconite", (160, 38, 28), (255, 192, 64)), ("resonite", (14, 58, 68), (48, 232, 216))]
+
+
+def ore_golem(name, color, vein):
+    """Gólem de mena: forma del gólem de hierro (nariz, brazos largos) hecho del bloque de su mena."""
+    face = ["........", "........", "........", "........", ".EE..EE.", "........", "........", "........", "........", "........"]
+    nose = part("nose", (0, -4, -4.5), [box(-1, -1, -2, 2, 4, 2, "body")])
+    head = part("head", (0, -6, 0), [box(-4, -10, -4.5, 8, 10, 8, "body", face=face)], [nose], anim="head")
+    body = part("body", (0, 0, 0), [box(-9, -6, -5, 18, 12, 10, "body"), box(-4.5, 6, -3, 9, 6, 6, "body")])
+    mats = {"body": spotted(color + (255,), vein + (255,), 0.18), "leg": spotted(color + (255,), vein + (255,), 0.12)}
+    build(f"{name}_golem", [head, body] + arms(9, -4, 26, "body", w=5) + legs(12, 12, w=6, x=4),
+          mats, legend={"E": vein + (255,)}, scale=1.1, shadow=1.0, seed=60)
+
+
 def main():
     dragon_knight()
     void_sorcerer()
@@ -579,6 +597,8 @@ def main():
     cyclops(king=True)
     sculk_brute("sculk_queen", 1.8, crown=True)
     void_sorcerer("void_lord", 1.7, robe=(10, 4, 18), trim=(110, 235, 250))
+    for name, color, vein in ORE_GOLEMS:
+        ore_golem(name, color, vein)
     print("Modelos generados en", os.path.abspath(RIG_DIR))
 
 

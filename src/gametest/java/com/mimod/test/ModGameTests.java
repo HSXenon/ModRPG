@@ -872,6 +872,74 @@ public class ModGameTests implements FabricGameTest {
     // ------------------------------------------------------------------ niveles y talentos
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void mobDifficultyChangesAreAnnounced(TestContext ctx) {
+        var harder = com.mimod.world.MobProgression.announcement(4, 5);
+        ctx.assertTrue(harder != null && harder.getContent() instanceof net.minecraft.text.TranslatableTextContent t
+                && t.getKey().equals("progression.mimod.harder"), "No avisa al subir la dificultad");
+        ctx.assertTrue(com.mimod.world.MobProgression.announcement(5, 6) == null, "Avisa sin cambio de nivel");
+        var easier = com.mimod.world.MobProgression.announcement(20, 3);
+        ctx.assertTrue(easier != null && easier.getContent() instanceof net.minecraft.text.TranslatableTextContent t
+                && t.getKey().equals("progression.mimod.easier"), "No avisa al bajar la dificultad");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void newEnchantmentsAndHigherVanillaLevels(TestContext ctx) {
+        var registry = ctx.getWorld().getRegistryManager().get(RegistryKeys.ENCHANTMENT);
+        for (String name : List.of("thunder", "blinding", "withering", "weightless", "void_bane", "reach", "stride", "leaping", "steadfast", "fortune_seeker")) {
+            ctx.assertTrue(registry.containsId(Identifier.of("mimod", name)), "Falta el encantamiento mimod:" + name);
+        }
+        java.util.function.ToIntFunction<String> max = id -> registry.get(Identifier.ofVanilla(id)).getMaxLevel();
+        ctx.assertTrue(max.applyAsInt("sharpness") == 8 && max.applyAsInt("protection") == 7 && max.applyAsInt("unbreaking") == 6
+                && max.applyAsInt("fortune") == 6, "Los vanilla no subieron 3 niveles");
+        ctx.assertTrue(max.applyAsInt("mending") == 1 && max.applyAsInt("silk_touch") == 1 && max.applyAsInt("infinity") == 1, "Subió uno de nivel único");
+        var zombie = ctx.spawnEntity(EntityType.ZOMBIE, 1, 2, 1);
+        ItemStack boots = new ItemStack(net.minecraft.item.Items.IRON_BOOTS);
+        boots.addEnchantment(registry.getEntry(registry.get(Identifier.of("mimod", "stride"))), 2);
+        zombie.equipStack(EquipmentSlot.FEET, boots);
+        ctx.runAtTick(5, () -> {
+            ctx.assertTrue(zombie.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_STEP_HEIGHT) > 1.5, "Zancada no sube la altura de paso");
+            zombie.discard();
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void oreApplesGiveTheirOreEffect(TestContext ctx) {
+        ctx.assertTrue(com.mimod.ore.OreApples.NORMAL.size() == 12 && com.mimod.ore.OreApples.ENCHANTED.size() == 12, "Faltan manzanas de mena");
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        new ItemStack(com.mimod.ore.OreApples.NORMAL.get(com.mimod.ore.OreKind.DIAMOND)).finishUsing(ctx.getWorld(), player);
+        var strength = player.getStatusEffect(net.minecraft.entity.effect.StatusEffects.STRENGTH);
+        ctx.assertTrue(strength != null && strength.getAmplifier() == 0, "La manzana de diamante no da Fuerza I");
+        new ItemStack(com.mimod.ore.OreApples.ENCHANTED.get(com.mimod.ore.OreKind.DIAMOND)).finishUsing(ctx.getWorld(), player);
+        strength = player.getStatusEffect(net.minecraft.entity.effect.StatusEffects.STRENGTH);
+        ctx.assertTrue(strength != null && strength.getAmplifier() == 1
+                && player.getStatusEffect(net.minecraft.entity.effect.StatusEffects.ABSORPTION).getAmplifier() == 3, "La encantada no es más fuerte");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void oreGolemsAreBuiltLikeTheIronGolem(TestContext ctx) {
+        ctx.assertTrue(com.mimod.ore.OreGolems.TYPES.size() == 12, "Faltan gólems de mena");
+        for (BlockPos rel : List.of(new BlockPos(2, 1, 2), new BlockPos(2, 2, 2), new BlockPos(1, 2, 2), new BlockPos(3, 2, 2))) {
+            ctx.setBlockState(rel, Blocks.DIAMOND_BLOCK);
+        }
+        ctx.setBlockState(new BlockPos(2, 3, 2), Blocks.CARVED_PUMPKIN);
+        var golems = ctx.getWorld().getEntitiesByType(com.mimod.ore.OreGolems.TYPES.get(com.mimod.ore.OreKind.DIAMOND),
+                new Box(ctx.getAbsolutePos(BlockPos.ORIGIN)).expand(6), e -> true);
+        ctx.assertTrue(golems.size() == 1 && golems.get(0).isPlayerCreated() && golems.get(0).getMaxHealth() == 150, "No se creó el gólem de diamante");
+        ctx.expectBlock(Blocks.AIR, new BlockPos(2, 2, 2));
+        var zombie = ctx.spawnEntity(EntityType.ZOMBIE, 1, 2, 1);
+        var redstone = com.mimod.ore.OreGolems.TYPES.get(com.mimod.ore.OreKind.REDSTONE).create(ctx.getWorld());
+        redstone.onHit(zombie);
+        ctx.assertTrue(zombie.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS), "El gólem de redstone no ralentiza");
+        golems.forEach(net.minecraft.entity.Entity::discard);
+        zombie.discard();
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void playerLevelsGivePointsForTalents(TestContext ctx) {
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!com.mimod.rpg.PlayerLevels.raise(player, com.mimod.rpg.PlayerLevels.Talent.VITALITY), "Sin puntos no se sube");

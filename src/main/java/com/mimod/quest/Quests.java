@@ -113,6 +113,9 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:ruby", 1, "minecraft:redstone_block", 4, 60);
         add(c, Type.OBTAIN, "mimod:runic_enchanter", 1, "minecraft:emerald", 12, 150);
         add(c, Type.OBTAIN, "mimod:totem_altar", 1, "minecraft:emerald", 8, 80);
+        add(c, Type.OBTAIN, "mimod:diamond_apple", 1, "minecraft:golden_apple", 2, 80);
+        add(c, Type.OBTAIN, "mimod:enchanted_netherite_apple", 1, "mimod:refining_crystal", 2, 300);
+        add(c, Type.OBTAIN, "mimod:draconite_block", 1, "mimod:enchanted_draconite_apple", 1, 200);
     }
 
     /** Plantillas de misiones diarias: cada día se eligen {@link #DAILY_COUNT} al azar (igual para todos los jugadores). */

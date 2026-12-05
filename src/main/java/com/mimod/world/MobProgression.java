@@ -57,6 +57,25 @@ public final class MobProgression {
                 apply(mob, tier(world), world);
             }
         });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> lastDay = -1);
+        // Aviso en el chat cuando cambia el nivel de dificultad de los monstruos.
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            long day = server.getOverworld().getTimeOfDay() / 24000L;
+            if (day == lastDay) return;
+            net.minecraft.text.Text message = lastDay < 0 ? null : announcement(lastDay, day);
+            lastDay = day;
+            if (message != null) server.getPlayerManager().broadcast(message, false);
+        });
+    }
+
+    private static long lastDay = -1;
+
+    /** Mensaje del chat al pasar del día {@code from} al {@code to}, o null si el nivel no cambia. */
+    public static net.minecraft.text.Text announcement(long from, long to) {
+        int before = tierForDay(from), after = tierForDay(to);
+        if (before == after) return null;
+        return net.minecraft.text.Text.translatable(after > before ? "progression.mimod.harder" : "progression.mimod.easier", after, THRESHOLDS.length)
+                .formatted(after > before ? net.minecraft.util.Formatting.RED : net.minecraft.util.Formatting.GREEN);
     }
 
     /** Monstruos vanilla y los mini; sin jefes. */

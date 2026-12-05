@@ -6,6 +6,16 @@
     "mimod:frost",
     "mimod:vitality",
     "mimod:swiftness",
-    "mimod:wisdom"
+    "mimod:wisdom",
+    "mimod:thunder",
+    "mimod:blinding",
+    "mimod:withering",
+    "mimod:weightless",
+    "mimod:void_bane",
+    "mimod:reach",
+    "mimod:stride",
+    "mimod:leaping",
+    "mimod:steadfast",
+    "mimod:fortune_seeker"
   ]
 }

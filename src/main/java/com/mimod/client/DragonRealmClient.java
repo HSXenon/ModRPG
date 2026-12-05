@@ -118,6 +118,7 @@ public class DragonRealmClient implements ClientModInitializer {
                 ModEntities.CYCLOPS_KING, ModEntities.SCULK_QUEEN, ModEntities.VOID_LORD)) {
             registerRig(type);
         }
+        com.mimod.ore.OreGolems.TYPES.values().forEach(DragonRealmClient::registerRig);
         registerRig(ModEntities.MINE_WORM, com.mimod.entity.DimensionalMonster::texture);
         registerRig(ModEntities.CYCLOPS, com.mimod.entity.DimensionalMonster::texture);
         EntityRendererRegistry.register(ModEntities.MINI_SKELETON, net.minecraft.client.render.entity.SkeletonEntityRenderer::new);

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:umbrite_block"
+    }
+  ],
+  "result": {
+    "id": "mimod:umbrite",
+    "count": 9
+  }
+}

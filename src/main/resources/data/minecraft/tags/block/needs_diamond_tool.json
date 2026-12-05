@@ -4,6 +4,8 @@
     "mimod:draconic_obsidian",
     "mimod:sculk_obsidian",
     "mimod:draconite_ore",
-    "mimod:resonite_ore"
+    "mimod:resonite_ore",
+    "mimod:draconite_block",
+    "mimod:resonite_block"
   ]
 }

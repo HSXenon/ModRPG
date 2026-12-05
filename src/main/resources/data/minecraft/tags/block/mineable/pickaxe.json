@@ -15,6 +15,9 @@
     "mimod:elite_factory_furnace",
     "mimod:storage_terminal",
     "mimod:waystone",
-    "mimod:runic_enchanter"
+    "mimod:runic_enchanter",
+    "mimod:umbrite_block",
+    "mimod:draconite_block",
+    "mimod:resonite_block"
   ]
 }

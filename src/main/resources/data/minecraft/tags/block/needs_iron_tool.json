@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mimod:umbrite_ore"
+    "mimod:umbrite_ore",
+    "mimod:umbrite_block"
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mimod:resonite_block"
+    }
+  ],
+  "result": {
+    "id": "mimod:resonite",
+    "count": 9
+  }
+}

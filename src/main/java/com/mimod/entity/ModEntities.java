@@ -197,7 +197,7 @@ public final class ModEntities {
 
     public static final List<EntityType<? extends HostileEntity>> MINI_MOBS = List.of(MINI_SKELETON, MINI_CREEPER, MINI_SPIDER, MINI_ENDERMAN);
 
-    private static <T extends MobEntity> EntityType<T> register(String name, EntityType.Builder<T> builder, int eggPrimary, int eggSecondary) {
+    public static <T extends MobEntity> EntityType<T> register(String name, EntityType.Builder<T> builder, int eggPrimary, int eggSecondary) {
         Identifier id = Identifier.of(DragonRealmMod.MOD_ID, name);
         EntityType<T> type = Registry.register(Registries.ENTITY_TYPE, id, builder.build(id.toString()));
         SPAWN_EGGS.add(Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, name + "_spawn_egg"),
@@ -229,6 +229,7 @@ public final class ModEntities {
     }
 
     public static void init() {
+        com.mimod.ore.OreGolems.init();
         FabricDefaultAttributeRegistry.register(DRAGON_KNIGHT, DragonKnightEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(VOID_SORCERER, VoidSorcererEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(VOID_WYVERN, VoidWyvernEntity.createAttributes());

@@ -117,6 +117,14 @@ public final class ModBlocks {
     public static final Block RESONITE_ORE = register("resonite_ore", new ExperienceDroppingBlock(UniformIntProvider.create(5, 9),
             AbstractBlock.Settings.copy(Blocks.DEEPSLATE).strength(5.0F, 6.0F).requiresTool().luminance(s -> 4)), true);
 
+    // Bloques de gema (9 gemas): sirven para las manzanas encantadas y los gólems.
+    public static final Block UMBRITE_BLOCK = register("umbrite_block", new Block(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
+            .mapColor(MapColor.PURPLE).luminance(s -> 4)), true);
+    public static final Block DRACONITE_BLOCK = register("draconite_block", new Block(AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK)
+            .mapColor(MapColor.RED).luminance(s -> 6)), true);
+    public static final Block RESONITE_BLOCK = register("resonite_block", new Block(AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK)
+            .mapColor(MapColor.CYAN).luminance(s -> 5)), true);
+
     private static <T extends Block> T register(String name, T block, boolean withItem) {
         Identifier id = Identifier.of(DragonRealmMod.MOD_ID, name);
         Registry.register(Registries.BLOCK, id, block);
