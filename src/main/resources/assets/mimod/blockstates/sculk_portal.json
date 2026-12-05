@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "mimod:block/sculk_portal_ns"
+    },
+    "axis=z": {
+      "model": "mimod:block/sculk_portal_ew"
+    }
+  }
+}

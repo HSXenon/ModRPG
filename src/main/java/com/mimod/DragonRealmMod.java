@@ -4,6 +4,7 @@ import com.mimod.entity.ModEntities;
 import com.mimod.item.ModItems;
 import com.mimod.portal.ModPortals;
 import com.mimod.portal.PortalLink;
+import com.mimod.quest.QuestManager;
 import com.mimod.realm.RealmDirector;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -41,6 +42,10 @@ public class DragonRealmMod implements ModInitializer {
     public static final RegistryKey<World> VOID_LANDS =
             RegistryKey.of(RegistryKeys.WORLD, Identifier.of(MOD_ID, "void_lands"));
 
+    /** Dimensión del Warden (cavernas de sculk): data/mimod/dimension/sculk_abyss.json */
+    public static final RegistryKey<World> SCULK_ABYSS =
+            RegistryKey.of(RegistryKeys.WORLD, Identifier.of(MOD_ID, "sculk_abyss"));
+
     /** Máximo de corazones extra que se pueden ganar (cada corazón = 2 de vida). */
     private static final int MAX_EXTRA_HEARTS = 10;
     private static final String HEART_PREFIX = "heart_";
@@ -53,6 +58,7 @@ public class DragonRealmMod implements ModInitializer {
         RealmDirector.init();
         registerPortalIgnition();
         registerDragonReward();
+        QuestManager.init();
     }
 
     /** Objeto de encendido sobre un marco válido (ver {@link ModPortals}) → se enciende el portal. */
@@ -90,6 +96,8 @@ public class DragonRealmMod implements ModInitializer {
             if (!(entity instanceof EnderDragonEntity)) return;
             if (entity.getRemovalReason() != Entity.RemovalReason.KILLED) return;
             dropDragonHeart(world, entity);
+            Box arena = new Box(entity.getBlockPos()).expand(128);
+            world.getPlayers(p -> arena.contains(p.getPos())).forEach(p -> QuestManager.onKill(p, entity));
             if (!world.getRegistryKey().equals(DRAGON_REALM)) return;
             rewardNearbyPlayers(world, entity, 128);
         });

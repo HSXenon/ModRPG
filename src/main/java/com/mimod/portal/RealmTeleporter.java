@@ -84,7 +84,7 @@ public final class RealmTeleporter {
         RegistryKey<World> dim = link.destination();
         if (!state.hasHubY(dim)) {
             realm.getChunk(0, 0);
-            int top = realm.getTopY(Heightmap.Type.MOTION_BLOCKING, 0, 0);
+            int top = realm.getDimension().hasCeiling() ? caveFloor(realm) : realm.getTopY(Heightmap.Type.MOTION_BLOCKING, 0, 0);
             if (top <= realm.getBottomY() + 1) top = 64; // vacío: plataforma flotante
             state.setHubY(dim, MathHelper.clamp(top, realm.getBottomY() + 2, realm.getTopY() - 8));
         }
@@ -93,6 +93,18 @@ public final class RealmTeleporter {
             buildHub(realm, y, link);
         }
         return new BlockPos(0, y, 0);
+    }
+
+    /** Dimensión con techo: el primer hueco seco sobre el nivel del agua en (0, 0); si no hay, se excava a media altura. */
+    private static int caveFloor(ServerWorld world) {
+        int bottom = world.getBottomY();
+        int top = bottom + world.getDimension().logicalHeight() - 10;
+        for (int y = bottom + world.getSeaLevel() + 2; y < top; y++) {
+            BlockPos pos = new BlockPos(0, y, 0);
+            if (world.getBlockState(pos.down()).isSolidBlock(world, pos.down())
+                    && world.getBlockState(pos).isAir() && world.getBlockState(pos.up()).isAir()) return y;
+        }
+        return bottom + world.getDimension().logicalHeight() / 2;
     }
 
     private static void buildHub(ServerWorld world, int y, PortalLink link) {

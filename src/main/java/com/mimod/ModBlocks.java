@@ -39,6 +39,8 @@ public final class ModBlocks {
             new RealmPortalBlock(() -> ModPortals.DRAGON_REALM, portalSettings()), false);
     public static final RealmPortalBlock VOID_PORTAL = register("void_portal",
             new RealmPortalBlock(() -> ModPortals.VOID_LANDS, portalSettings()), false);
+    public static final RealmPortalBlock SCULK_PORTAL = register("sculk_portal",
+            new RealmPortalBlock(() -> ModPortals.SCULK_ABYSS, portalSettings()), false);
 
     private static AbstractBlock.Settings portalSettings() {
         return AbstractBlock.Settings.create().noCollision().strength(-1.0F).sounds(BlockSoundGroup.GLASS)
@@ -91,6 +93,10 @@ public final class ModBlocks {
     /** Marco del portal a las Tierras del Vacío: 4 obsidianas + 1 corazón del dragón = 5. */
     public static final Block DRACONIC_OBSIDIAN = register("draconic_obsidian", new Block(AbstractBlock.Settings.copy(Blocks.OBSIDIAN)
             .mapColor(MapColor.PURPLE).luminance(s -> 7)), true);
+
+    /** Marco del portal al Abismo de Sculk: 8 obsidianas + 1 fragmento de eco = 8. */
+    public static final Block SCULK_OBSIDIAN = register("sculk_obsidian", new Block(AbstractBlock.Settings.copy(Blocks.OBSIDIAN)
+            .mapColor(MapColor.CYAN).luminance(s -> 5)), true);
 
     public static final Block DRAGON_CRYSTAL_BLOCK = register("dragon_crystal_block", new Block(AbstractBlock.Settings.create()
             .mapColor(MapColor.CYAN).strength(1.5F).sounds(BlockSoundGroup.AMETHYST_BLOCK)

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mimod:draconic_obsidian"
+    "mimod:draconic_obsidian",
+    "mimod:sculk_obsidian"
   ]
 }

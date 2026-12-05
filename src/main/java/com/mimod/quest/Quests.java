@@ -1,0 +1,77 @@
+package com.mimod.quest;
+
+import com.mimod.quest.Quest.Chapter;
+import com.mimod.quest.Quest.Type;
+import net.minecraft.util.Identifier;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** Todas las misiones: contenido vanilla y del mod. Todas están disponibles desde el principio. */
+public final class Quests {
+    private Quests() {}
+
+    private static final List<Quest> LIST = new ArrayList<>();
+    public static final List<Quest> ALL = Collections.unmodifiableList(LIST);
+
+    static {
+        Chapter c = Chapter.SURVIVAL;
+        add(c, Type.OBTAIN, "minecraft:iron_ingot", 16, "minecraft:bread", 16, 30);
+        add(c, Type.KILL, "minecraft:zombie", 10, "minecraft:iron_ingot", 8, 40);
+        add(c, Type.KILL, "minecraft:skeleton", 10, "minecraft:arrow", 32, 40);
+        add(c, Type.KILL, "minecraft:creeper", 5, "minecraft:tnt", 4, 40);
+        add(c, Type.KILL, "minecraft:spider", 8, "minecraft:string", 16, 30);
+        add(c, Type.OBTAIN, "minecraft:diamond", 5, "minecraft:golden_apple", 2, 80);
+        add(c, Type.OBTAIN, "minecraft:diamond_pickaxe", 1, "mimod:refining_crystal", 1, 60);
+        add(c, Type.KILL, "minecraft:enderman", 5, "minecraft:ender_pearl", 4, 60);
+
+        c = Chapter.NETHER_END;
+        add(c, Type.VISIT, "minecraft:the_nether", 1, "minecraft:gold_ingot", 8, 50);
+        add(c, Type.KILL, "minecraft:blaze", 5, "minecraft:blaze_rod", 6, 60);
+        add(c, Type.KILL, "minecraft:wither_skeleton", 5, "minecraft:wither_rose", 2, 80);
+        add(c, Type.OBTAIN, "minecraft:netherite_ingot", 1, "mimod:refining_crystal", 2, 150);
+        add(c, Type.KILL, "minecraft:wither", 1, "minecraft:nether_star", 1, 300);
+        add(c, Type.VISIT, "minecraft:the_end", 1, "minecraft:ender_eye", 4, 80);
+        add(c, Type.KILL, "minecraft:ender_dragon", 1, "minecraft:elytra", 1, 500);
+        add(c, Type.KILL, "minecraft:warden", 1, "minecraft:echo_shard", 8, 400);
+
+        c = Chapter.DEPTHS;
+        add(c, Type.KILL, "mimod:lost_miner", 5, "minecraft:raw_iron", 12, 40);
+        add(c, Type.KILL, "mimod:mine_weaver", 5, "minecraft:cobweb", 4, 40);
+        add(c, Type.KILL, "mimod:shaft_wraith", 3, "minecraft:lantern", 4, 50);
+        add(c, Type.KILL, "mimod:ore_slime", 5, "minecraft:raw_gold", 8, 40);
+
+        c = Chapter.VOID_LANDS;
+        add(c, Type.VISIT, "mimod:void_lands", 1, "mimod:void_shard", 4, 80);
+        add(c, Type.KILL, "mimod:void_watcher", 5, "minecraft:ender_pearl", 6, 80);
+        add(c, Type.KILL, "mimod:void_crossbowman", 5, "minecraft:arrow", 64, 80);
+        add(c, Type.KILL, "mimod:crystal_stalker", 5, "minecraft:amethyst_shard", 16, 80);
+        add(c, Type.KILL, "mimod:abyssal_dragon", 1, "mimod:refining_crystal", 2, 200);
+        add(c, Type.OBTAIN, "mimod:void_shard", 16, "mimod:refining_crystal", 1, 120);
+        add(c, Type.KILL, "mimod:void_sorcerer", 1, "minecraft:totem_of_undying", 1, 250);
+        add(c, Type.KILL, "mimod:void_titan", 1, "mimod:refining_crystal", 3, 400);
+
+        c = Chapter.DRAGON_REALM;
+        add(c, Type.VISIT, "mimod:dragon_realm", 1, "minecraft:golden_apple", 3, 100);
+        add(c, Type.KILL, "mimod:dragon_knight", 1, "mimod:refining_crystal", 2, 250);
+        add(c, Type.OBTAIN, "mimod:dragon_heart", 1, "minecraft:enchanted_golden_apple", 1, 300);
+        add(c, Type.OBTAIN, "mimod:dragon_sword", 1, "mimod:refining_crystal", 3, 300);
+
+        c = Chapter.SCULK_ABYSS;
+        add(c, Type.VISIT, "mimod:sculk_abyss", 1, "minecraft:echo_shard", 4, 150);
+        add(c, Type.KILL, "mimod:sculk_stalker", 8, "minecraft:sculk_catalyst", 1, 120);
+        add(c, Type.KILL, "mimod:sculk_mite", 15, "minecraft:experience_bottle", 16, 100);
+        add(c, Type.KILL, "mimod:deep_crawler", 6, "minecraft:spider_eye", 8, 120);
+        add(c, Type.KILL, "mimod:echo_archer", 6, "minecraft:spectral_arrow", 32, 120);
+        add(c, Type.KILL, "mimod:echo_wraith", 6, "minecraft:phantom_membrane", 6, 120);
+        add(c, Type.KILL, "mimod:sculk_brute", 3, "mimod:refining_crystal", 2, 250);
+        add(c, Type.OBTAIN, "mimod:warden_ingot", 4, "mimod:refining_crystal", 3, 400);
+    }
+
+    private static void add(Chapter chapter, Type type, String target, int count, String reward, int rewardCount, int xp) {
+        Identifier id = Identifier.of(target);
+        String key = type.name().toLowerCase() + "_" + id.getNamespace() + "_" + id.getPath();
+        LIST.add(new Quest(key, chapter, type, id, count, Identifier.of(reward), rewardCount, xp));
+    }
+}

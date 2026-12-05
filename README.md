@@ -22,6 +22,7 @@ Todo el texto está en español: `lang/es_es.json` se copia al compilar a `en_us
 |---|---|---|
 | **Dragon Realm** (`mimod:dragon_realm`) | Piedra del End / ladrillos de piedra del End + **ojo de ender** | Islas tipo End, dragones del vacío, Ender Dragon |
 | **Tierras del Vacío** (`mimod:void_lands`) | **Obsidiana dracónica** + **fragmento de amatista** | Terreno propio, 3 biomas, fauna, jefes |
+| **Abismo de Sculk** (`mimod:sculk_abyss`) | **Obsidiana de sculk** + **fragmento de eco** | Cavernas de pizarra profunda y sculk con techo, 3 biomas, 6 enemigos, chilladores que invocan al Warden |
 
 Marco vertical como el del Nether (interior de 2×3 a 21×21). Llegas a una plataforma en (0, 0) con portal de vuelta;
 al volver apareces en el portal del overworld por el que entraste. Marcos válidos: `data/mimod/tags/block/*_portal_frame.json`.
@@ -49,6 +50,20 @@ del vacío, flor del vacío, bloque y racimo de cristal dracónico (vetas brilla
 | Dragón Abisal | 80 | Modelo propio (alas articuladas, cola, cuernos). Vuela, muerde y lanza un abanico de llamas. Aparece en los 3 biomas. |
 
 En las Tierras del Vacío los monstruos aparecen con cualquier luz del cielo (solo las antorchas lo impiden).
+
+### Abismo de Sculk (dimensión del Warden)
+Cavernas oscuras (sin cielo) con suelo de sculk, venas y catalizadores de sculk, chilladores (pueden invocar al Warden),
+geodas de amatista y menas. Biomas: **Cavernas de Sculk**, **Huecos del Eco** (sculk también en el techo) y
+**Profundidades Silenciosas** (toba). Los monstruos aparecen con cualquier luz.
+
+| Entidad | Vida | Habilidad | Botín |
+|---|---|---|---|
+| Acechador de Sculk | 30 | rápido; su golpe da Oscuridad 4 s | sculk, a veces fragmento de eco |
+| Bruto de Sculk | 80 | tanque con armadura 8; lanza al objetivo por los aires | sculk, huesos, 25 % fragmento de eco, 10 % catalizador |
+| Ácaro de Sculk | 6 | pequeño, va en grupos; da Hambre | vena de sculk |
+| Reptador Abisal | 26 | ciempiés que trepa paredes; su mordida da Lentitud II | hilo, ojo de araña |
+| Espectro del Eco | 20 | calavera voladora que atraviesa paredes; da Debilidad | membrana de phantom, fragmento de eco |
+| Arquero del Eco | 24 | esqueleto con arco; flechas de Oscuridad + Lentitud | huesos, flechas, fragmento de eco |
 
 ### Estructuras (Tierras del Vacío)
 | Estructura | Contenido |
@@ -82,10 +97,60 @@ Toda Ender Dragon (también la del End) suelta **1 corazón del dragón** al jug
 | Espada del dragón | 2 corazones del dragón + palo (en columna) | 9 de daño; **+30 % contra enemigos de las Tierras del Vacío** |
 | Mazos (madera, piedra, hierro, oro, diamante, netherita, vacío, Wither, dragón) | 5 del material + 2 palos (`MMM / MSM / ·S·`); netherita en la mesa de herrería; Wither/dragón: mazo de netherita + 2 esencias/corazones | rompen 3x3 (agachado: 1 bloque) |
 | Lingote del Warden | el Warden suelta **exactamente 1** por muerte | |
-| Armadura y espada del Warden | pieza de netherita + lingote del Warden + fragmento de eco (mesa de herrería) | defensa de netherita, dureza 4; espada de 10 de daño; el casco quita la Oscuridad |
+| Armadura y espada del Warden | pieza de netherita + lingote del Warden + fragmento de eco (mesa de herrería) | defensa de netherita, dureza 4; **−15 % de daño del Warden por pieza** (set: −60 %, también la onda sónica); el casco quita la Oscuridad; **las botas no hacen ruido ni vibraciones**; la espada (10 de daño) hace **+15 % al Warden** |
+| Armadura del Wither | pieza de netherita + esencia del Wither + rosa del Wither (mesa de herrería) | defensa de netherita, dureza 3.5; **quien te golpea recibe Marchitamiento 2 s** (II con el set completo) |
 | Obsidiana dracónica ×5 | 4 obsidianas en cruz + 1 corazón del dragón en el centro | marco del portal a las Tierras del Vacío |
+| Obsidiana de sculk ×8 | 8 obsidianas alrededor de 1 fragmento de eco | marco del portal al Abismo de Sculk |
+| Cristal de refinamiento | 4 fragmentos de amatista en cruz + 1 diamante | sube un nivel la rareza del objeto de la otra mano |
+| Libro de misiones | libro + papel (también se da al entrar por primera vez) | clic derecho = `/misiones` |
 
-Texturas: `python3 tools/gen_textures.py` las regenera (requiere Pillow).
+### Rareza y habilidades de las espadas
+Todo objeto **no apilable** que fabricas (mesa de trabajo o herrería; armas, armaduras, herramientas…) recibe una rareza:
+**Común 50 %**, Poco común 28 %, Rara 14 %, Épica 6 %, **Mítica 2 %** (la herrería conserva la rareza del objeto base).
+Se ve en la descripción y se sube con el **cristal de refinamiento**.
+
+**Clic derecho** con cualquier espada (vanilla o del mod) lanza su habilidad; más rareza = menos espera
+(enfriamiento ×1 / ×0.85 / ×0.7 / ×0.55 / ×0.4):
+
+| Espada | Habilidad | Espera (común) |
+|---|---|---|
+| Madera, piedra | Embestida: te lanzas hacia delante | 5 s |
+| Hierro | Torbellino: golpe a todos los enemigos alrededor | 8 s |
+| Oro | Frenesí: Velocidad II y Prisa II 8 s | 20 s |
+| Diamante | Corte cruzado: daño y empuje fuerte delante | 10 s |
+| Netherita | Infierno: fuego y daño alrededor | 12 s |
+| Vacío | Paso del vacío: teletransporte de hasta 8 bloques | 8 s |
+| Wither | Ola marchita: Marchitamiento II en 6 bloques | 12 s |
+| Dragón | Aliento de dragón: abanico de 5 bolas de fuego | 15 s |
+| Warden | Rugido sónico: onda de 15 bloques que ignora la armadura | 16 s |
+
+### Pociones combinadas
+| Poción | Receta (destilado) | Efectos |
+|---|---|---|
+| del berserker | fuerza + azúcar | Fuerza, Velocidad (3 min) |
+| del guardián | regeneración + lingote de hierro | Resistencia, Regeneración |
+| del explorador | visión nocturna + cristales de prismarina | Visión nocturna, Respiración acuática, Velocidad |
+| del fénix | resistencia al fuego + lágrima de ghast | Resistencia al fuego, Regeneración II |
+| de las sombras | invisibilidad + pata de conejo | Invisibilidad, Velocidad II, Salto |
+| del caminante del vacío | caída lenta + fragmento del vacío | Caída lenta, Salto II, Velocidad |
+| del minero | visión nocturna + fragmento de amatista | Prisa II, Visión nocturna |
+| de furia del dragón | del berserker + vara de blaze | Fuerza II, Resistencia, Resistencia al fuego |
+| de la decadencia | debilidad + rosa del Wither | Marchitamiento, Debilidad, Lentitud |
+
+Todas admiten pólvora (arrojadiza), aliento de dragón (persistente) y flechas con efecto.
+
+### Misiones
+40 misiones en 6 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+Abismo de Sculk) de tres tipos: **derrotar** criaturas (vanilla y del mod), **conseguir** objetos y **viajar** a dimensiones.
+Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
+(se conserva al morir). `/misiones` muestra los capítulos (clic para ver cada uno) y `/misiones <capítulo>` el detalle.
+
+### Modelos de las criaturas
+Todas las criaturas del mod tienen modelo propio (no de vanilla): cuernos, capas, hombreras, alas articuladas, colas,
+tentáculos, orbes que giran, etc., con animaciones por pieza. Se definen en `tools/gen_rigs.py`, que genera
+`assets/mimod/rigs/*.json` (los lee `RigModel` en el cliente) y las texturas con las mismas UV.
+
+Texturas y modelos: `python3 tools/gen_textures.py` los regenera (requiere Pillow).
 
 ## Compilar
 
@@ -100,6 +165,8 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 23 GameTests en un servidor headless:
-portales, teletransporte, generación de la dimensión y sus biomas, criaturas, progresión de jefes, armadura, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres, corazón del dragón, botines y recetas.
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 33 GameTests en un servidor headless:
+portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
+botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
+rareza de fabricación y enfriamientos, habilidad sónica, pociones combinadas, misiones, corazón del dragón, botines y recetas.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).

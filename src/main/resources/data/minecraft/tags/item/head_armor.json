@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "mimod:void_helmet",
-    "mimod:warden_helmet"
+    "mimod:warden_helmet",
+    "mimod:wither_helmet"
   ]
 }

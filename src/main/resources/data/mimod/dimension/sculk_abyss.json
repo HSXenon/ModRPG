@@ -1,0 +1,48 @@
+{
+  "type": "mimod:sculk_abyss_type",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "mimod:sculk_abyss",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "mimod:sculk_caverns",
+          "parameters": {
+            "continentalness": 0.0,
+            "erosion": 0.0,
+            "weirdness": 0.0,
+            "depth": 0.0,
+            "offset": 0.0,
+            "temperature": 0.0,
+            "humidity": 0.0
+          }
+        },
+        {
+          "biome": "mimod:echo_hollows",
+          "parameters": {
+            "continentalness": 0.0,
+            "erosion": 0.0,
+            "weirdness": 0.0,
+            "depth": 0.0,
+            "offset": 0.0,
+            "temperature": 0.5,
+            "humidity": 0.5
+          }
+        },
+        {
+          "biome": "mimod:silent_depths",
+          "parameters": {
+            "continentalness": 0.0,
+            "erosion": 0.0,
+            "weirdness": 0.0,
+            "depth": 0.0,
+            "offset": 0.0,
+            "temperature": -0.5,
+            "humidity": -0.4
+          }
+        }
+      ]
+    }
+  }
+}

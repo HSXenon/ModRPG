@@ -3,6 +3,7 @@ package com.mimod.item;
 import com.mimod.DragonRealmMod;
 import com.mimod.ModBlocks;
 import com.mimod.entity.ModEntities;
+import com.mimod.quest.QuestBookItem;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.block.Block;
@@ -45,6 +46,10 @@ public final class ModItems {
     public static final Item WARDEN_INGOT = register("warden_ingot", new Item(new Item.Settings().rarity(Rarity.EPIC).fireproof()));
     /** Lo suelta la Ender Dragon (1 por muerte). */
     public static final Item DRAGON_HEART = register("dragon_heart", new Item(new Item.Settings().rarity(Rarity.EPIC).fireproof()));
+    /** Clic derecho: lista de misiones (se da al entrar por primera vez). */
+    public static final Item QUEST_BOOK = register("quest_book", new QuestBookItem(new Item.Settings().maxCount(1)));
+    /** Sube un nivel la rareza de fabricación del objeto de la otra mano. */
+    public static final Item REFINING_CRYSTAL = register("refining_crystal", new RefiningCrystalItem(new Item.Settings().rarity(Rarity.RARE)));
 
     // ---------------------------------------------------------------- armadura del vacío
     /** Defensa igual al diamante/netherita (3/8/6/3); dureza 2.5 (diamante 2, netherita 3). */
@@ -77,6 +82,21 @@ public final class ModItems {
     public static final Item WARDEN_LEGGINGS = register("warden_leggings", wardenArmor(ArmorItem.Type.LEGGINGS));
     public static final Item WARDEN_BOOTS = register("warden_boots", wardenArmor(ArmorItem.Type.BOOTS));
 
+    // ---------------------------------------------------------------- armadura del Wither
+    /** Defensa de netherita, dureza 3.5; quien golpea al portador recibe Marchitamiento. */
+    public static final RegistryEntry<ArmorMaterial> WITHER_ARMOR_MATERIAL = Registry.registerReference(
+            Registries.ARMOR_MATERIAL, Identifier.of(DragonRealmMod.MOD_ID, "wither"),
+            new ArmorMaterial(Util.defense(3, 6, 8, 3, 11), 15, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
+                    () -> Ingredient.ofItems(WITHER_ESSENCE),
+                    List.of(new ArmorMaterial.Layer(Identifier.of(DragonRealmMod.MOD_ID, "wither"))),
+                    3.5F, 0.1F));
+    private static final int WITHER_DURABILITY = 40;
+
+    public static final Item WITHER_HELMET = register("wither_helmet", witherArmor(ArmorItem.Type.HELMET));
+    public static final Item WITHER_CHESTPLATE = register("wither_chestplate", witherArmor(ArmorItem.Type.CHESTPLATE));
+    public static final Item WITHER_LEGGINGS = register("wither_leggings", witherArmor(ArmorItem.Type.LEGGINGS));
+    public static final Item WITHER_BOOTS = register("wither_boots", witherArmor(ArmorItem.Type.BOOTS));
+
     // ---------------------------------------------------------------- herramientas y armas
     public static final Item VOID_SWORD = register("void_sword", new SwordItem(ModToolMaterials.VOID,
             new Item.Settings().attributeModifiers(SwordItem.createAttributeModifiers(ModToolMaterials.VOID, 3, -2.4F))));
@@ -91,7 +111,7 @@ public final class ModItems {
             new Item.Settings().rarity(Rarity.EPIC).fireproof()
                     .attributeModifiers(SwordItem.createAttributeModifiers(ModToolMaterials.DRAGON, 3, -2.4F))));
 
-    public static final Item WARDEN_SWORD = register("warden_sword", new SwordItem(ModToolMaterials.WARDEN,
+    public static final Item WARDEN_SWORD = register("warden_sword", new WardenSwordItem(ModToolMaterials.WARDEN,
             new Item.Settings().rarity(Rarity.EPIC).fireproof()
                     .attributeModifiers(SwordItem.createAttributeModifiers(ModToolMaterials.WARDEN, 3, -2.4F))));
 
@@ -119,6 +139,11 @@ public final class ModItems {
                 new Item.Settings().rarity(Rarity.EPIC).fireproof().maxDamage(type.getMaxDamage(WARDEN_DURABILITY)));
     }
 
+    private static Item witherArmor(ArmorItem.Type type) {
+        return new WitherArmorItem(WITHER_ARMOR_MATERIAL, type,
+                new Item.Settings().rarity(Rarity.EPIC).fireproof().maxDamage(type.getMaxDamage(WITHER_DURABILITY)));
+    }
+
     private static Item register(String name, Item item) {
         return Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, name), item);
     }
@@ -133,6 +158,8 @@ public final class ModItems {
                         entries.add(WITHER_ESSENCE);
                         entries.add(DRAGON_HEART);
                         entries.add(WARDEN_INGOT);
+                        entries.add(QUEST_BOOK);
+                        entries.add(REFINING_CRYSTAL);
                         entries.add(VOID_SWORD);
                         entries.add(VOID_AXE);
                         entries.add(VOID_PICKAXE);
@@ -148,6 +175,10 @@ public final class ModItems {
                         entries.add(WARDEN_CHESTPLATE);
                         entries.add(WARDEN_LEGGINGS);
                         entries.add(WARDEN_BOOTS);
+                        entries.add(WITHER_HELMET);
+                        entries.add(WITHER_CHESTPLATE);
+                        entries.add(WITHER_LEGGINGS);
+                        entries.add(WITHER_BOOTS);
                         for (Block block : ModBlocks.WITH_ITEMS) entries.add(block);
                         for (Item egg : ModEntities.SPAWN_EGGS) entries.add(egg);
                     })
@@ -155,6 +186,10 @@ public final class ModItems {
 
     public static void init() {
         HammerItem.registerAreaMining();
+        WitherArmorItem.registerRetaliation();
+        CraftRarity.init();
+        ModPotions.init();
+        SwordAbilities.register();
         // El Wither suelta 1-2 esencias; el Warden, exactamente 1 lingote (sin bonus de botín).
         LootTableEvents.MODIFY.register((key, builder, source, registries) -> {
             if (!source.isBuiltin()) return;

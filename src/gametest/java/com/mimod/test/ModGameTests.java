@@ -5,7 +5,13 @@ import com.mimod.ModBlocks;
 import com.mimod.entity.ModEntities;
 import com.mimod.entity.VoidBisonEntity;
 import com.mimod.entity.CrystalHareEntity;
+import com.mimod.item.CraftRarity;
 import com.mimod.item.ModItems;
+import com.mimod.item.ModPotions;
+import com.mimod.item.SwordAbilities;
+import com.mimod.quest.Quest;
+import com.mimod.quest.QuestManager;
+import com.mimod.quest.Quests;
 import com.mimod.portal.ModPortals;
 import com.mimod.portal.PortalLink;
 import com.mimod.realm.RealmState;
@@ -168,7 +174,9 @@ public class ModGameTests implements FabricGameTest {
         List<EntityType<? extends MobEntity>> types = List.of(ModEntities.DRAGON_KNIGHT, ModEntities.VOID_SORCERER,
                 ModEntities.VOID_WYVERN, ModEntities.VOID_TITAN, ModEntities.VOID_WATCHER, ModEntities.ABYSSAL_DRAGON,
                 ModEntities.VOID_CROSSBOWMAN, ModEntities.CRYSTAL_STALKER, ModEntities.LOST_MINER, ModEntities.MINE_WEAVER,
-                ModEntities.SHAFT_WRAITH, ModEntities.ORE_SLIME, ModEntities.VOID_BISON, ModEntities.ASH_FOWL, ModEntities.CRYSTAL_HARE);
+                ModEntities.SHAFT_WRAITH, ModEntities.ORE_SLIME, ModEntities.VOID_BISON, ModEntities.ASH_FOWL, ModEntities.CRYSTAL_HARE,
+                ModEntities.SCULK_STALKER, ModEntities.SCULK_BRUTE, ModEntities.SCULK_MITE, ModEntities.DEEP_CRAWLER,
+                ModEntities.ECHO_WRAITH, ModEntities.ECHO_ARCHER);
         List<MobEntity> mobs = types.stream().map(t -> (MobEntity) ctx.spawnMob(t, new BlockPos(2, 2, 2))).toList();
         ctx.runAtTick(60, () -> {
             for (MobEntity mob : mobs) ctx.assertTrue(mob.isAlive(), mob.getType() + " murió o desapareció");
@@ -213,14 +221,19 @@ public class ModGameTests implements FabricGameTest {
 
     // ------------------------------------------------------------------ equipo
 
-    private static float healthLost(TestContext ctx, boolean voidArmor, EntityType<? extends LivingEntity> attackerType) {
-        ZombieEntity target = ctx.spawnEntity(EntityType.ZOMBIE, new BlockPos(1, 2, 1));
-        if (voidArmor) {
-            target.equipStack(EquipmentSlot.HEAD, new ItemStack(ModItems.VOID_HELMET));
-            target.equipStack(EquipmentSlot.CHEST, new ItemStack(ModItems.VOID_CHESTPLATE));
-            target.equipStack(EquipmentSlot.LEGS, new ItemStack(ModItems.VOID_LEGGINGS));
-            target.equipStack(EquipmentSlot.FEET, new ItemStack(ModItems.VOID_BOOTS));
-        }
+    private static final List<Item> VOID_SET = List.of(ModItems.VOID_HELMET, ModItems.VOID_CHESTPLATE, ModItems.VOID_LEGGINGS, ModItems.VOID_BOOTS);
+    private static final List<Item> WARDEN_SET = List.of(ModItems.WARDEN_HELMET, ModItems.WARDEN_CHESTPLATE, ModItems.WARDEN_LEGGINGS, ModItems.WARDEN_BOOTS);
+    private static final List<Item> WITHER_SET = List.of(ModItems.WITHER_HELMET, ModItems.WITHER_CHESTPLATE, ModItems.WITHER_LEGGINGS, ModItems.WITHER_BOOTS);
+    private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+
+    private static ZombieEntity armoredZombie(TestContext ctx, List<Item> armor) {
+        ZombieEntity zombie = ctx.spawnEntity(EntityType.ZOMBIE, new BlockPos(1, 2, 1));
+        for (int i = 0; i < armor.size(); i++) zombie.equipStack(ARMOR_SLOTS[i], new ItemStack(armor.get(i)));
+        return zombie;
+    }
+
+    private static float healthLost(TestContext ctx, List<Item> armor, EntityType<? extends LivingEntity> attackerType) {
+        ZombieEntity target = armoredZombie(ctx, armor);
         LivingEntity attacker = (LivingEntity) attackerType.create(ctx.getWorld());
         float before = target.getHealth();
         target.damage(ctx.getWorld().getDamageSources().mobAttack(attacker), 10.0F);
@@ -229,10 +242,10 @@ public class ModGameTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void voidArmorReducesOnlyModEnemyDamage(TestContext ctx) {
-        float fromKnight = healthLost(ctx, true, ModEntities.DRAGON_KNIGHT);
-        float fromZombie = healthLost(ctx, true, EntityType.ZOMBIE);
-        float knightNoArmor = healthLost(ctx, false, ModEntities.DRAGON_KNIGHT);
-        float zombieNoArmor = healthLost(ctx, false, EntityType.ZOMBIE);
+        float fromKnight = healthLost(ctx, VOID_SET, ModEntities.DRAGON_KNIGHT);
+        float fromZombie = healthLost(ctx, VOID_SET, EntityType.ZOMBIE);
+        float knightNoArmor = healthLost(ctx, List.of(), ModEntities.DRAGON_KNIGHT);
+        float zombieNoArmor = healthLost(ctx, List.of(), EntityType.ZOMBIE);
         ctx.assertTrue(Math.abs(fromKnight - fromZombie * 0.6F) < 0.01F,
                 "Con armadura: caballero " + fromKnight + " vs zombi " + fromZombie + " (esperado 60 %)");
         ctx.assertTrue(Math.abs(knightNoArmor - zombieNoArmor) < 0.01F, "Sin armadura el daño debe ser igual");
@@ -486,12 +499,191 @@ public class ModGameTests implements FabricGameTest {
     public void recipesAreLoaded(TestContext ctx) {
         var recipes = ctx.getWorld().getRecipeManager();
         for (String name : List.of("void_sword", "void_axe", "void_pickaxe", "void_helmet", "void_chestplate",
-                "void_leggings", "void_boots", "wither_sword", "void_planks", "void_stone_bricks", "dragon_sword", "draconic_obsidian")) {
+                "void_leggings", "void_boots", "wither_sword", "void_planks", "void_stone_bricks", "dragon_sword", "draconic_obsidian",
+                "wither_helmet", "wither_chestplate", "wither_leggings", "wither_boots", "refining_crystal", "quest_book", "sculk_obsidian")) {
             ctx.assertTrue(recipes.get(Identifier.of(DragonRealmMod.MOD_ID, name)).isPresent(), "Falta la receta " + name);
         }
         var frame = recipes.get(Identifier.of(DragonRealmMod.MOD_ID, "draconic_obsidian")).orElseThrow().value()
                 .getResult(ctx.getWorld().getRegistryManager());
         ctx.assertTrue(frame.isOf(ModBlocks.DRACONIC_OBSIDIAN.asItem()) && frame.getCount() == 5, "El corazón debe dar 5 bloques: " + frame);
         ctx.complete();
+    }
+
+    // ------------------------------------------------------------------ Warden y Wither
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void wardenArmorProtectsAgainstTheWarden(TestContext ctx) {
+        float fromWarden = healthLost(ctx, WARDEN_SET, EntityType.WARDEN);
+        float fromZombie = healthLost(ctx, WARDEN_SET, EntityType.ZOMBIE);
+        ctx.assertTrue(fromZombie > 0 && Math.abs(fromWarden - fromZombie * 0.4F) < 0.01F,
+                "Warden " + fromWarden + " vs zombi " + fromZombie + " (esperado 40 %)");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void wardenBootsMakeNoVibrations(TestContext ctx) {
+        ctx.assertTrue(armoredZombie(ctx, List.of(ModItems.WARDEN_HELMET)).occludeVibrationSignals() == false, "Sin botas hace ruido");
+        ZombieEntity silent = armoredZombie(ctx, WARDEN_SET);
+        ctx.assertTrue(silent.occludeVibrationSignals(), "Con las botas del Warden no debe generar vibraciones");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void wardenSwordHitsWardenHarder(TestContext ctx) {
+        float warden = hitWith(ctx, EntityType.WARDEN, ModItems.WARDEN_SWORD);
+        float wardenPlain = hitWith(ctx, EntityType.WARDEN, net.minecraft.item.Items.NETHERITE_SWORD);
+        float zombie = hitWith(ctx, EntityType.ZOMBIE, ModItems.WARDEN_SWORD);
+        float zombiePlain = hitWith(ctx, EntityType.ZOMBIE, net.minecraft.item.Items.NETHERITE_SWORD);
+        ctx.assertTrue(Math.abs(warden - wardenPlain * 1.15F) < 0.01F, "Warden: " + warden + " vs " + wardenPlain + " (esperado +15 %)");
+        ctx.assertTrue(Math.abs(zombie - zombiePlain) < 0.01F, "Sin bonus contra otros mobs");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void witherArmorWithersTheAttacker(TestContext ctx) {
+        ZombieEntity attacker = ctx.spawnEntity(EntityType.ZOMBIE, new BlockPos(3, 2, 3));
+        armoredZombie(ctx, WITHER_SET).damage(ctx.getWorld().getDamageSources().mobAttack(attacker), 4.0F);
+        var effect = attacker.getStatusEffect(net.minecraft.entity.effect.StatusEffects.WITHER);
+        ctx.assertTrue(effect != null && effect.getDuration() <= 40 && effect.getAmplifier() == 1, "Set completo: Wither II 2 s, efecto " + effect);
+        ZombieEntity other = ctx.spawnEntity(EntityType.ZOMBIE, new BlockPos(3, 2, 1));
+        armoredZombie(ctx, List.of(ModItems.WITHER_HELMET)).damage(ctx.getWorld().getDamageSources().mobAttack(other), 4.0F);
+        effect = other.getStatusEffect(net.minecraft.entity.effect.StatusEffects.WITHER);
+        ctx.assertTrue(effect != null && effect.getAmplifier() == 0, "Una pieza: Wither I, efecto " + effect);
+        ctx.complete();
+    }
+
+    // ------------------------------------------------------------------ rareza y habilidades
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void craftedGearGetsRarityAndRarityShortensCooldown(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        ItemStack sword = new ItemStack(net.minecraft.item.Items.DIAMOND_SWORD);
+        sword.onCraftByPlayer(ctx.getWorld(), player, 1);
+        ctx.assertTrue(sword.contains(CraftRarity.COMPONENT), "La espada fabricada no tiene rareza");
+        ItemStack sticks = new ItemStack(net.minecraft.item.Items.STICK, 4);
+        sticks.onCraftByPlayer(ctx.getWorld(), player, 4);
+        ctx.assertTrue(!sticks.contains(CraftRarity.COMPONENT), "Los objetos apilables no llevan rareza");
+
+        sword.set(CraftRarity.COMPONENT, CraftRarity.COMMON.ordinal());
+        int common = SwordAbilities.cooldownTicks(sword);
+        sword.set(CraftRarity.COMPONENT, CraftRarity.EPIC.ordinal());
+        ctx.assertTrue(CraftRarity.upgrade(sword) && CraftRarity.of(sword) == CraftRarity.MYTHIC, "El cristal sube de épica a mítica");
+        ctx.assertTrue(!CraftRarity.upgrade(sword), "No se puede subir más allá de mítica");
+        int mythic = SwordAbilities.cooldownTicks(sword);
+        ctx.assertTrue(common == 200 && mythic == 80, "Enfriamiento común " + common + ", mítico " + mythic);
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void wardenSwordSonicBoomHitsInALine(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        player.refreshPositionAndAngles(player.getX(), player.getY(), player.getZ(), 0, 0); // mirando al sur (+Z)
+        ItemStack sword = new ItemStack(ModItems.WARDEN_SWORD);
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, sword);
+        ZombieEntity inFront = ctx.spawnEntity(EntityType.ZOMBIE, new BlockPos(1, 2, 8));
+        ZombieEntity behind = ctx.spawnEntity(EntityType.ZOMBIE, new BlockPos(1, 2, 0));
+        inFront.setAiDisabled(true);
+        behind.setAiDisabled(true);
+        SwordAbilities.activate(ctx.getWorld(), player, sword);
+        ctx.assertTrue(inFront.getHealth() < inFront.getMaxHealth(), "La onda no dañó al zombi de delante");
+        ctx.assertTrue(behind.getHealth() == behind.getMaxHealth(), "La onda dañó al zombi de detrás");
+        ctx.assertTrue(player.getItemCooldownManager().isCoolingDown(ModItems.WARDEN_SWORD), "Sin enfriamiento");
+        ctx.assertTrue(SwordAbilities.of(net.minecraft.item.Items.WOODEN_SWORD) == SwordAbilities.Ability.DASH
+                && SwordAbilities.of(ModItems.VOID_SWORD) == SwordAbilities.Ability.VOID_STEP, "Habilidad por material");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    // ------------------------------------------------------------------ pociones
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void combinedPotionsBrewAndHaveSeveralEffects(TestContext ctx) {
+        var brewing = ctx.getWorld().getBrewingRecipeRegistry();
+        record Case(net.minecraft.registry.entry.RegistryEntry<net.minecraft.potion.Potion> in, Item ingredient,
+                    net.minecraft.registry.entry.RegistryEntry<net.minecraft.potion.Potion> out) {}
+        for (Case c : List.of(new Case(net.minecraft.potion.Potions.STRENGTH, net.minecraft.item.Items.SUGAR, ModPotions.BERSERKER),
+                new Case(net.minecraft.potion.Potions.REGENERATION, net.minecraft.item.Items.IRON_INGOT, ModPotions.GUARDIAN),
+                new Case(net.minecraft.potion.Potions.NIGHT_VISION, net.minecraft.item.Items.PRISMARINE_CRYSTALS, ModPotions.EXPLORER),
+                new Case(net.minecraft.potion.Potions.FIRE_RESISTANCE, net.minecraft.item.Items.GHAST_TEAR, ModPotions.PHOENIX),
+                new Case(net.minecraft.potion.Potions.INVISIBILITY, net.minecraft.item.Items.RABBIT_FOOT, ModPotions.SHADOW),
+                new Case(net.minecraft.potion.Potions.SLOW_FALLING, ModItems.VOID_SHARD, ModPotions.VOID_WALKER),
+                new Case(net.minecraft.potion.Potions.NIGHT_VISION, net.minecraft.item.Items.AMETHYST_SHARD, ModPotions.MINER),
+                new Case(ModPotions.BERSERKER, net.minecraft.item.Items.BLAZE_ROD, ModPotions.DRAGON_FURY),
+                new Case(net.minecraft.potion.Potions.WEAKNESS, net.minecraft.item.Items.WITHER_ROSE, ModPotions.DECAY))) {
+            ItemStack input = net.minecraft.component.type.PotionContentsComponent.createStack(net.minecraft.item.Items.POTION, c.in());
+            ItemStack result = brewing.craft(new ItemStack(c.ingredient()), input);
+            var contents = result.get(net.minecraft.component.DataComponentTypes.POTION_CONTENTS);
+            ctx.assertTrue(contents != null && contents.matches(c.out()), c.ingredient() + " no da " + c.out().getIdAsString());
+            ctx.assertTrue(c.out().value().getEffects().size() >= 2, c.out().getIdAsString() + " no combina efectos");
+        }
+        ctx.complete();
+    }
+
+    // ------------------------------------------------------------------ misiones
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void questTargetsAndRewardsExist(TestContext ctx) {
+        var server = ctx.getWorld().getServer();
+        for (Quest quest : Quests.ALL) {
+            boolean exists = switch (quest.type()) {
+                case KILL -> Registries.ENTITY_TYPE.containsId(quest.target());
+                case OBTAIN -> Registries.ITEM.containsId(quest.target());
+                case VISIT -> server.getWorld(RegistryKey.of(RegistryKeys.WORLD, quest.target())) != null;
+            };
+            ctx.assertTrue(exists, "Objetivo inexistente: " + quest.id());
+            ctx.assertTrue(Registries.ITEM.containsId(quest.reward()), "Recompensa inexistente: " + quest.id());
+        }
+        ctx.assertTrue(Quests.ALL.stream().map(Quest::id).distinct().count() == Quests.ALL.size(), "Ids de misión repetidos");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void questsTrackKillsAndItemsAndGiveRewards(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        player.getInventory().clear();
+        Quest zombies = Quests.ALL.stream().filter(q -> q.id().equals("kill_minecraft_zombie")).findFirst().orElseThrow();
+        Quest diamonds = Quests.ALL.stream().filter(q -> q.id().equals("obtain_minecraft_diamond")).findFirst().orElseThrow();
+        ZombieEntity zombie = EntityType.ZOMBIE.create(ctx.getWorld());
+        for (int i = 0; i < 9; i++) QuestManager.onKill(player, zombie);
+        ctx.assertTrue(QuestManager.progress(player).get(zombies) == 9 && !QuestManager.progress(player).isDone(zombies), "Progreso 9/10");
+        QuestManager.onKill(player, zombie);
+        ctx.assertTrue(QuestManager.progress(player).isDone(zombies), "Misión de zombis sin completar");
+        ctx.assertTrue(player.getInventory().count(zombies.rewardStack().getItem()) == zombies.rewardCount(), "Sin recompensa de la misión de zombis");
+
+        player.getInventory().insertStack(new ItemStack(net.minecraft.item.Items.DIAMOND, 3));
+        QuestManager.checkPlayer(player);
+        ctx.assertTrue(QuestManager.progress(player).get(diamonds) == 3, "Progreso de diamantes: " + QuestManager.progress(player).get(diamonds));
+        player.getInventory().insertStack(new ItemStack(net.minecraft.item.Items.DIAMOND, 2));
+        QuestManager.checkPlayer(player);
+        ctx.assertTrue(QuestManager.progress(player).isDone(diamonds), "Misión de diamantes sin completar");
+        QuestManager.onKill(player, zombie);
+        ctx.assertTrue(player.getInventory().count(zombies.rewardStack().getItem()) == zombies.rewardCount(), "Recompensa repetida");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    // ------------------------------------------------------------------ Abismo de Sculk
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 600)
+    public void sculkPortalLeadsToTheSculkAbyss(TestContext ctx) {
+        BlockPos bottom = buildFrame(ctx, ModBlocks.SCULK_OBSIDIAN);
+        ignite(ctx, ModPortals.VOID_LANDS, bottom, false);
+        ignite(ctx, ModPortals.SCULK_ABYSS, bottom, true);
+        assertInteriorIs(ctx, ModBlocks.SCULK_PORTAL);
+        ServerWorld abyss = ctx.getWorld().getServer().getWorld(DragonRealmMod.SCULK_ABYSS);
+        ctx.assertTrue(abyss != null && abyss.getDimension().hasCeiling(), "No existe la dimensión mimod:sculk_abyss con techo");
+        Set<String> biomes = new java.util.HashSet<>();
+        abyss.getChunkManager().getChunkGenerator().getBiomeSource().getBiomes()
+                .forEach(b -> biomes.add(b.getKey().orElseThrow().getValue().toString()));
+        ctx.assertTrue(biomes.equals(Set.of("mimod:sculk_caverns", "mimod:echo_hollows", "mimod:silent_depths")), "Biomas: " + biomes);
+        PigEntity pig = ctx.spawnEntity(EntityType.PIG, new BlockPos(1, 2, 1));
+        ctx.addInstantFinalTask(() -> {
+            ctx.assertTrue(pig.isRemoved(), "El cerdo sigue en el overworld");
+            int y = RealmState.get(ctx.getWorld().getServer()).getHubY(DragonRealmMod.SCULK_ABYSS);
+            ctx.assertTrue(y > abyss.getSeaLevel() && y < 120, "Hub fuera de las cavernas: y=" + y);
+            ctx.assertTrue(abyss.getBlockState(new BlockPos(0, y, 4)).isOf(ModBlocks.SCULK_PORTAL), "Falta el portal de vuelta");
+            ctx.assertTrue(abyss.getBlockState(new BlockPos(0, y + 1, 0)).isAir(), "No hay hueco para el jugador en el hub");
+        });
     }
 }

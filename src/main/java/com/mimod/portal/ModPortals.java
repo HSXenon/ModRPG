@@ -24,7 +24,12 @@ public final class ModPortals {
             frameTag("void_portal_frame"), Items.AMETHYST_SHARD,
             () -> ModBlocks.VOID_PORTAL, () -> ModBlocks.VOID_STONE_BRICKS, () -> ModBlocks.DRACONIC_OBSIDIAN);
 
-    public static final List<PortalLink> ALL = List.of(DRAGON_REALM, VOID_LANDS);
+    /** Marco de obsidiana de sculk + fragmento de eco. */
+    public static final PortalLink SCULK_ABYSS = new PortalLink(DragonRealmMod.SCULK_ABYSS,
+            frameTag("sculk_portal_frame"), Items.ECHO_SHARD,
+            () -> ModBlocks.SCULK_PORTAL, () -> Blocks.DEEPSLATE_TILES, () -> ModBlocks.SCULK_OBSIDIAN);
+
+    public static final List<PortalLink> ALL = List.of(DRAGON_REALM, VOID_LANDS, SCULK_ABYSS);
 
     private static TagKey<Block> frameTag(String name) {
         return TagKey.of(RegistryKeys.BLOCK, Identifier.of(DragonRealmMod.MOD_ID, name));

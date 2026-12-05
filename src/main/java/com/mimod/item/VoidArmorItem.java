@@ -15,7 +15,6 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.EquipmentSlot;
 import com.mimod.DragonRealmMod;
 
 import java.util.List;
@@ -49,10 +48,6 @@ public class VoidArmorItem extends ArmorItem {
                     && attacker.getWorld().getRegistryKey().equals(DragonRealmMod.DRAGON_REALM));
         if (!realmEnemy) return amount;
 
-        int pieces = 0;
-        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-            if (target.getEquippedStack(slot).getItem() instanceof VoidArmorItem) pieces++;
-        }
-        return amount * (1.0F - REDUCTION_PER_PIECE * pieces);
+        return amount * (1.0F - REDUCTION_PER_PIECE * ArmorSets.count(target, VoidArmorItem.class));
     }
 }

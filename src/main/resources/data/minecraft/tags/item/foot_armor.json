@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "mimod:void_boots",
-    "mimod:warden_boots"
+    "mimod:warden_boots",
+    "mimod:wither_boots"
   ]
 }

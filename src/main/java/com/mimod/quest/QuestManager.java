@@ -1,0 +1,140 @@
+package com.mimod.quest;
+
+import com.mimod.DragonRealmMod;
+import com.mimod.item.ModItems;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.command.CommandSource;
+import net.minecraft.entity.Entity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.MutableText;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
+
+import java.util.Arrays;
+import java.util.Locale;
+
+import static net.minecraft.server.command.CommandManager.argument;
+import static net.minecraft.server.command.CommandManager.literal;
+
+/** Lleva el progreso de las misiones, entrega las recompensas y registra el comando /misiones. */
+public final class QuestManager {
+    private QuestManager() {}
+
+    public static final AttachmentType<QuestProgress> PROGRESS = AttachmentRegistry.<QuestProgress>builder()
+            .persistent(QuestProgress.CODEC).copyOnDeath().initializer(() -> QuestProgress.EMPTY)
+            .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "quests"));
+
+    public static void init() {
+        ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((world, killer, killed) -> {
+            if (killer instanceof ServerPlayerEntity player) onKill(player, killed);
+        });
+        // Conseguir objetos y visitar dimensiones se comprueba una vez por segundo.
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTicks() % 20 == 0) server.getPlayerManager().getPlayerList().forEach(QuestManager::checkPlayer);
+        });
+        // Primera vez en el mundo: libro de misiones.
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            ServerPlayerEntity player = handler.getPlayer();
+            if (!player.hasAttached(PROGRESS)) {
+                player.setAttached(PROGRESS, QuestProgress.EMPTY);
+                player.getInventory().offerOrDrop(new ItemStack(ModItems.QUEST_BOOK));
+            }
+        });
+        CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(literal("misiones")
+                .executes(ctx -> showSummary(ctx.getSource().getPlayerOrThrow()))
+                .then(argument("capitulo", StringArgumentType.word())
+                        .suggests((ctx, b) -> CommandSource.suggestMatching(
+                                Arrays.stream(Quest.Chapter.values()).map(ch -> ch.name().toLowerCase(Locale.ROOT)), b))
+                        .executes(ctx -> showChapter(ctx.getSource().getPlayerOrThrow(), StringArgumentType.getString(ctx, "capitulo"))))));
+    }
+
+    public static QuestProgress progress(ServerPlayerEntity player) {
+        return player.getAttachedOrCreate(PROGRESS);
+    }
+
+    /** Muerte de cualquier entidad a manos del jugador (la Ender Dragon se acredita desde DragonRealmMod). */
+    public static void onKill(ServerPlayerEntity player, Entity killed) {
+        Identifier id = Registries.ENTITY_TYPE.getId(killed.getType());
+        for (Quest quest : Quests.ALL) {
+            if (quest.type() == Quest.Type.KILL && quest.target().equals(id)) advance(player, quest, progress(player).get(quest) + 1);
+        }
+    }
+
+    public static void checkPlayer(ServerPlayerEntity player) {
+        Identifier dimension = player.getWorld().getRegistryKey().getValue();
+        for (Quest quest : Quests.ALL) {
+            if (progress(player).isDone(quest)) continue;
+            switch (quest.type()) {
+                case OBTAIN -> {
+                    int have = player.getInventory().count(Registries.ITEM.get(quest.target()));
+                    if (have > progress(player).get(quest)) advance(player, quest, Math.min(have, quest.count()));
+                }
+                case VISIT -> { if (quest.target().equals(dimension)) advance(player, quest, 1); }
+                case KILL -> {}
+            }
+        }
+    }
+
+    private static void advance(ServerPlayerEntity player, Quest quest, int value) {
+        QuestProgress before = progress(player);
+        if (before.isDone(quest)) return;
+        player.setAttached(PROGRESS, before.with(quest, value));
+        if (value < quest.count()) return;
+        player.getInventory().offerOrDrop(quest.rewardStack());
+        player.addExperience(quest.xp());
+        player.sendMessage(Text.translatable("quest.mimod.completed", quest.description().copy().formatted(Formatting.WHITE))
+                .formatted(Formatting.GOLD), false);
+        player.sendMessage(Text.translatable("quest.mimod.reward", quest.rewardStack().toHoverableText(), quest.xp())
+                .formatted(Formatting.GRAY), false);
+        player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8F, 1.0F);
+    }
+
+    public static int showSummary(ServerPlayerEntity player) {
+        QuestProgress p = progress(player);
+        long total = Quests.ALL.stream().filter(p::isDone).count();
+        player.sendMessage(Text.translatable("quest.mimod.header", total, Quests.ALL.size()).formatted(Formatting.GOLD, Formatting.BOLD), false);
+        for (Quest.Chapter chapter : Quest.Chapter.values()) {
+            var quests = Quests.ALL.stream().filter(q -> q.chapter() == chapter).toList();
+            long done = quests.stream().filter(p::isDone).count();
+            String command = "/misiones " + chapter.name().toLowerCase(Locale.ROOT);
+            player.sendMessage(Text.literal(" ▶ ").formatted(Formatting.DARK_GRAY)
+                    .append(chapter.title().copy().formatted(done == quests.size() ? Formatting.GREEN : Formatting.YELLOW, Formatting.UNDERLINE)
+                            .styled(s -> s.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))))
+                    .append(Text.literal(" " + done + "/" + quests.size()).formatted(Formatting.GRAY)), false);
+        }
+        player.sendMessage(Text.translatable("quest.mimod.hint").formatted(Formatting.DARK_GRAY, Formatting.ITALIC), false);
+        return 1;
+    }
+
+    private static int showChapter(ServerPlayerEntity player, String name) {
+        Quest.Chapter chapter = Arrays.stream(Quest.Chapter.values())
+                .filter(c -> c.name().equalsIgnoreCase(name)).findFirst().orElse(null);
+        if (chapter == null) return showSummary(player);
+        QuestProgress p = progress(player);
+        player.sendMessage(chapter.title().copy().formatted(Formatting.GOLD, Formatting.BOLD), false);
+        for (Quest quest : Quests.ALL) {
+            if (quest.chapter() != chapter) continue;
+            boolean done = p.isDone(quest);
+            MutableText line = Text.literal(done ? " ✔ " : " ☐ ").formatted(done ? Formatting.GREEN : Formatting.GRAY)
+                    .append(quest.description().copy().formatted(done ? Formatting.DARK_GRAY : Formatting.WHITE));
+            if (!done && quest.count() > 1) line.append(Text.literal(" (" + p.get(quest) + "/" + quest.count() + ")").formatted(Formatting.YELLOW));
+            line.append(Text.literal("  → ").formatted(Formatting.DARK_GRAY))
+                    .append(Text.literal(quest.rewardCount() + "x ").formatted(Formatting.AQUA))
+                    .append(quest.rewardStack().getName().copy().formatted(Formatting.AQUA));
+            player.sendMessage(line, false);
+        }
+        return 1;
+    }
+}

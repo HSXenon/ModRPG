@@ -1,0 +1,508 @@
+#!/usr/bin/env python3
+"""
+Modelos propios de las criaturas ("rigs"). Cada rig genera:
+  assets/mimod/rigs/<nombre>.json        -> lo lee RigDefinition/RigModel en Java
+  textures/entity/<nombre>.png (+_glow)  -> pintada con las mismas UV (empaquetado automático)
+
+Coordenadas como en los modelos de Minecraft: Y hacia abajo, el suelo en y=24, el frente mira a -Z.
+Animaciones por pieza: head, leg, arm_r, arm_l, wing, tail, cape, tendril, bob, spin, jaw, crawl, hop, breathe.
+
+Uso: python3 tools/gen_rigs.py (también lo llama gen_textures.py).
+"""
+import json
+import os
+import random
+
+from PIL import Image
+
+from gen_textures import ROOT, clamp, glow_layer, jitter, out, paint_box, plated, shade, surface
+
+RIG_DIR = os.path.join(ROOT, "..", "rigs")
+
+
+# ------------------------------------------------------------------------------------------- DSL
+
+def box(x, y, z, w, h, d, mat, grow=0.0, face=None):
+    return {"o": [x, y, z], "s": [w, h, d], "mat": mat, "grow": grow, "face": face}
+
+
+def part(name, pivot, boxes=(), children=(), anim="none", phase=0.0, rot=(0, 0, 0)):
+    return {"name": name, "pivot": list(pivot), "rot": list(rot), "anim": anim, "phase": phase,
+            "boxes": list(boxes), "children": list(children)}
+
+
+def mirror_box(b):
+    x, y, z = b["o"]
+    w = b["s"][0]
+    return dict(b, o=[-x - w, y, z])
+
+
+def mirror(p, name=None):
+    """Copia simétrica en X (pivote, cajas y giros Y/Z); intercambia _r/_l y la fase de alas/patas."""
+    swap = {"arm_r": "arm_l", "arm_l": "arm_r"}
+    return {"name": name or p["name"].replace("_r", "_l"), "pivot": [-p["pivot"][0]] + p["pivot"][1:],
+            "rot": [p["rot"][0], -p["rot"][1], -p["rot"][2]], "anim": swap.get(p["anim"], p["anim"]),
+            "phase": 1.0 - p["phase"] if p["anim"] in ("wing", "leg", "crawl") else p["phase"],
+            "boxes": [mirror_box(b) for b in p["boxes"]],
+            "children": [mirror(c) for c in p["children"]]}
+
+
+def walk(parts):
+    for p in parts:
+        yield p
+        yield from walk(p["children"])
+
+
+def pack(boxes):
+    """Empaquetado por estantes: devuelve el tamaño de textura y asigna uv a cada caja."""
+    items = sorted(boxes, key=lambda b: -(b["s"][1] + b["s"][2]))
+    for W, H in [(64, 32), (64, 64), (128, 64), (128, 128), (256, 128), (256, 256)]:
+        x = y = shelf = 0
+        ok = True
+        for b in items:
+            w, h, d = b["s"]
+            fw, fh = 2 * (w + d), h + d
+            if x + fw > W:
+                x, y, shelf = 0, y + shelf, 0
+            if fw > W or y + fh > H:
+                ok = False
+                break
+            b["uv"] = [x, y]
+            x += fw
+            shelf = max(shelf, fh)
+        if ok:
+            return W, H
+    raise ValueError("Textura demasiado grande")
+
+
+# ------------------------------------------------------------------------------------------- pinturas
+
+def solid(base, amount=10, border=0.75):
+    return lambda rng: surface(rng, base, amount, border)
+
+
+def plates(base, tw=4, th=3, vein=None, chance=0.0):
+    return lambda rng: plated(rng, base, tw, th, vein=vein, vein_chance=chance, vein_seed=rng.random() * 9)
+
+
+def glow(color):
+    return lambda rng: (lambda f, x, y, fw, fh: color)
+
+
+def fur(base, dark=0.8):
+    def make(rng):
+        def fn(f, x, y, fw, fh):
+            c = jitter(rng, base, 12)
+            if (x * 7 + y // 2 * 3) % 5 == 0:
+                c = shade(c, dark)
+            return shade(c, 0.8) if f == "bottom" else c
+        return fn
+    return make
+
+
+def spotted(base, spot, chance):
+    def make(rng):
+        def fn(f, x, y, fw, fh):
+            if rng.random() < chance:
+                return spot
+            c = jitter(rng, base, 8)
+            return shade(c, 0.7) if x in (0, fw - 1) or y in (0, fh - 1) else c
+        return fn
+    return make
+
+
+def ribs(bone, gap):
+    def make(rng):
+        def fn(f, x, y, fw, fh):
+            if f in ("front", "back", "left", "right") and y % 3 == 2 and 0 < x < fw - 1:
+                return jitter(rng, gap, 4)
+            return jitter(rng, bone, 10)
+        return fn
+    return make
+
+
+def stripes(a, b, every=3):
+    def make(rng):
+        return lambda f, x, y, fw, fh: jitter(rng, a if (y // every) % 2 == 0 else b, 8)
+    return make
+
+
+def gradient(top, bottom, trim=None):
+    def make(rng):
+        def fn(f, x, y, fw, fh):
+            if trim and x in (0, fw - 1):
+                return trim
+            t = y / max(1, fh - 1)
+            return jitter(rng, tuple(clamp(top[i] + (bottom[i] - top[i]) * t) for i in range(3)) + (255,), 8)
+        return fn
+    return make
+
+
+def paint_face(img, b, legend):
+    """Dibujo centrado en la cara frontal de la caja (las letras que no están en la leyenda no se pintan)."""
+    rows = b["face"]
+    u, v = b["uv"]
+    w, h, d = b["s"]
+    ox = u + d + (w - len(rows[0])) // 2
+    oy = v + d + (h - len(rows)) // 2
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in legend:
+                img.putpixel((ox + x, oy + y), legend[ch])
+
+
+# ------------------------------------------------------------------------------------------- salida
+
+def build(name, parts, mats, glow_colors=(), legend=None, scale=1.0, shadow=0.5,
+          held_items=False, follow_pitch=False, slime_size=False, seed=1):
+    boxes = [b for p in walk(parts) for b in p["boxes"]]
+    W, H = pack(boxes)
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    for b in boxes:
+        w, h, d = b["s"]
+        paint_box(img, b["uv"][0], b["uv"][1], w, h, d, mats[b["mat"]](rng))
+        if b["face"]:
+            paint_face(img, b, legend or {})
+    out(f"entity/{name}.png", img)
+    if glow_colors:
+        out(f"entity/{name}_glow.png", glow_layer(img, list(glow_colors)))
+
+    def strip(p):
+        return {"name": p["name"], "pivot": p["pivot"], "rot": p["rot"], "anim": p["anim"], "phase": p["phase"],
+                "boxes": [{"o": b["o"], "s": b["s"], "uv": b["uv"], "grow": b["grow"]} for b in p["boxes"]],
+                "children": [strip(c) for c in p["children"]]}
+    os.makedirs(RIG_DIR, exist_ok=True)
+    with open(os.path.join(RIG_DIR, name + ".json"), "w") as f:
+        json.dump({"texture": [W, H], "scale": scale, "shadow": shadow, "glow": bool(glow_colors),
+                   "held_items": held_items, "follow_pitch": follow_pitch, "slime_size": slime_size,
+                   "parts": [strip(p) for p in parts]}, f, separators=(",", ":"))
+
+
+def legs(y, length, w=4, mat="leg", x=1.9):
+    r = part("leg_r", (-x, y, 0), [box(-w / 2, 0, -w / 2, w, length, w, mat)], anim="leg", phase=0)
+    return [r, mirror(r)]
+
+
+def arms(pivot_x, pivot_y, length, mat, w=4, extra_r=()):
+    r = part("arm_r", (-pivot_x, pivot_y, 0), [box(-w + 1, -2, -w / 2, w, length, w, mat)] + list(extra_r), anim="arm_r")
+    return [r, mirror(r)]
+
+
+# ------------------------------------------------------------------------------------------- Tierras del Vacío
+
+VOID_GLOW = (200, 90, 255, 255)
+CYAN_GLOW = (110, 235, 250, 255)
+EYES = ["........", "........", "........", ".EE..EE.", "........"]
+
+
+def dragon_knight():
+    metal, trim = (40, 18, 64), (190, 150, 60)
+    visor = ["........", "........", "........", ".EEEEEE.", "........", "........"]
+    horn = part("horn_r", (-4, -6, -1), [box(-1, -5, -1, 2, 5, 2, "horn"), box(-0.5, -8, -0.5, 1, 3, 1, "horn")], rot=(-15, 0, -30))
+    head = part("head", (0, 0, 0), [box(-4, -8, -4, 8, 8, 8, "metal", face=visor), box(-0.5, -11, -4, 1, 3, 9, "trim")],
+                [horn, mirror(horn)], anim="head")
+    body = part("body", (0, 0, 0), [box(-4, 0, -2, 8, 12, 4, "metal"), box(-3, 1, -3, 6, 6, 1, "trim"),
+                                     box(-4.5, 10, -2.5, 9, 2, 5, "leather"), box(-4.5, 12, -2.5, 9, 3, 5, "metal")])
+    cape = part("cape", (0, 0, 2.5), [box(-4.5, 0, 0, 9, 19, 1, "cape")], anim="cape")
+    pauldron = box(-4, -3.5, -3, 5, 4, 6, "trim")
+    return build("dragon_knight", [head, body, cape] + arms(5, 2, 12, "metal", extra_r=[pauldron]) + legs(12, 12, mat="metal"),
+                 {"metal": plates(metal, 4, 3, VOID_GLOW, 0.15), "trim": solid(trim, 14), "horn": solid((30, 20, 24), 8),
+                  "leather": solid((60, 30, 20)), "cape": gradient((120, 20, 30), (50, 8, 20), (190, 150, 60, 255))},
+                 [VOID_GLOW], {"E": VOID_GLOW}, scale=1.2, held_items=True, seed=11)
+
+
+def void_sorcerer():
+    skin, robe = (120, 100, 140), (34, 16, 52)
+    face = ["........", "........", "........", "........", ".EE..EE.", "........", "........"]
+    shard = lambda x, z: box(x, -2, z, 1, 3, 1, "glow")
+    crown = part("crown", (0, -12, 0), [shard(-0.5, -6), shard(5, -0.5), shard(-6, -0.5), shard(-0.5, 5)], anim="spin")
+    head = part("head", (0, 0, 0), [box(-4, -10, -4, 8, 10, 8, "skin", face=face), box(-1, -3, -6, 2, 4, 2, "skin"),
+                                     box(-4.5, -11, -4.5, 9, 3, 9, "hood"), box(-4.5, -8, 1.5, 9, 8, 3, "hood")], [crown], anim="head")
+    body = part("body", (0, 0, 0), [box(-4, 0, -3, 8, 12, 6, "robe"), box(-4.5, 12, -3.5, 9, 12, 7, "robe")])
+    orbs = part("orbs", (0, 8, 0), [box(-10, -1, -1, 2, 2, 2, "glow"), box(8, -1, -1, 2, 2, 2, "glow"), box(-1, -1, 8, 2, 2, 2, "glow")],
+                anim="spin", phase=0.4)
+    cuff = box(-2.5, 7, -2.5, 5, 3, 5, "trimrobe")
+    return build("void_sorcerer", [head, body, orbs] + arms(5, 2, 12, "robe", extra_r=[cuff]),
+                 {"skin": solid(skin), "hood": solid((24, 10, 38), 8), "robe": gradient(robe, (14, 6, 22), (200, 160, 255, 255)),
+                  "trimrobe": solid((200, 160, 255), 10), "glow": glow(VOID_GLOW)},
+                 [VOID_GLOW, (200, 160, 255, 255)], {"E": VOID_GLOW}, seed=12)
+
+
+def void_wyvern():
+    eyes = [".....", "E...E", "....."]
+    horn = box(-2.5, -4, -1, 1, 3, 1, "horn")
+    head = part("head", (0, 0, -4), [box(-2.5, -2, -5, 5, 4, 5, "scale", face=eyes), box(-2, 1, -5, 4, 1, 4, "belly"),
+                                      horn, mirror_box(horn)], anim="head")
+    neck = part("neck", (0, 19, -6), [box(-1.5, -1.5, -4, 3, 3, 4, "scale")], [head])
+    tip = part("tip_r", (-12, 0, 0), [box(-10, -0.5, -2, 10, 1, 7, "membrane")], anim="wing")
+    wing = part("wing_r", (-3, 18.5, -2), [box(-12, -0.5, -3, 12, 1, 9, "membrane"), box(-12, -1, -3.5, 12, 2, 1, "scale")], [tip], anim="wing")
+    tail2 = part("tail2", (0, 0, 7), [box(-1, -0.5, 0, 2, 1, 6, "scale"), box(-2.5, -0.5, 4, 5, 1, 3, "membrane")], anim="tail", phase=0.5)
+    tail = part("tail", (0, 20, 6), [box(-1.5, -1, 0, 3, 2, 7, "scale")], [tail2], anim="tail")
+    body = part("body", (0, 20, 0), [box(-3, -2, -6, 6, 4, 12, "scale"), box(-1, -3, -4, 2, 1, 8, "spine")])
+    return build("void_wyvern", [body, neck, wing, mirror(wing), tail],
+                 {"scale": plates((40, 18, 70), 3, 2, VOID_GLOW, 0.1), "belly": solid((90, 60, 120)),
+                  "membrane": gradient((90, 40, 150), (40, 10, 70)), "horn": solid((220, 210, 230), 6), "spine": glow(VOID_GLOW)},
+                 [VOID_GLOW], {"E": CYAN_GLOW}, shadow=0.6, follow_pitch=True, seed=13)
+
+
+def void_titan():
+    plate, crystal = (44, 36, 60), (190, 90, 255, 255)
+    eyes = ["..............", "..EE......EE..", "..EE......EE..", ".............."]
+    spike = lambda x, y, z, h: box(x, y, z, 2, h, 2, "crystal")
+    body = part("body", (0, 9, 2), [box(-8, -7, -12, 16, 14, 24, "plate"), spike(-1, -12, -8, 5), spike(-1, -13, -2, 6),
+                                     spike(-1, -11, 4, 4), spike(-6, -10, -4, 3), spike(4, -10, 0, 3)])
+    jaw = part("jaw", (0, 3, -2), [box(-6, 0, -9, 12, 3, 9, "plate"), box(-5, -1, -9, 1, 1, 1, "bone"), box(4, -1, -9, 1, 1, 1, "bone")], anim="jaw")
+    head = part("head", (0, 0, -6), [box(-7, -6, -10, 14, 9, 10, "plate", face=eyes), spike(-9, -10, -4, 6), spike(7, -10, -4, 6)], [jaw], anim="head")
+    neck = part("neck", (0, 6, -10), [box(-5, -5, -6, 10, 9, 6, "plate")], [head])
+    leg = lambda n, x, z, ph: part(n, (x, 14, z), [box(-3, 0, -3, 6, 10, 6, "plate"), box(-3.5, 7, -3.5, 7, 3, 7, "bone")], anim="leg", phase=ph)
+    return build("void_titan", [body, neck, leg("leg_fr", -5, -6, 0), leg("leg_fl", 5, -6, 1), leg("leg_br", -5, 10, 1), leg("leg_bl", 5, 10, 0)],
+                 {"plate": plates(plate, 4, 3, (255, 70, 220, 255), 0.18), "crystal": glow(crystal), "bone": solid((150, 140, 160))},
+                 [crystal, (255, 70, 220, 255), CYAN_GLOW], {"E": CYAN_GLOW}, shadow=1.2, seed=14)
+
+
+def void_watcher():
+    eye = ["..WWWW..", ".WIIIIW.", ".WIPPIW.", "..WWWW.."]
+    spike = lambda x: box(x, -11, -1, 1, 3, 1, "trim")
+    head = part("head", (0, 0, 0), [box(-4, -8, -4, 8, 8, 8, "plate", face=eye), spike(-3), spike(-0.5), spike(2)], anim="head")
+    body = part("body", (0, 0, 0), [box(-4, 0, -2, 8, 10, 4, "plate"), box(-1, 2, -3, 2, 2, 1, "glow")])
+    skirt2 = part("skirt2", (0, 4, 0), [box(-2, 0, -1, 4, 4, 2, "plate")], anim="tendril", phase=0.5)
+    skirt = part("skirt", (0, 10, 0), [box(-3, 0, -1.5, 6, 4, 3, "plate")], [skirt2], anim="tendril")
+    pad = part("pad_r", (-7, -1, 0), [box(-2, -1, -3, 4, 3, 6, "trim")], anim="bob", phase=0.5)
+    core = part("core", (0, 2, 0), [], [head, body, skirt, pad, mirror(pad)] + arms(5, 2, 10, "plate"), anim="bob")
+    return build("void_watcher", [core],
+                 {"plate": plates((58, 30, 96), 4, 3, (110, 230, 250, 255), 0.2), "trim": solid((196, 172, 236), 8), "glow": glow(CYAN_GLOW)},
+                 [CYAN_GLOW, (255, 80, 200, 255)], {"W": (235, 230, 245, 255), "I": (255, 80, 200, 255), "P": (10, 4, 14, 255)}, seed=15)
+
+
+def ranger(name, robe, hood, trim, eye, crystal=None, seed=16):
+    face = ["........", "........", "........", "........", ".EE..EE.", "........", "........"]
+    extra_head = [box(-1.5, -14, -1, 3, 4, 2, "crystal"), box(-4, -12, 0, 2, 3, 2, "crystal")] if crystal else [box(-1, -13, 1, 2, 3, 3, "hood")]
+    head = part("head", (0, 0, 0), [box(-4, -10, -4, 8, 10, 8, "skin", face=face), box(-4.5, -11, -4.5, 9, 4, 9, "hood"),
+                                     box(-4, -4, -5, 8, 4, 1, "mask")] + extra_head, anim="head")
+    quiver = part("quiver", (0, 1, 3), [box(-1.5, -2, 0, 3, 10, 3, "leather"), box(-1, -5, 0.5, 2, 3, 2, "feather")], rot=(0, 0, 25))
+    cape = part("cape", (0, 0, 3), [box(-4, 0, 0, 8, 13, 1, "robe")], anim="cape")
+    body = part("body", (0, 0, 0), [box(-4, 0, -3, 8, 12, 6, "robe"), box(-4.5, 9, -3.5, 9, 2, 7, "leather")]
+                + ([box(-6, -3, -1, 2, 4, 2, "crystal"), box(4, -4, -1, 2, 5, 2, "crystal")] if crystal else []), [quiver, cape])
+    bracer = box(-2.5, 6, -2.5, 5, 4, 5, "leather")
+    mats = {"skin": solid((90, 80, 100)), "hood": solid(hood, 8), "mask": solid(shade(hood, 0.6), 6), "robe": gradient(robe, shade(robe, 0.5), trim),
+            "leather": solid((70, 46, 30)), "feather": solid((230, 230, 230), 6), "leg": solid(shade(robe, 0.7))}
+    glows = [eye]
+    if crystal:
+        mats["crystal"] = glow(crystal)
+        glows.append(crystal)
+    return build(name, [head, body] + arms(5, 2, 12, "robe", extra_r=[bracer]) + legs(12, 12), mats, glows, {"E": eye},
+                 held_items=True, seed=seed)
+
+
+# ------------------------------------------------------------------------------------------- minas
+
+def lost_miner():
+    face = ["........", "........", "........", "........", ".EE..EE.", "........", "........", "........"]
+    head = part("head", (0, 0, 0), [box(-4, -8, -4, 8, 8, 8, "skin", face=face), box(-4.5, -9, -4.5, 9, 4, 9, "helmet"),
+                                     box(-1.5, -8, -5.5, 3, 2, 1, "lamp"), box(-3, -3, -4.5, 6, 4, 1, "beard")], anim="head")
+    pack_ = part("pack", (0, 1, 2), [box(-3.5, 0, 0, 7, 8, 3, "leather"), box(-4.5, -1, 0.5, 9, 2, 2, "roll")])
+    body = part("body", (0, 0, 0), [box(-4, 0, -2, 8, 12, 4, "shirt"), box(-3, 0, -2.5, 1, 9, 1, "leather"), box(2, 0, -2.5, 1, 9, 1, "leather")], [pack_])
+    return build("lost_miner", [head, body] + arms(5, 2, 12, "shirt") + legs(12, 12, mat="pants"),
+                 {"skin": solid((96, 120, 84)), "helmet": solid((200, 160, 40), 12), "lamp": glow((255, 230, 140, 255)),
+                  "beard": fur((90, 70, 60)), "leather": solid((80, 52, 30)), "roll": stripes((140, 40, 40), (110, 30, 30), 1),
+                  "shirt": stripes((60, 80, 120), (50, 66, 100), 2), "pants": solid((70, 60, 50))},
+                 [(255, 230, 140, 255)], {"E": (230, 60, 40, 255)}, held_items=True, seed=21)
+
+
+def mine_weaver():
+    eyes = ["........", ".E.EE.E.", "..E..E..", "........"]
+    fang = box(-2, 2, -7, 1, 3, 1, "fang")
+    head = part("head", (0, 0, -3), [box(-4, -4, -6, 8, 7, 6, "chitin", face=eyes), fang, mirror_box(fang)], anim="head")
+    thorax = part("thorax", (0, 16, 0), [box(-3, -3, -3, 6, 6, 6, "chitin")], [head])
+    abdomen = part("abdomen", (0, 15, 3), [box(-5, -4, 0, 10, 8, 12, "pattern"), box(-1, -1, 12, 2, 2, 1, "chitin")], anim="breathe")
+    leg_parts = []
+    for i, (z, yaw) in enumerate([(-2, 40), (-0.7, 15), (0.7, -15), (2, -40)]):
+        knee = part(f"knee{i}_r", (-10, 0, 0), [box(-12, -1, -1, 12, 2, 2, "leg")], rot=(0, 0, -75))
+        r = part(f"leg{i}_r", (-3, 17, z), [box(-10, -1, -1, 10, 2, 2, "leg")], [knee], anim="crawl", phase=i % 2, rot=(0, yaw, 20))
+        leg_parts += [r, mirror(r)]
+    return build("mine_weaver", [thorax, abdomen] + leg_parts,
+                 {"chitin": solid((54, 50, 48), 8), "pattern": spotted((70, 64, 60), (220, 220, 220, 255), 0.06),
+                  "fang": solid((230, 230, 210)), "leg": stripes((50, 46, 44), (90, 84, 80), 2)},
+                 [(255, 60, 40, 255)], {"E": (255, 60, 40, 255)}, shadow=0.9, seed=22)
+
+
+def shaft_wraith():
+    face = ["........", "........", "........", "..E..E..", "........"]
+    head = part("head", (0, 0, 0), [box(-4, -8, -4, 8, 8, 8, "cloak", face=face), box(-1, -10, -1, 2, 3, 5, "cloak")], anim="head")
+    t3 = part("t3", (0, 6, 0), [box(-1, 0, -0.5, 2, 5, 1, "cloak")], anim="tendril", phase=0.8)
+    t2 = part("t2", (0, 6, 0), [box(-2, 0, -1, 4, 6, 2, "cloak")], [t3], anim="tendril", phase=0.4)
+    tail = part("tail", (0, 10, 0), [box(-3, 0, -1.5, 6, 6, 3, "cloak")], [t2], anim="tendril")
+    body = part("body", (0, 0, 0), [box(-4, 0, -2, 8, 10, 4, "cloak"), box(-4.5, 2, -2.5, 9, 1, 5, "chain")])
+    claw = box(-2, 9, -2, 3, 3, 1, "bone")
+    core = part("core", (0, -6, 0), [], [head, body, tail] + arms(5, 2, 10, "cloak", w=3, extra_r=[claw]), anim="bob")
+    return build("shaft_wraith", [core],
+                 {"cloak": gradient((160, 180, 190), (60, 76, 84)), "chain": stripes((120, 120, 130), (70, 70, 80), 1),
+                  "bone": solid((220, 220, 210))},
+                 [(120, 220, 255, 255)], {"E": (120, 220, 255, 255)}, scale=0.45, shadow=0.3, seed=23)
+
+
+def ore_slime():
+    face = ["........", ".EE..EE.", ".EE..EE.", "........", "..MMMM..", "........"]
+    ore = lambda x, y, z, m: box(x, y, z, 3, 3, 3, m)
+    body = part("body", (0, 20, 0), [box(-4, -4, -4, 8, 8, 8, "goo", face=face), ore(2, -5, -2, "iron"), ore(-5, -2, 0, "gold"),
+                                     ore(-1, -6, 1, "copper"), ore(3, -1, 2, "iron")], anim="breathe")
+    return build("ore_slime", [body],
+                 {"goo": spotted((110, 110, 112), (150, 150, 152, 255), 0.15), "iron": spotted((216, 175, 147), (130, 100, 80, 255), 0.3),
+                  "gold": spotted((250, 210, 70), (180, 130, 30, 255), 0.3), "copper": spotted((200, 110, 70), (90, 160, 140, 255), 0.3)},
+                 legend={"E": (30, 30, 30, 255), "M": (60, 60, 60, 255)}, shadow=0.25, slime_size=True, seed=24)
+
+
+# ------------------------------------------------------------------------------------------- fauna
+
+def void_bison():
+    face = ["........", "........", ".E....E.", "........"]
+    horn = part("horn_r", (-4, -2, -4), [box(-3, -1, -1, 3, 2, 2, "horn"), box(-3, -4, -1, 2, 3, 2, "horn")])
+    head = part("head", (0, 9, -9), [box(-4, -3, -7, 8, 8, 7, "fur", face=face), box(-2.5, 2, -8, 5, 3, 2, "muzzle"),
+                                      box(-2, 5, -6, 4, 4, 2, "mane")], [horn, mirror(horn)], anim="head")
+    body = part("body", (0, 12, 0), [box(-6, -5, -8, 12, 10, 17, "fur"), box(-5, -9, -7, 10, 5, 8, "mane")])
+    tail = part("tail", (0, 9, 9), [box(-0.5, 0, 0, 1, 8, 1, "fur"), box(-1, 7, -0.5, 2, 3, 2, "mane")], anim="tail")
+    leg = lambda n, x, z, ph: part(n, (x, 17, z), [box(-2, 0, -2, 4, 7, 4, "leg")], anim="leg", phase=ph)
+    return build("void_bison", [head, body, tail, leg("leg_fr", -3.5, -5, 0), leg("leg_fl", 3.5, -5, 1), leg("leg_br", -3.5, 6, 1), leg("leg_bl", 3.5, 6, 0)],
+                 {"fur": fur((44, 36, 92)), "mane": fur((120, 100, 200), 0.7), "muzzle": solid((30, 24, 50)),
+                  "horn": solid((230, 220, 245), 6), "leg": solid((36, 30, 70))},
+                 legend={"E": CYAN_GLOW}, glow_colors=[CYAN_GLOW], shadow=0.7, seed=31)
+
+
+def ash_fowl():
+    face = ["....", "E..E", "...."]
+    head = part("head", (0, -4, 0), [box(-2, -4, -3, 4, 4, 4, "feather", face=face), box(-1, -2, -5, 2, 2, 2, "beak"),
+                                      box(-0.5, -7, -2.5, 1, 3, 4, "ember"), box(-0.5, 0, -3, 1, 2, 1, "ember")], anim="head")
+    neck = part("neck", (0, 16, -3), [box(-1.5, -4, -1.5, 3, 4, 3, "feather")], [head])
+    body = part("body", (0, 18, 0), [box(-3, -3, -4, 6, 5, 8, "feather")])
+    wing = part("wing_r", (-3, 16, 0), [box(-1, 0, -3, 1, 4, 6, "dark")], anim="wing")
+    tailfan = part("tailfan", (0, 16, 4), [box(-3, -5, 0, 6, 6, 1, "ember")], anim="tail", rot=(-30, 0, 0))
+    leg = part("leg_r", (-1.5, 20, 0), [box(-0.5, 0, -0.5, 1, 4, 1, "beak"), box(-1, 3, -2, 2, 1, 2, "beak")], anim="leg")
+    return build("ash_fowl", [body, neck, wing, mirror(wing), tailfan, leg, mirror(leg)],
+                 {"feather": fur((120, 112, 112)), "dark": fur((70, 64, 64)), "beak": solid((230, 140, 40)),
+                  "ember": glow((255, 120, 40, 255))},
+                 [(255, 120, 40, 255)], {"E": (20, 20, 20, 255)}, shadow=0.3, seed=32)
+
+
+def crystal_hare():
+    face = [".....", "E...E", "....."]
+    ear = part("ear_r", (-1.5, -3, -1), [box(-1, -7, -0.5, 2, 7, 1, "ear")], rot=(-10, 0, -12), anim="tendril")
+    head = part("head", (0, -3, -3), [box(-2.5, -3, -4, 5, 4, 5, "fur", face=face)], [ear, mirror(ear)], anim="head")
+    body = part("body", (0, 0, 1), [box(-3, -3, -4, 6, 5, 8, "fur"), box(-1, -5, -2, 2, 2, 2, "crystal"), box(-1.5, -6, 1, 2, 3, 2, "crystal"),
+                                     box(-1.5, -1, 4, 3, 3, 2, "tailfluff")])
+    back = part("leg_r", (-2.5, 1, 3), [box(-1, 0, -3, 2, 4, 5, "fur")], anim="leg")
+    front = part("front_r", (-1.5, 1, -3), [box(-0.5, 0, -0.5, 1, 4, 1, "fur")], anim="leg", phase=1)
+    core = part("core", (0, 19, 0), [], [head, body, back, mirror(back), front, mirror(front)], anim="hop")
+    return build("crystal_hare", [core],
+                 {"fur": fur((200, 235, 245)), "ear": gradient((200, 235, 245), (110, 210, 245)), "tailfluff": solid((250, 252, 255), 4),
+                  "crystal": glow((120, 220, 255, 255))},
+                 [(120, 220, 255, 255)], {"E": (90, 40, 160, 255)}, shadow=0.25, seed=33)
+
+
+# ------------------------------------------------------------------------------------------- Abismo de Sculk
+
+SCULK, VEIN, BONE = (8, 30, 38), (40, 230, 215, 255), (196, 206, 196)
+SCULK_MATS = {"sculk": plates(SCULK, 3, 2, VEIN, 0.25), "bone": ribs(BONE, (40, 50, 46)), "vein": glow(VEIN),
+              "dark": solid((4, 12, 16), 4), "membrane": gradient((14, 60, 70), (4, 18, 24))}
+
+
+def sculk_stalker():
+    mouth = ["......", "......", "......", "......", ".MMMM.", "......"]
+    ear = part("ear_r", (-3, -6, 0), [box(-5, -4, 0, 5, 6, 1, "vein")], anim="tendril", rot=(0, -20, 0))
+    head = part("head", (0, -2, 0), [box(-3, -7, -3, 6, 7, 6, "sculk", face=mouth)], [ear, mirror(ear)], anim="head")
+    body = part("body", (0, -2, 0), [box(-3.5, 0, -2, 7, 13, 4, "sculk"), box(-3, 2, -2.5, 6, 6, 1, "bone")])
+    claw = box(-2.5, 14, -2.5, 3, 3, 1, "bone")
+    return build("sculk_stalker", [head, body] + arms(4.5, 0, 16, "sculk", w=3, extra_r=[claw]) + legs(11, 13, w=3, mat="sculk", x=1.8),
+                 SCULK_MATS, [VEIN], {"M": VEIN}, seed=41)
+
+
+def echo_wraith():
+    skull = ["......", "......", ".EE.EE", "......"]
+    jaw = part("jaw", (0, 0, 0), [box(-2.5, 0, -3, 5, 2, 5, "bone")], anim="jaw")
+    tendril = part("tendril_r", (-3, -5, 0), [box(-4, 0, -0.5, 4, 1, 1, "vein"), box(-5, -3, -0.5, 1, 4, 1, "vein")], anim="tendril")
+    head = part("head", (0, 0, 0), [box(-3, -6, -3, 6, 6, 6, "bone", face=skull)], [jaw, tendril, mirror(tendril)], anim="head")
+    t3 = part("t3", (0, 5, 0), [box(-0.5, 0, -0.5, 1, 5, 1, "vein")], anim="tendril", phase=0.7)
+    t2 = part("t2", (0, 5, 0), [box(-1, 0, -1, 2, 5, 2, "sculk")], [t3], anim="tendril", phase=0.3)
+    tail = part("tail", (0, 7, 0), [box(-1.5, 0, -1.5, 3, 5, 3, "sculk")], [t2], anim="tendril")
+    body = part("body", (0, 0, 0), [box(-3, 0, -1.5, 6, 7, 3, "bone")])
+    wing = part("wing_r", (-2, 1, 1), [box(-10, -1, 0, 10, 8, 1, "membrane")], anim="wing")
+    core = part("core", (0, 4, 0), [], [head, body, tail, wing, mirror(wing)], anim="bob")
+    return build("echo_wraith", [core], SCULK_MATS, [VEIN, (150, 255, 250, 255)], {"E": (150, 255, 250, 255)},
+                 scale=0.7, shadow=0.4, seed=42)
+
+
+def sculk_brute():
+    face = ["........", "........", ".EE..EE.", "........", ".MMMMMM.", "........", "........"]
+    head = part("head", (0, -2, -5), [box(-4, -5, -5, 8, 7, 6, "sculk", face=face), box(-5, -7, -2, 2, 3, 2, "vein"), box(3, -8, -2, 2, 4, 2, "vein")], anim="head")
+    body = part("body", (0, 4, 0), [box(-8, -6, -5, 16, 14, 10, "sculk"), box(-6, -9, -1, 4, 3, 4, "growth"), box(2, -8, 1, 4, 2, 4, "growth"),
+                                     box(-5, -2, -6, 10, 6, 1, "bone")], rot=(15, 0, 0))
+    fist = box(-5.5, 16, -3.5, 7, 5, 7, "bone")
+    return build("sculk_brute", [head, body] + arms(9, 0, 18, "sculk", w=6, extra_r=[fist]) + legs(12, 12, w=6, mat="sculk", x=4),
+                 dict(SCULK_MATS, growth=spotted((20, 70, 80), VEIN, 0.3)), [VEIN], {"E": VEIN, "M": (2, 6, 8, 255)},
+                 scale=1.1, shadow=1.0, seed=43)
+
+
+def deep_crawler():
+    eyes = ["........", ".E.EE.E.", "........"]
+    mand = box(-3.5, 1, -7, 1, 1, 3, "bone")
+    head = part("head", (0, 0, 0), [box(-4, -3, -5, 8, 6, 5, "shell", face=eyes), mand, mirror_box(mand)], anim="head")
+    def leg_parts(z, ph):
+        r = part("leg_r", (-4, 2, z), [box(-8, -1, -1, 8, 2, 2, "dark")], anim="crawl", phase=ph, rot=(0, 0, -35))
+        return [r, mirror(r)]
+    sting = part("sting", (0, 0, 6), [box(-0.5, -3, 0, 1, 3, 3, "vein")], anim="tail")
+    seg3 = part("seg3", (0, 0, 6), [box(-3.5, -2.5, 0, 7, 5, 6, "shell")], [sting] + leg_parts(3, 0), anim="tail", phase=0.6)
+    seg2 = part("seg2", (0, 0.5, 6), [box(-4, -3, 0, 8, 6, 6, "shell")], [seg3] + leg_parts(3, 1), anim="tail", phase=0.3)
+    seg1 = part("seg1", (0, 18, -8), [box(-4.5, -3.5, 0, 9, 7, 6, "shell")], [head, seg2] + leg_parts(3, 0))
+    return build("deep_crawler", [seg1], dict(SCULK_MATS, shell=spotted((12, 40, 48), VEIN, 0.05)), [VEIN], {"E": VEIN},
+                 shadow=0.8, seed=44)
+
+
+def echo_archer():
+    skull = ["........", "........", "........", ".EE..EE.", "........", "..MMMM..", "........", "........"]
+    head = part("head", (0, 0, 0), [box(-4, -8, -4, 8, 8, 8, "bone", face=skull), box(-4.5, -9, -4.5, 9, 4, 9, "sculk"),
+                                     box(-4.5, -5, 2, 9, 5, 3, "sculk")], anim="head")
+    quiver = part("quiver", (0, 1, 2), [box(-1.5, -2, 0, 3, 10, 3, "dark"), box(-1, -5, 0.5, 2, 3, 2, "vein")], rot=(0, 0, 25))
+    body = part("body", (0, 0, 0), [box(-4, 0, -2, 8, 12, 4, "bone"), box(-5, -1, -2.5, 3, 3, 5, "sculk"), box(2, -1, -2.5, 3, 3, 5, "sculk")], [quiver])
+    return build("echo_archer", [head, body] + arms(5, 2, 12, "bone", w=2) + legs(12, 12, w=2, mat="bone", x=2),
+                 SCULK_MATS, [VEIN], {"E": VEIN, "M": (30, 40, 36, 255)}, held_items=True, seed=45)
+
+
+def sculk_mite():
+    eyes = ["....", "E..E", "...."]
+    antenna = box(-2, -5, -3, 1, 3, 1, "vein")
+    head = part("head", (0, 0, -4), [box(-2, -2, -3, 4, 3, 3, "shell", face=eyes), antenna, mirror_box(antenna)], anim="head")
+    leg = lambda z, ph: part(f"leg{int(z + 5)}_r", (-3, 1, z), [box(-3, -0.5, -0.5, 3, 1, 1, "dark")], anim="crawl", phase=ph, rot=(0, 0, -30))
+    leg_list = []
+    for z, ph in [(-2, 0), (0, 1), (2, 0)]:
+        leg_list += [leg(z, ph), mirror(leg(z, ph))]
+    body = part("body", (0, 21, 0), [box(-3, -2, -4, 6, 4, 8, "shell"), box(-3.5, -3, -3, 7, 2, 7, "vein")], [head] + leg_list, anim="breathe")
+    return build("sculk_mite", [body], dict(SCULK_MATS, shell=spotted((10, 36, 44), (30, 90, 100, 255), 0.1)), [VEIN], {"E": VEIN},
+                 shadow=0.3, seed=46)
+
+
+def main():
+    dragon_knight()
+    void_sorcerer()
+    void_wyvern()
+    void_titan()
+    void_watcher()
+    ranger("void_crossbowman", (42, 24, 72), (30, 16, 52), (156, 107, 255, 255), CYAN_GLOW, seed=16)
+    ranger("crystal_stalker", (150, 200, 215), (60, 140, 160), (47, 143, 157, 255), (60, 220, 255, 255), crystal=(150, 240, 255, 255), seed=17)
+    lost_miner()
+    mine_weaver()
+    shaft_wraith()
+    ore_slime()
+    void_bison()
+    ash_fowl()
+    crystal_hare()
+    sculk_stalker()
+    echo_wraith()
+    sculk_brute()
+    deep_crawler()
+    echo_archer()
+    sculk_mite()
+    print("Modelos generados en", os.path.abspath(RIG_DIR))
+
+
+if __name__ == "__main__":
+    main()

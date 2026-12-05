@@ -24,6 +24,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 import net.minecraft.potion.Potions;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.registry.tag.StructureTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.Heightmap;
@@ -90,6 +91,31 @@ public final class ModEntities {
             EntityType.Builder.create(OreSlimeEntity::new, SpawnGroup.MONSTER)
                     .dimensions(0.52F, 0.52F).eyeHeight(0.325F).maxTrackingRange(10), 0x6F6F6F, 0xD8AF93);
 
+    // ---------------------------------------------------------------- Abismo de Sculk
+    public static final EntityType<SculkMonsterEntity> SCULK_STALKER = register("sculk_stalker",
+            EntityType.Builder.<SculkMonsterEntity>create((type, world) -> new SculkMonsterEntity(type, world, StatusEffects.DARKNESS, 80, 1.5F, 0), SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 2.1F).eyeHeight(1.9F).maxTrackingRange(8), 0x081E26, 0x28E6D7);
+
+    public static final EntityType<SculkMonsterEntity> SCULK_BRUTE = register("sculk_brute",
+            EntityType.Builder.<SculkMonsterEntity>create((type, world) -> new SculkMonsterEntity(type, world, null, 0, 0.7F, 0.6), SpawnGroup.MONSTER)
+                    .dimensions(1.4F, 2.2F).eyeHeight(1.9F).maxTrackingRange(10), 0x0E2C34, 0x9CE6DC);
+
+    public static final EntityType<SculkMonsterEntity> SCULK_MITE = register("sculk_mite",
+            EntityType.Builder.<SculkMonsterEntity>create((type, world) -> new SculkMonsterEntity(type, world, StatusEffects.HUNGER, 100, 2.0F, 0), SpawnGroup.MONSTER)
+                    .dimensions(0.5F, 0.4F).eyeHeight(0.25F).maxTrackingRange(8), 0x0A242C, 0x50FFF0);
+
+    public static final EntityType<DeepCrawlerEntity> DEEP_CRAWLER = register("deep_crawler",
+            EntityType.Builder.create(DeepCrawlerEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(1.2F, 0.7F).eyeHeight(0.5F).maxTrackingRange(8), 0x0C2830, 0x1EB4A8);
+
+    public static final EntityType<EchoWraithEntity> ECHO_WRAITH = register("echo_wraith",
+            EntityType.Builder.create(EchoWraithEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 0.9F).eyeHeight(0.6F).maxTrackingRange(8).makeFireImmune(), 0xC4CEC4, 0x28E6D7);
+
+    public static final EntityType<EchoArcherEntity> ECHO_ARCHER = register("echo_archer",
+            EntityType.Builder.create(EchoArcherEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.99F).eyeHeight(1.74F).maxTrackingRange(8), 0xC4CEC4, 0x0A2430);
+
     // ---------------------------------------------------------------- fauna
     public static final EntityType<VoidBisonEntity> VOID_BISON = register("void_bison",
             EntityType.Builder.create(VoidBisonEntity::new, SpawnGroup.CREATURE)
@@ -155,6 +181,16 @@ public final class ModEntities {
             BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.MONSTER, type, 25, 1, 2);
         }
         monsterSpawn(ABYSSAL_DRAGON);
+
+        FabricDefaultAttributeRegistry.register(SCULK_STALKER, SculkMonsterEntity.createAttributes(30.0, 6.0, 0.32, 2.0, 0.0));
+        FabricDefaultAttributeRegistry.register(SCULK_BRUTE, SculkMonsterEntity.createAttributes(80.0, 14.0, 0.25, 8.0, 0.8));
+        FabricDefaultAttributeRegistry.register(SCULK_MITE, SculkMonsterEntity.createAttributes(6.0, 2.0, 0.36, 0.0, 0.0));
+        FabricDefaultAttributeRegistry.register(DEEP_CRAWLER, DeepCrawlerEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ECHO_WRAITH, EchoWraithEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ECHO_ARCHER, EchoArcherEntity.createAttributes());
+        for (EntityType<? extends HostileEntity> type : List.<EntityType<? extends HostileEntity>>of(SCULK_STALKER, SCULK_BRUTE, SCULK_MITE, DEEP_CRAWLER, ECHO_WRAITH, ECHO_ARCHER)) {
+            monsterSpawn(type);
+        }
         faunaSpawn(VOID_BISON);
         faunaSpawn(ASH_FOWL);
         faunaSpawn(CRYSTAL_HARE);
