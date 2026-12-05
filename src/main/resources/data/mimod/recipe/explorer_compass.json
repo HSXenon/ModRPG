@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MEM",
+    "ECE",
+    "MEM"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:map"
+    },
+    "E": {
+      "item": "minecraft:emerald"
+    },
+    "C": {
+      "item": "minecraft:compass"
+    }
+  },
+  "result": {
+    "id": "mimod:explorer_compass",
+    "count": 1
+  }
+}

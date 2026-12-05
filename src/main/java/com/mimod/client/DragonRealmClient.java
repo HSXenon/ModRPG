@@ -97,6 +97,11 @@ public class DragonRealmClient implements ClientModInitializer {
         registerTooltips();
         registerQuestUi();
         registerArtifactUi();
+        net.fabricmc.fabric.api.object.builder.v1.client.model.FabricModelPredicateProviderRegistry.register(com.mimod.world.Dungeons.EXPLORER_COMPASS,
+                net.minecraft.util.Identifier.ofVanilla("angle"), new net.minecraft.client.item.CompassAnglePredicateProvider((world, stack, entity) -> {
+                    var tracker = stack.get(net.minecraft.component.DataComponentTypes.LODESTONE_TRACKER);
+                    return tracker == null ? null : tracker.target().orElse(null);
+                }));
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(),
                 ModBlocks.DRAGON_PORTAL, ModBlocks.VOID_PORTAL, ModBlocks.SCULK_PORTAL, ModBlocks.DRAGON_CRYSTAL_BLOCK);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(),

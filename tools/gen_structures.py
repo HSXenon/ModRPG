@@ -501,6 +501,28 @@ def sculk_cathedral():
     t.save("sculk_cathedral")
 
 
+def dungeon():
+    """Mazmorra: sala de ladrillo con columnas y el núcleo en el centro (oleadas de monstruos y cofre final)."""
+    rng = random.Random(77)
+    t = Template((15, 7, 15))
+    bricks = ["minecraft:stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:cracked_stone_bricks"]
+    for x in range(15):
+        for z in range(15):
+            t.set((x, 0, z), rng.choice(bricks))
+            t.set((x, 6, z), rng.choice(bricks))
+            edge = x in (0, 14) or z in (0, 14)
+            for y in range(1, 6):
+                t.set((x, y, z), rng.choice(bricks) if edge else AIR)
+    for y in (1, 2, 3):
+        t.set((7, y, 0), AIR)
+    for x, z in ((3, 3), (11, 3), (3, 11), (11, 11)):
+        t.fill((x, 1, z), (x, 5, z), "minecraft:chiseled_stone_bricks")
+        t.set((x, 3, z + (1 if z < 7 else -1)), "minecraft:wall_torch", {"facing": "south" if z < 7 else "north"})
+    t.fill((6, 0, 6), (8, 0, 8), "minecraft:polished_blackstone_bricks")
+    t.set((7, 1, 7), "mimod:dungeon_core")
+    t.save("dungeon")
+
+
 # ------------------------------------------------------------------------------------------- worldgen
 def write_json(rel, obj):
     path = os.path.join(DATA, rel)
@@ -568,6 +590,10 @@ def write_loot():
                                         ("minecraft:diamond", 2, 1, 2), ("minecraft:totem_of_undying", 1, 1, 1)])
     loot("abandoned_cabin", (3, 7), basic + [("minecraft:book", 8, 1, 3), ("minecraft:iron_axe", 4, 1, 1, True),
                                              ("minecraft:experience_bottle", 4, 2, 6), ("mimod:backpack", 2, 1, 1)])
+    loot("dungeon", (5, 8), [("minecraft:diamond", 10, 1, 3), ("minecraft:emerald", 12, 2, 6), ("minecraft:golden_apple", 8, 1, 2),
+                             ("mimod:refining_crystal", 6, 1, 2), ("mimod:totem_core", 5, 1, 1), ("minecraft:experience_bottle", 10, 3, 8),
+                             ("minecraft:iron_sword", 5, 1, 1, True), ("minecraft:diamond_sword", 2, 1, 1, True), ("mimod:explorer_compass", 3, 1, 1),
+                             ("minecraft:enchanted_book", 6, 1, 1, True), ("minecraft:totem_of_undying", 1, 1, 1)])
     loot("void_fortress", (5, 9), [("mimod:void_shard", 20, 2, 6), ("minecraft:diamond", 10, 1, 4), ("minecraft:ender_pearl", 12, 2, 5),
                                    ("mimod:umbrite", 8, 1, 3), ("mimod:refining_crystal", 4, 1, 1), ("mimod:void_sword", 3, 1, 1, True),
                                    ("mimod:void_chestplate", 2, 1, 1, True), ("mimod:cyclops_eye", 4, 1, 1), ("mimod:totem_core", 5, 1, 2),
@@ -598,6 +624,8 @@ if __name__ == "__main__":
     register("stone_ruin", "beard_thin", 30, 11, 51023848, [], OVERWORLD_BIOMES)
     register("abandoned_cabin", "beard_box", 34, 12, 51023849, [("minecraft:zombie", 60, 1, 2), ("minecraft:skeleton", 40, 1, 2)],
              ["#minecraft:is_forest", "#minecraft:is_taiga"])
+    dungeon()
+    register("dungeon", "beard_box", 32, 12, 51023850, [], OVERWORLD_BIOMES + ["minecraft:desert", "#minecraft:is_jungle"])
     # dimensiones
     void_fortress()
     dragon_citadel()

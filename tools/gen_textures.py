@@ -1263,6 +1263,19 @@ def gen_gems_enchanter():
     out("block/totem_altar_side.png", wood)
     out("block/totem_altar_top.png", noise_tex(1411, (200, 160, 60), 10, (150, 110, 40), 0.2))
     out("block/totem_altar_bottom.png", noise_tex(1412, (90, 60, 34), 10, (70, 46, 26), 0.2))
+    # Núcleo de mazmorra: piedra negra con runas rojas que brillan.
+    core = noise_tex(1420, (34, 30, 38), 10, (20, 18, 24), 0.25)
+    for i in range(2, 14):
+        for x, y in ((i, 2), (i, 13), (2, i), (13, i)):
+            core.putpixel((x, y), (200, 30, 40, 255))
+    for x, y in ((7, 7), (8, 7), (7, 8), (8, 8), (5, 5), (10, 10), (5, 10), (10, 5)):
+        core.putpixel((x, y), (255, 90, 60, 255))
+    out("block/dungeon_core_side.png", core)
+    top = core.copy()
+    for i in range(4, 12):
+        top.putpixel((i, i), (255, 60, 50, 255))
+        top.putpixel((15 - i, i), (255, 60, 50, 255))
+    out("block/dungeon_core_top.png", top)
     for prof, robe, trim in (("jeweler", (110, 40, 150), (240, 200, 70)), ("totem_carver", (40, 110, 60), (230, 170, 60))):
         cloth = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
         for x in range(28):

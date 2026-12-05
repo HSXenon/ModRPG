@@ -76,6 +76,8 @@ public class DragonRealmMod implements ModInitializer {
         com.mimod.village.ModVillagers.init();
         SingleOreFeature.init();
         com.mimod.world.MobProgression.init();
+        com.mimod.world.Dungeons.init();
+        com.mimod.world.WorldEvents.init();
     }
 
     /** Objeto de encendido sobre un marco válido (ver {@link ModPortals}) → se enciende el portal. */

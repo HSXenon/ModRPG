@@ -414,5 +414,16 @@
   "block.mimod.totem_altar": "Altar de tótems",
   "entity.minecraft.villager.jeweler": "Joyero",
   "entity.minecraft.villager.totem_carver": "Tallador de tótems",
-  "quest.chapter.mimod.daily": "Diarias (cambian cada día)"
+  "quest.chapter.mimod.daily": "Diarias (cambian cada día)",
+  "block.mimod.dungeon_core": "Núcleo de mazmorra",
+  "item.mimod.explorer_compass": "Brújula del explorador",
+  "item.mimod.explorer_compass.found": "Estructura sin explorar a %s bloques",
+  "item.mimod.explorer_compass.none": "No hay estructuras sin explorar cerca",
+  "dungeon.mimod.wave": "¡Oleada %s de %s!",
+  "dungeon.mimod.cleared": "¡Mazmorra superada! El núcleo se ha convertido en un cofre.",
+  "event.mimod.sangre.start": "¡Sale la luna de sangre! Los monstruos son más fuertes esta noche.",
+  "event.mimod.meteoros.start": "¡Lluvia de meteoritos! Busca los minerales que caen del cielo.",
+  "event.mimod.invasion.start": "¡Invasión del vacío! Los enemigos del vacío llegan al mundo normal.",
+  "event.mimod.end": "El evento de esta noche ha terminado.",
+  "structure.mimod.dungeon": "Mazmorra"
 }

@@ -43,7 +43,8 @@ public record Quest(String id, Chapter chapter, Type type, Identifier target, in
 
     private static final Map<String, Item> STRUCTURE_ICONS = Map.of(
             "traveler_camp", Items.CAMPFIRE, "stone_ruin", Items.MOSSY_STONE_BRICKS, "abandoned_cabin", Items.SPRUCE_DOOR,
-            "void_fortress", ModBlocks.VOID_STONE_BRICKS.asItem(), "dragon_citadel", Items.PURPUR_BLOCK, "sculk_cathedral", Items.SCULK_CATALYST);
+            "void_fortress", ModBlocks.VOID_STONE_BRICKS.asItem(), "dragon_citadel", Items.PURPUR_BLOCK, "sculk_cathedral", Items.SCULK_CATALYST,
+            "dungeon", Items.CHISELED_STONE_BRICKS);
 
     /** Icono de la misión: el objeto, el huevo de la criatura o un bloque de la dimensión. */
     public ItemStack icon() {

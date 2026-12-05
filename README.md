@@ -76,6 +76,14 @@ geodas de amatista y menas. Biomas: **Cavernas de Sculk**, **Huecos del Eco** (s
 | Campamento de viajeros | mundo normal | tienda, cama, fogata, cofre y piedra de viaje |
 | Ruina de piedra | mundo normal | muros rotos con musgo, cofre (puede traer un tótem de inmortalidad) y piedra de viaje |
 | Cabaña abandonada | bosques y taigas | cabaña de abeto con mesa, horno, estanterías y cofre; zombis y esqueletos alrededor |
+| **Mazmorra** | mundo normal | sala de ladrillo con el **núcleo de mazmorra**: al acercarte lanza **3 oleadas** (zombis y esqueletos → arañas y mini monstruos → cíclope, zombis y bruja); al vencer la última se vuelve un **cofre** con diamantes, manzanas doradas, cristales, etc. Si te alejas, se reinicia |
+
+**Brújula del explorador** (brújula, 4 mapas y 4 esmeraldas): clic derecho y apunta a la estructura del mod más cercana
+que aún no hayas buscado (cada uso busca una nueva) y dice a cuántos bloques está.
+
+**Eventos al azar** (cada noche en el mundo normal): **luna de sangre** (10 %, los monstruos salen con Fuerza y Velocidad),
+**lluvia de meteoritos** (10 %, caen cerca con explosión, magma y un mineral de premio) e **invasión del vacío** (8 %, llegan
+ballesteros y vigías del vacío). Duran la noche. Los op pueden forzarlos con `/evento sangre|meteoros|invasion|fin`.
 
 El Reino del Dragón tiene ahora su propio bioma (Tierras Altas del Dragón, copia de las tierras altas del End), así que
 la ciudadela y la draconita ya no aparecen en el End vanilla.
@@ -369,7 +377,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-80 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+82 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones y **explorar** estructuras (entrar en ellas). Además, un capítulo de **3 misiones diarias** que cambian cada día.
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
@@ -400,10 +408,10 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 64 GameTests en un servidor headless:
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 67 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
-rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, misiones diarias, aldeanos nuevos, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
+rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, misiones diarias, aldeanos nuevos, mazmorras con oleadas, eventos al azar, brújula del explorador, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
 Uno de ellos revisa lo visual sin abrir el juego: que cada objeto, bloque y criatura tenga modelo y texturas,
 que cada nombre tenga traducción y que cada receta y botín cargue.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).

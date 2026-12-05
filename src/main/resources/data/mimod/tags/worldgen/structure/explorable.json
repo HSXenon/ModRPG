@@ -1,0 +1,5 @@
+{
+  "replace": false,
+  "values": ["mimod:dungeon", "mimod:traveler_camp", "mimod:stone_ruin", "mimod:abandoned_cabin", "mimod:void_ruins",
+    "mimod:void_watchtower", "mimod:void_fortress", "mimod:dragon_citadel", "mimod:sculk_cathedral"]
+}

@@ -921,6 +921,67 @@ public class ModGameTests implements FabricGameTest {
         ctx.complete();
     }
 
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 400)
+    public void dungeonCoreSpawnsWavesAndBecomesAChest(TestContext ctx) {
+        BlockPos rel = new BlockPos(2, 1, 2);
+        ctx.setBlockState(rel, com.mimod.world.Dungeons.CORE);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        int[] maxWave = {0};
+        ctx.runAtEveryTick(() -> {
+            if (ctx.getBlockEntity(rel) instanceof com.mimod.world.Dungeons.CoreEntity core) {
+                maxWave[0] = Math.max(maxWave[0], core.wave());
+                core.alive(ctx.getWorld()).forEach(LivingEntity::kill);
+                return;
+            }
+            ctx.assertTrue(maxWave[0] == com.mimod.world.Dungeons.WAVES.size(), "No pasó por las 3 oleadas: " + maxWave[0]);
+            ctx.assertTrue(ctx.getBlockEntity(rel) instanceof net.minecraft.block.entity.ChestBlockEntity chest && chest.getLootTable() != null,
+                    "El núcleo no se convirtió en cofre con botín");
+            ctx.assertTrue(ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE).containsId(Identifier.of("mimod", "dungeon")),
+                    "No existe la estructura de mazmorra");
+            removePlayer(ctx, player);
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void worldEventsRollAndApplyTheirEffects(TestContext ctx) {
+        var counts = new java.util.HashMap<String, Integer>();
+        var random = net.minecraft.util.math.random.Random.create(3);
+        for (int i = 0; i < 2000; i++) counts.merge(String.valueOf(com.mimod.world.WorldEvents.roll(random)), 1, Integer::sum);
+        ctx.assertTrue(counts.size() == 4 && counts.get("null") > 1300, "Reparto de eventos raro: " + counts);
+        ServerWorld world = ctx.getWorld();
+        var zombie = ctx.spawnEntity(EntityType.ZOMBIE, 1, 2, 1);
+        com.mimod.world.WorldEvents.bloodMoon(zombie);
+        ctx.assertTrue(zombie.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.STRENGTH), "La luna de sangre no fortalece");
+        zombie.discard();
+        ctx.setBlockState(new BlockPos(3, 1, 3), Blocks.STONE);
+        BlockPos ground = ctx.getAbsolutePos(new BlockPos(3, 2, 3));
+        var drop = com.mimod.world.WorldEvents.meteor(world, ground);
+        ctx.assertTrue(!drop.getStack().isEmpty() && world.getBlockState(ground.down()).isOf(Blocks.MAGMA_BLOCK), "El meteorito no deja mineral ni magma");
+        drop.discard();
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        int spawned = com.mimod.world.WorldEvents.invade(world, player);
+        var invaders = world.getEntitiesByClass(MobEntity.class, player.getBoundingBox().expand(48),
+                e -> e.getCommandTags().contains(com.mimod.world.WorldEvents.INVADER_TAG));
+        ctx.assertTrue(spawned >= 1 && invaders.size() >= spawned, "La invasión no trae enemigos del vacío");
+        invaders.forEach(MobEntity::discard);
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void explorerCompassSearchesModStructures(TestContext ctx) {
+        var structures = ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE);
+        var tag = structures.getEntryList(com.mimod.world.Dungeons.EXPLORABLE);
+        ctx.assertTrue(tag.isPresent() && tag.get().size() == 9, "La etiqueta mimod:explorable no tiene las 9 estructuras");
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.world.Dungeons.EXPLORER_COMPASS));
+        player.getMainHandStack().use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
+        ctx.assertTrue(player.getItemCooldownManager().isCoolingDown(com.mimod.world.Dungeons.EXPLORER_COMPASS), "La brújula no se usó");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void newVillagersWorkAtTheirStationAndTrade(TestContext ctx) {
         var poi = net.minecraft.world.poi.PointOfInterestTypes.getTypeForState(com.mimod.gem.Gems.RUNIC_ENCHANTER.getDefaultState());
@@ -1481,7 +1542,7 @@ public class ModGameTests implements FabricGameTest {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);
         }
-        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 6, "Una misión por estructura nueva");
+        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 7, "Una misión por estructura nueva");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!QuestManager.insideStructure(player, Identifier.of(DragonRealmMod.MOD_ID, "stone_ruin")), "Fuera de cualquier estructura");
         removePlayer(ctx, player);

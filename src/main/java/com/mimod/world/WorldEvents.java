@@ -1,0 +1,156 @@
+package com.mimod.world;
+
+import static net.minecraft.server.command.CommandManager.literal;
+
+import com.mimod.entity.ModEntities;
+import com.mimod.item.ModItems;
+import java.util.List;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.World;
+
+/**
+ * Eventos al azar al anochecer en el mundo normal: luna de sangre (monstruos más fuertes), lluvia de
+ * meteoritos (caen con minerales) e invasión del vacío. Duran la noche. Comando de op: /evento.
+ */
+public final class WorldEvents {
+    private WorldEvents() {}
+
+    public enum Type {
+        BLOOD_MOON("sangre", Formatting.DARK_RED), METEOR_SHOWER("meteoros", Formatting.GOLD), VOID_INVASION("invasion", Formatting.DARK_PURPLE);
+
+        public final String command;
+        public final Formatting color;
+
+        Type(String command, Formatting color) {
+            this.command = command;
+            this.color = color;
+        }
+    }
+
+    public static final String INVADER_TAG = "mimod_invasion";
+    private static final int DURATION = 10000;
+    private static final List<Item> METEOR_DROPS = List.of(Items.RAW_IRON, Items.RAW_GOLD, Items.DIAMOND, Items.EMERALD, ModItems.VOID_SHARD,
+            ModItems.REFINING_CRYSTAL);
+    private static Type active;
+    private static long until;
+    private static long rolledDay = -1;
+
+    public static Type active() {
+        return active;
+    }
+
+    /** Elige el evento de esta noche (o ninguno): 10 % sangre, 10 % meteoritos, 8 % invasión. */
+    public static Type roll(Random random) {
+        float r = random.nextFloat();
+        return r < 0.10F ? Type.BLOOD_MOON : r < 0.20F ? Type.METEOR_SHOWER : r < 0.28F ? Type.VOID_INVASION : null;
+    }
+
+    public static void start(MinecraftServer server, Type type) {
+        active = type;
+        until = server.getOverworld().getTime() + DURATION;
+        server.getPlayerManager().broadcast(Text.translatable("event.mimod." + type.command + ".start").formatted(type.color, Formatting.BOLD), false);
+    }
+
+    public static void stop(MinecraftServer server) {
+        if (active == null) return;
+        server.getPlayerManager().broadcast(Text.translatable("event.mimod.end").formatted(Formatting.GRAY), false);
+        active = null;
+    }
+
+    public static void init() {
+        ServerTickEvents.END_WORLD_TICK.register(world -> {
+            if (world.getRegistryKey() != World.OVERWORLD) return;
+            long time = world.getTimeOfDay() % 24000, day = world.getTimeOfDay() / 24000;
+            if (time >= 13000 && time < 14000 && rolledDay != day) {
+                rolledDay = day;
+                Type type = active == null ? roll(world.random) : null;
+                if (type != null) start(world.getServer(), type);
+            }
+            if (active == null || world.getTime() % 20 != 0) return;
+            if (world.getTime() >= until) {
+                stop(world.getServer());
+                return;
+            }
+            for (ServerPlayerEntity player : world.getPlayers()) {
+                if (player.isSpectator()) continue;
+                if (active == Type.METEOR_SHOWER && world.random.nextInt(5) == 0) meteor(world, around(world, player.getBlockPos(), 10, 28));
+                if (active == Type.VOID_INVASION && world.random.nextInt(8) == 0) invade(world, player);
+            }
+        });
+        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+            if (active == Type.BLOOD_MOON && world.getRegistryKey() == World.OVERWORLD && entity instanceof HostileEntity hostile) bloodMoon(hostile);
+        });
+        CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> {
+            var root = literal("evento").requires(source -> source.hasPermissionLevel(2));
+            for (Type type : Type.values()) root.then(literal(type.command).executes(c -> {
+                start(c.getSource().getServer(), type);
+                return 1;
+            }));
+            dispatcher.register(root.then(literal("fin").executes(c -> {
+                stop(c.getSource().getServer());
+                return 1;
+            })));
+        });
+    }
+
+    /** Luna de sangre: el monstruo sale con Fuerza y Velocidad. */
+    public static void bloodMoon(HostileEntity hostile) {
+        hostile.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, DURATION, 0));
+        hostile.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, DURATION, 0));
+    }
+
+    /** Punto de la superficie a entre {@code min} y {@code max} bloques. */
+    private static BlockPos around(ServerWorld world, BlockPos center, int min, int max) {
+        double angle = world.random.nextDouble() * Math.PI * 2, distance = min + world.random.nextDouble() * (max - min);
+        int x = center.getX() + (int) (Math.cos(angle) * distance), z = center.getZ() + (int) (Math.sin(angle) * distance);
+        return new BlockPos(x, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+    }
+
+    /** Cae un meteorito en {@code ground}: explosión sin romper bloques, magma y un mineral de premio. */
+    public static ItemEntity meteor(ServerWorld world, BlockPos ground) {
+        world.createExplosion(null, ground.getX() + 0.5, ground.getY() + 0.5, ground.getZ() + 0.5, 2F, true, World.ExplosionSourceType.NONE);
+        if (!world.getBlockState(ground.down()).isAir()) world.setBlockState(ground.down(), Blocks.MAGMA_BLOCK.getDefaultState());
+        ItemEntity drop = new ItemEntity(world, ground.getX() + 0.5, ground.getY() + 0.5, ground.getZ() + 0.5,
+                new ItemStack(METEOR_DROPS.get(world.random.nextInt(METEOR_DROPS.size()))));
+        world.spawnEntity(drop);
+        return drop;
+    }
+
+    /** Invasión: aparecen 1-2 enemigos del vacío cerca del jugador (máximo 6 a la vez). Devuelve cuántos. */
+    public static int invade(ServerWorld world, ServerPlayerEntity player) {
+        int near = world.getEntitiesByClass(MobEntity.class, player.getBoundingBox().expand(48), e -> e.getCommandTags().contains(INVADER_TAG)).size();
+        int count = Math.min(6 - near, 1 + world.random.nextInt(2));
+        for (int i = 0; i < count; i++) {
+            EntityType<? extends MobEntity> type = world.random.nextBoolean() ? ModEntities.VOID_CROSSBOWMAN : ModEntities.VOID_WATCHER;
+            MobEntity mob = type.create(world);
+            if (mob == null) continue;
+            BlockPos at = around(world, player.getBlockPos(), 12, 20);
+            mob.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, world.random.nextFloat() * 360F, 0F);
+            mob.initialize(world, world.getLocalDifficulty(at), SpawnReason.EVENT, null);
+            mob.addCommandTag(INVADER_TAG);
+            world.spawnEntity(mob);
+        }
+        return Math.max(count, 0);
+    }
+}
