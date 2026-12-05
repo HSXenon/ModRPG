@@ -9,12 +9,9 @@
 ## Pruebas
 - `./gradlew build` corre los GameTests (`src/gametest/java/com/mimod/test/ModGameTests.java`).
   Cada función nueva lleva su GameTest.
-- **Capturas del juego solo cuando cambia algo que se ve**: pantallas/GUI, modelos de criaturas, texturas
-  de bloques u objetos. Para recetas, encantamientos, números, botines o lógica bastan los GameTests:
-  no abras el cliente.
-- Capturas: `tools/shots.sh pasos.sh [setup.mcfunction]` (ver cabecera del script). El mundo de prueba
-  `shots` es plano, en creativo y con trucos, así que `cmd "/..."` funciona en el chat. Las imágenes
-  quedan en `build/shots/`.
+- **No tomes capturas del juego ni abras el cliente** (decisión del usuario), aunque cambien pantallas,
+  modelos o texturas. Verifica solo con los GameTests y `./gradlew build`.
+  (`tools/shots.sh` existe, pero no se usa salvo que el usuario lo pida.)
 
 ## Recursos
 - Texturas: `python3 tools/gen_textures.py`; modelos de criaturas: `tools/gen_rigs.py`. Después,
