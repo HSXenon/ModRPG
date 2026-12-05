@@ -102,7 +102,7 @@ Toda Ender Dragon (también la del End) suelta **1 corazón del dragón** al jug
 | Obsidiana dracónica ×5 | 4 obsidianas en cruz + 1 corazón del dragón en el centro | marco del portal a las Tierras del Vacío |
 | Obsidiana de sculk ×8 | 8 obsidianas alrededor de 1 fragmento de eco | marco del portal al Abismo de Sculk |
 | Cristal de refinamiento | 4 fragmentos de amatista en cruz + 1 diamante | sube un nivel la rareza del objeto de la otra mano |
-| Libro de misiones | libro + papel (también se da al entrar por primera vez) | clic derecho = `/misiones` |
+| Libro de misiones | libro + papel (también se da al entrar por primera vez) | clic derecho = pantalla de misiones |
 
 ### Rareza y habilidades de las espadas
 Todo objeto **no apilable** que fabricas (mesa de trabajo o herrería; armas, armaduras, herramientas…) recibe una rareza:
@@ -143,7 +143,12 @@ Todas admiten pólvora (arrojadiza), aliento de dragón (persistente) y flechas 
 40 misiones en 6 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk) de tres tipos: **derrotar** criaturas (vanilla y del mod), **conseguir** objetos y **viajar** a dimensiones.
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
-(se conserva al morir). `/misiones` muestra los capítulos (clic para ver cada uno) y `/misiones <capítulo>` el detalle.
+(se conserva al morir).
+
+**Pantalla de misiones** (tecla **J**, configurable en Controles → Dragon Realm, o clic derecho con el libro): barra de
+progreso total, capítulos con su avance a la izquierda y, a la derecha, cada misión con su barra `n/m` y la recompensa
+(pasa el ratón sobre ella para ver el objeto y la experiencia). Al completar una misión aparece un aviso emergente como el
+de los logros. En el chat siguen disponibles `/misiones` y `/misiones <capítulo>`.
 
 ### Modelos de las criaturas
 Todas las criaturas del mod tienen modelo propio (no de vanilla): cuernos, capas, hombreras, alas articuladas, colas,

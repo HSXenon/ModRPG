@@ -21,14 +21,31 @@ import net.minecraft.registry.Registries;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.Identifier;
+import com.mimod.quest.QuestBookItem;
+import com.mimod.quest.QuestManager;
+import com.mimod.quest.QuestProgress;
+import com.mimod.quest.Quests;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * Las criaturas usan modelos propios ({@link RigModel}, generados con tools/gen_rigs.py);
  * el Dragón Abisal tiene su propia clase de modelo ({@link AbyssalDragonModel}).
  */
 public class DragonRealmClient implements ClientModInitializer {
+    /** Abre la pantalla de misiones (J por defecto; se puede cambiar en Controles). */
+    public static final KeyBinding QUEST_KEY = KeyBindingHelper.registerKeyBinding(
+            new KeyBinding("key.mimod.quests", GLFW.GLFW_KEY_J, "key.categories.mimod"));
+    private static Set<String> lastCompleted = Set.of();
+    private static int toastCooldown;
+
     private static final EntityModelLayer ABYSSAL_DRAGON_LAYER =
             new EntityModelLayer(Identifier.of(DragonRealmMod.MOD_ID, "abyssal_dragon"), "main");
 
@@ -48,6 +65,7 @@ public class DragonRealmClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         registerTooltips();
+        registerQuestUi();
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(),
                 ModBlocks.DRAGON_PORTAL, ModBlocks.VOID_PORTAL, ModBlocks.SCULK_PORTAL, ModBlocks.DRAGON_CRYSTAL_BLOCK);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(),
@@ -84,6 +102,26 @@ public class DragonRealmClient implements ClientModInitializer {
                         String.format("%.1f", SwordAbilities.cooldownTicks(stack) / 20.0F)).formatted(Formatting.GOLD));
                 lines.add(Text.translatable("ability.mimod." + ability.name().toLowerCase() + ".desc").formatted(Formatting.GRAY));
             }
+        });
+    }
+
+    /** Tecla y libro → pantalla de misiones; aviso emergente al completar una (sin avisos de lo ya hecho al entrar). */
+    private static void registerQuestUi() {
+        QuestBookItem.openScreen = () -> MinecraftClient.getInstance().setScreen(new QuestScreen());
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> toastCooldown = 40);
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (QUEST_KEY.wasPressed()) {
+                if (client.currentScreen == null) client.setScreen(new QuestScreen());
+            }
+            if (client.player == null) return;
+            Set<String> completed = client.player.getAttachedOrElse(QuestManager.PROGRESS, QuestProgress.EMPTY).completed();
+            if (toastCooldown > 0) {
+                toastCooldown--;
+            } else if (completed.size() > lastCompleted.size()) {
+                Quests.ALL.stream().filter(q -> completed.contains(q.id()) && !lastCompleted.contains(q.id()))
+                        .forEach(q -> client.getToastManager().add(new QuestToast(q)));
+            }
+            lastCompleted = completed;
         });
     }
 }

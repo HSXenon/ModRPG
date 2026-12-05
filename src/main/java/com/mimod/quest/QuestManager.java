@@ -4,6 +4,7 @@ import com.mimod.DragonRealmMod;
 import com.mimod.item.ModItems;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
@@ -12,6 +13,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.command.CommandSource;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
@@ -28,12 +30,13 @@ import java.util.Locale;
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
-/** Lleva el progreso de las misiones, entrega las recompensas y registra el comando /misiones. */
+/** Lleva el progreso de las misiones (sincronizado con el cliente para la pantalla), entrega las recompensas y registra /misiones. */
 public final class QuestManager {
     private QuestManager() {}
 
     public static final AttachmentType<QuestProgress> PROGRESS = AttachmentRegistry.<QuestProgress>builder()
             .persistent(QuestProgress.CODEC).copyOnDeath().initializer(() -> QuestProgress.EMPTY)
+            .syncWith(PacketCodecs.codec(QuestProgress.CODEC), AttachmentSyncPredicate.targetOnly())
             .buildAndRegister(Identifier.of(DragonRealmMod.MOD_ID, "quests"));
 
     public static void init() {

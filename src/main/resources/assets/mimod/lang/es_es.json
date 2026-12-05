@@ -173,7 +173,7 @@
   "quest.mimod.completed": "✔ ¡Misión completada! %s",
   "quest.mimod.reward": "Recompensa: %s y %s de experiencia",
   "quest.mimod.header": "Misiones (%s/%s completadas)",
-  "quest.mimod.hint": "Haz clic en un capítulo o usa /misiones <capítulo>",
+  "quest.mimod.hint": "Pulsa J o usa el libro de misiones para ver tu progreso",
   "dimension.minecraft.the_nether": "el Nether",
   "dimension.minecraft.the_end": "el End",
   "dimension.mimod.void_lands": "las Tierras del Vacío",
@@ -195,5 +195,12 @@
   "block.mimod.sculk_portal": "Portal al Abismo de Sculk",
   "biome.mimod.sculk_caverns": "Cavernas de Sculk",
   "biome.mimod.echo_hollows": "Huecos del Eco",
-  "biome.mimod.silent_depths": "Profundidades Silenciosas"
+  "biome.mimod.silent_depths": "Profundidades Silenciosas",
+  "screen.mimod.quests": "Misiones",
+  "screen.mimod.quests.total": "%s/%s completadas",
+  "screen.mimod.quests.reward": "Recompensa:",
+  "screen.mimod.quests.xp": "+%s de experiencia",
+  "quest.mimod.toast": "¡Misión completada!",
+  "key.mimod.quests": "Abrir misiones",
+  "key.categories.mimod": "Dragon Realm"
 }
