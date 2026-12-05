@@ -107,7 +107,8 @@ public class DragonRealmClient implements ClientModInitializer {
                 ModEntities.LOST_MINER, ModEntities.MINE_WEAVER, ModEntities.SHAFT_WRAITH, ModEntities.ORE_SLIME,
                 ModEntities.VOID_BISON, ModEntities.ASH_FOWL, ModEntities.CRYSTAL_HARE,
                 ModEntities.SCULK_STALKER, ModEntities.SCULK_BRUTE, ModEntities.SCULK_MITE,
-                ModEntities.DEEP_CRAWLER, ModEntities.ECHO_WRAITH, ModEntities.ECHO_ARCHER)) {
+                ModEntities.DEEP_CRAWLER, ModEntities.ECHO_WRAITH, ModEntities.ECHO_ARCHER,
+                ModEntities.CYCLOPS_KING, ModEntities.SCULK_QUEEN, ModEntities.VOID_LORD)) {
             registerRig(type);
         }
         registerRig(ModEntities.MINE_WORM, com.mimod.entity.DimensionalMonster::texture);

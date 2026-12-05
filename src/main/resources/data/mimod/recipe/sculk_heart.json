@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ECE",
+    "CRC",
+    "ECE"
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:echo_shard"
+    },
+    "C": {
+      "item": "minecraft:sculk_catalyst"
+    },
+    "R": {
+      "item": "mimod:resonite"
+    }
+  },
+  "result": {
+    "id": "mimod:sculk_heart",
+    "count": 1
+  }
+}

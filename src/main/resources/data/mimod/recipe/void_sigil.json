@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SUS",
+    "UEU",
+    "SUS"
+  ],
+  "key": {
+    "S": {
+      "item": "mimod:void_shard"
+    },
+    "U": {
+      "item": "mimod:umbrite"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    }
+  },
+  "result": {
+    "id": "mimod:void_sigil",
+    "count": 1
+  }
+}

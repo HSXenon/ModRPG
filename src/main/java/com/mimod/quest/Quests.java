@@ -31,6 +31,7 @@ public final class Quests {
         add(c, Type.KILL, "mimod:mini_creeper", 5, "minecraft:gunpowder", 8, 40);
         add(c, Type.KILL, "mimod:mini_spider", 5, "minecraft:string", 12, 40);
         add(c, Type.KILL, "mimod:mini_enderman", 3, "minecraft:ender_pearl", 3, 60);
+        add(c, Type.KILL, "mimod:cyclops_king", 1, "mimod:refining_crystal", 4, 500);
 
         c = Chapter.NETHER_END;
         add(c, Type.OBTAIN, "minecraft:netherite_sword", 1, "mimod:refining_crystal", 2, 200);
@@ -61,6 +62,7 @@ public final class Quests {
         add(c, Type.KILL, "mimod:void_titan", 1, "mimod:refining_crystal", 3, 400);
         add(c, Type.OBTAIN, "mimod:umbrite", 8, "mimod:refining_crystal", 1, 150);
         add(c, Type.EXPLORE, "mimod:void_fortress", 1, "mimod:refining_crystal", 2, 250);
+        add(c, Type.KILL, "mimod:void_lord", 1, "minecraft:enchanted_golden_apple", 2, 600);
 
         c = Chapter.DRAGON_REALM;
         add(c, Type.VISIT, "mimod:dragon_realm", 1, "minecraft:golden_apple", 3, 100);
@@ -82,6 +84,7 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:warden_ingot", 4, "mimod:refining_crystal", 3, 400);
         add(c, Type.OBTAIN, "mimod:resonite", 4, "mimod:refining_crystal", 2, 250);
         add(c, Type.EXPLORE, "mimod:sculk_cathedral", 1, "mimod:refining_crystal", 3, 350);
+        add(c, Type.KILL, "mimod:sculk_queen", 1, "minecraft:enchanted_golden_apple", 2, 600);
         
         c = Chapter.EXPLORATION;
         add(c, Type.EXPLORE, "mimod:traveler_camp", 1, "minecraft:cooked_beef", 8, 40);

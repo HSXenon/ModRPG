@@ -219,8 +219,8 @@ def dragon_knight():
                  [VOID_GLOW], {"E": VOID_GLOW}, scale=1.2, held_items=True, seed=11)
 
 
-def void_sorcerer():
-    skin, robe = (120, 100, 140), (34, 16, 52)
+def void_sorcerer(name="void_sorcerer", scale=1.0, robe=(34, 16, 52), trim=(200, 160, 255)):
+    skin = (120, 100, 140)
     face = ["........", "........", "........", "........", ".EE..EE.", "........", "........"]
     shard = lambda x, z: box(x, -2, z, 1, 3, 1, "glow")
     crown = part("crown", (0, -12, 0), [shard(-0.5, -6), shard(5, -0.5), shard(-6, -0.5), shard(-0.5, 5)], anim="spin")
@@ -230,10 +230,10 @@ def void_sorcerer():
     orbs = part("orbs", (0, 8, 0), [box(-10, -1, -1, 2, 2, 2, "glow"), box(8, -1, -1, 2, 2, 2, "glow"), box(-1, -1, 8, 2, 2, 2, "glow")],
                 anim="spin", phase=0.4)
     cuff = box(-2.5, 7, -2.5, 5, 3, 5, "trimrobe")
-    return build("void_sorcerer", [head, body, orbs] + arms(5, 2, 12, "robe", extra_r=[cuff]),
-                 {"skin": solid(skin), "hood": solid((24, 10, 38), 8), "robe": gradient(robe, (14, 6, 22), (200, 160, 255, 255)),
-                  "trimrobe": solid((200, 160, 255), 10), "glow": glow(VOID_GLOW)},
-                 [VOID_GLOW, (200, 160, 255, 255)], {"E": VOID_GLOW}, seed=12)
+    return build(name, [head, body, orbs] + arms(5, 2, 12, "robe", extra_r=[cuff]),
+                 {"skin": solid(skin), "hood": solid((24, 10, 38), 8), "robe": gradient(robe, (14, 6, 22), trim + (255,)),
+                  "trimrobe": solid(trim, 10), "glow": glow(VOID_GLOW)},
+                 [VOID_GLOW, trim + (255,)], {"E": VOID_GLOW}, scale=scale, shadow=scale * 0.5, seed=12)
 
 
 def void_wyvern():
@@ -438,15 +438,16 @@ def echo_wraith():
                  scale=0.7, shadow=0.4, seed=42)
 
 
-def sculk_brute():
+def sculk_brute(name="sculk_brute", scale=1.1, crown=False):
     face = ["........", "........", ".EE..EE.", "........", ".MMMMMM.", "........", "........"]
-    head = part("head", (0, -2, -5), [box(-4, -5, -5, 8, 7, 6, "sculk", face=face), box(-5, -7, -2, 2, 3, 2, "vein"), box(3, -8, -2, 2, 4, 2, "vein")], anim="head")
+    spikes = [box(x, -10, -2, 1, 4, 1, "vein") for x in (-3.5, -1.5, 0.5, 2.5)] if crown else []
+    head = part("head", (0, -2, -5), [box(-4, -5, -5, 8, 7, 6, "sculk", face=face), box(-5, -7, -2, 2, 3, 2, "vein"), box(3, -8, -2, 2, 4, 2, "vein")] + spikes, anim="head")
     body = part("body", (0, 4, 0), [box(-8, -6, -5, 16, 14, 10, "sculk"), box(-6, -9, -1, 4, 3, 4, "growth"), box(2, -8, 1, 4, 2, 4, "growth"),
                                      box(-5, -2, -6, 10, 6, 1, "bone")], rot=(15, 0, 0))
     fist = box(-5.5, 16, -3.5, 7, 5, 7, "bone")
-    return build("sculk_brute", [head, body] + arms(9, 0, 18, "sculk", w=6, extra_r=[fist]) + legs(12, 12, w=6, mat="sculk", x=4),
+    return build(name, [head, body] + arms(9, 0, 18, "sculk", w=6, extra_r=[fist]) + legs(12, 12, w=6, mat="sculk", x=4),
                  dict(SCULK_MATS, growth=spotted((20, 70, 80), VEIN, 0.3)), [VEIN], {"E": VEIN, "M": (2, 6, 8, 255)},
-                 scale=1.1, shadow=1.0, seed=43)
+                 scale=scale, shadow=round(scale / 1.1, 2), seed=43)
 
 
 def deep_crawler():
@@ -525,12 +526,15 @@ CYCLOPS_VARIANTS = {  # piel, taparrabos, iris
 }
 
 
-def cyclops():
+def cyclops(king=False):
     """Cíclope: gigante de un solo ojo con cuerno y garrote; una textura por dimensión."""
     face = ["..........", "..WWWWWW..", ".WWWIIWWW.", ".WWIPPIWW.", ".WWIPPIWW.", ".WWWIIWWW.", "..WWWWWW..",
             "..........", "..MMMMMM..", ".........."]
     horn = part("horn", (0, -10, -1), [box(-1, -3, -1, 2, 3, 2, "horn"), box(-0.5, -5, -0.5, 1, 2, 1, "horn")], rot=(-10, 0, 0))
-    head = part("head", (0, -4, 0), [box(-5, -10, -5, 10, 10, 9, "skin", face=face)], [horn], anim="head")
+    crown = [part("crown", (0, -10, 0), [box(-5.5, -3, -5.5, 11, 3, 1, "gold"), box(-5.5, -3, 3.5, 11, 3, 1, "gold"),
+                                         box(-5.5, -3, -4.5, 1, 3, 8, "gold"), box(4.5, -3, -4.5, 1, 3, 8, "gold"),
+                                         box(-0.5, -5, -5.5, 1, 2, 1, "gold")])] if king else []
+    head = part("head", (0, -4, 0), [box(-5, -10, -5, 10, 10, 9, "skin", face=face)], [horn] + crown, anim="head")
     body = part("body", (0, 0, 0), [box(-6, -4, -3.5, 12, 16, 7, "skin"), box(-6.5, 8, -4, 13, 6, 8, "hide"),
                                      box(-5, -4, -4, 3, 12, 1, "hide")])
     club = [box(-3, 13, -2, 3, 3, 3, "wood"), box(-4.5, 14, -11, 6, 5, 9, "wood")]
@@ -539,6 +543,11 @@ def cyclops():
         variants[key] = ({"skin": solid(skin, 12), "hide": stripes(hide + (255,), tuple(c // 2 for c in hide) + (255,), 3),
                           "horn": solid((215, 205, 180), 8), "wood": solid((90, 62, 36), 14)},
                          {"W": (238, 236, 222, 255), "I": iris, "P": (12, 10, 10, 255), "M": (40, 14, 10, 255)})
+    if king:
+        mats, legend = variants["overworld"]
+        mats = dict(mats, hide=stripes((110, 30, 140, 255), (60, 14, 80, 255), 3), gold=solid((235, 185, 50), 10))
+        return build("cyclops_king", [head, body] + arms(8, -2, 16, "skin", w=5, extra_r=club) + legs(12, 12, w=6, mat="skin", x=3),
+                     mats, legend=legend, scale=2.2, shadow=2.0, seed=49)
     mats, legend = variants["overworld"]
     return build("cyclops", [head, body] + arms(8, -2, 16, "skin", w=5, extra_r=club) + legs(12, 12, w=6, mat="skin", x=3),
                  mats, legend=legend, scale=1.25, shadow=1.0, seed=48, variants=variants)
@@ -567,6 +576,9 @@ def main():
     sculk_mite()
     mine_worm()
     cyclops()
+    cyclops(king=True)
+    sculk_brute("sculk_queen", 1.8, crown=True)
+    void_sorcerer("void_lord", 1.7, robe=(10, 4, 18), trim=(110, 235, 250))
     print("Modelos generados en", os.path.abspath(RIG_DIR))
 
 

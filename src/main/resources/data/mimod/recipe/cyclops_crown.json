@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EGE",
+    "GDG",
+    "EGE"
+  ],
+  "key": {
+    "E": {
+      "item": "mimod:cyclops_eye"
+    },
+    "G": {
+      "item": "minecraft:gold_block"
+    },
+    "D": {
+      "item": "minecraft:diamond_block"
+    }
+  },
+  "result": {
+    "id": "mimod:cyclops_crown",
+    "count": 1
+  }
+}

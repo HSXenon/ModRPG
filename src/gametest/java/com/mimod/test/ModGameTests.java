@@ -800,6 +800,41 @@ public class ModGameTests implements FabricGameTest {
         ctx.complete();
     }
 
+
+    // ------------------------------------------------------------------ jefes finales
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 100)
+    public void finalBossesAreSummonedAndEnterPhaseTwo(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        BlockPos floor = ctx.getAbsolutePos(new BlockPos(2, 0, 2));
+        var hit = new net.minecraft.util.hit.BlockHitResult(Vec3d.ofCenter(floor), Direction.UP, floor, false);
+        ItemStack heart = new ItemStack(ModEntities.BOSS_SUMMONS.get(1));
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, heart);
+        heart.useOnBlock(new net.minecraft.item.ItemUsageContext(player, net.minecraft.util.Hand.MAIN_HAND, hit));
+        ctx.assertTrue(heart.getCount() == 1, "El corazón de sculk no debe funcionar fuera del Abismo");
+        ItemStack crown = new ItemStack(ModEntities.BOSS_SUMMONS.get(0));
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, crown);
+        crown.useOnBlock(new net.minecraft.item.ItemUsageContext(player, net.minecraft.util.Hand.MAIN_HAND, hit));
+        ctx.assertTrue(crown.isEmpty(), "La corona no se gastó");
+        var kings = ctx.getWorld().getEntitiesByType(ModEntities.CYCLOPS_KING, new Box(floor).expand(4), e -> true);
+        ctx.assertTrue(kings.size() == 1, "No apareció el Rey Cíclope");
+        var king = kings.get(0);
+        king.setHealth(king.getMaxHealth() * 0.4F);
+        for (var type : List.of(ModEntities.CYCLOPS_KING, ModEntities.SCULK_QUEEN, ModEntities.VOID_LORD)) {
+            var drops = loot(ctx, type);
+            ctx.assertTrue(drops.stream().anyMatch(st -> st.isOf(ModItems.REFINING_CRYSTAL)), type + " no suelta cristales");
+            ctx.assertTrue(drops.stream().anyMatch(st -> Totems.DEATH.contains(st.getItem())), type + " no suelta tótem");
+        }
+        ctx.runAtTick(20, () -> {
+            ctx.assertTrue(king.getCommandTags().contains(com.mimod.entity.BossBarSupport.PHASE_TWO), "Sin segunda fase");
+            ctx.assertTrue(ctx.getWorld().getEntitiesByType(ModEntities.CYCLOPS, king.getBoundingBox().expand(6), e -> true).size() >= 2,
+                    "En la segunda fase debía llamar a 2 cíclopes");
+            ctx.getWorld().getEntitiesByClass(MobEntity.class, king.getBoundingBox().expand(8), e -> true).forEach(net.minecraft.entity.Entity::discard);
+            removePlayer(ctx, player);
+            ctx.complete();
+        });
+    }
+
     // ------------------------------------------------------------------ pociones
 
     @GameTest(templateName = EMPTY_STRUCTURE)

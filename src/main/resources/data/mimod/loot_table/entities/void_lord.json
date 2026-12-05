@@ -1,0 +1,131 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mimod:void_shard",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 12,
+                "max": 20
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mimod:umbrite",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 8
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:nether_star",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mimod:refining_crystal",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mimod:ruby"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:sapphire"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:topaz"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:bloodstone"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:ember_gem"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mimod:flame_totem"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:void_totem"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:storm_totem"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:life_totem"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mimod:echo_totem"
+        }
+      ]
+    }
+  ]
+}

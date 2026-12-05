@@ -146,6 +146,26 @@ public final class ModEntities {
             EntityType.Builder.create(CyclopsEntity::new, SpawnGroup.MONSTER)
                     .dimensions(1.4F, 3.0F).eyeHeight(2.6F).maxTrackingRange(10), 0x8C7050, 0xEEEEDC);
 
+    // ---------------------------------------------------------------- jefes finales (se invocan con su ofrenda)
+    public static final EntityType<CyclopsKingEntity> CYCLOPS_KING = register("cyclops_king",
+            EntityType.Builder.create(CyclopsKingEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(2.4F, 5.2F).eyeHeight(4.6F).maxTrackingRange(16), 0xE6B832, 0x6E1E8C);
+    public static final EntityType<SculkQueenEntity> SCULK_QUEEN = register("sculk_queen",
+            EntityType.Builder.create(SculkQueenEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(2.2F, 3.6F).eyeHeight(3.1F).maxTrackingRange(16), 0x0A1E26, 0x28E6D7);
+    public static final EntityType<VoidLordEntity> VOID_LORD = register("void_lord",
+            EntityType.Builder.create(VoidLordEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(1.0F, 3.3F).eyeHeight(2.9F).maxTrackingRange(16), 0x0A0412, 0x6EEBFA);
+    public static final List<Item> BOSS_SUMMONS = List.of(
+            summonItem("cyclops_crown", () -> CYCLOPS_KING, null),
+            summonItem("sculk_heart", () -> SCULK_QUEEN, DragonRealmMod.SCULK_ABYSS),
+            summonItem("void_sigil", () -> VOID_LORD, DragonRealmMod.VOID_LANDS));
+
+    private static Item summonItem(String name, java.util.function.Supplier<EntityType<?>> boss, RegistryKey<net.minecraft.world.World> dimension) {
+        return Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, name),
+                new BossSummonItem(boss, dimension, new Item.Settings().maxCount(16).rarity(net.minecraft.util.Rarity.EPIC)));
+    }
+
     // ---------------------------------------------------------------- mini monstruos vanilla (la escala 0.5 la da el atributo)
     public static final EntityType<SkeletonEntity> MINI_SKELETON = register("mini_skeleton",
             EntityType.Builder.create(mini(SkeletonEntity::new), SpawnGroup.MONSTER).dimensions(0.6F, 1.99F).eyeHeight(1.74F).maxTrackingRange(8), 0xC1C1C1, 0x494949);
@@ -248,6 +268,9 @@ public final class ModEntities {
         BiomeModifications.addSpawn(everyDimension, SpawnGroup.MONSTER, MINE_WORM, 30, 1, 3);
         // Cíclope: raro, en todas las dimensiones (de noche o en sitios oscuros, como cualquier monstruo).
         FabricDefaultAttributeRegistry.register(CYCLOPS, CyclopsEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(CYCLOPS_KING, CyclopsKingEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(SCULK_QUEEN, SculkMonsterEntity.createAttributes(450.0, 15.0, 0.27, 10.0, 1.0));
+        FabricDefaultAttributeRegistry.register(VOID_LORD, VoidLordEntity.createAttributes());
         monsterSpawn(CYCLOPS);
         BiomeModifications.addSpawn(everyDimension, SpawnGroup.MONSTER, CYCLOPS, 3, 1, 1);
         // Mini monstruos: la mitad de tamaño y de vida, más rápidos.

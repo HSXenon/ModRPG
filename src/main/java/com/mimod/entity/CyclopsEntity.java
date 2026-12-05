@@ -29,7 +29,7 @@ import net.minecraft.world.World;
 public class CyclopsEntity extends DimensionalMonster {
     public static final int STOMP_COOLDOWN = 160;
     public static final double STOMP_RADIUS = 4.5;
-    private int stompCooldown = 60;
+    protected int stompCooldown = 60;
 
     public CyclopsEntity(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
