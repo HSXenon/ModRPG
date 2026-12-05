@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "XCX",
+    " O "
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:glistering_melon_slice"
+    },
+    "C": {
+      "item": "mimod:totem_core"
+    },
+    "O": {
+      "item": "mimod:cyclops_eye"
+    }
+  },
+  "result": {
+    "id": "mimod:life_totem",
+    "count": 1
+  }
+}

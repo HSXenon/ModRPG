@@ -27,29 +27,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 
 /** Gusano de mina: vive bajo tierra en todas las dimensiones; su aspecto (y su botín) depende de la dimensión. */
-public class MineWormEntity extends HostileEntity {
-    public enum Variant {
-        OVERWORLD("minecraft:overworld"), NETHER("minecraft:the_nether"), END("minecraft:the_end"),
-        VOID_LANDS("mimod:void_lands"), DRAGON_REALM("mimod:dragon_realm"), SCULK_ABYSS("mimod:sculk_abyss");
-
-        public final Identifier dimension;
-
-        Variant(String dimension) {
-            this.dimension = Identifier.of(dimension);
-        }
-
-        public String id() {
-            return name().toLowerCase();
-        }
-
-        public static Variant of(RegistryKey<World> world) {
-            for (Variant v : values()) if (v.dimension.equals(world.getValue())) return v;
-            return OVERWORLD;
-        }
-    }
-
-    private static final TrackedData<Integer> VARIANT = DataTracker.registerData(MineWormEntity.class, TrackedDataHandlerRegistry.INTEGER);
-
+public class MineWormEntity extends DimensionalMonster {
     public MineWormEntity(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
         experiencePoints = 3;
@@ -63,20 +41,6 @@ public class MineWormEntity extends HostileEntity {
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(VARIANT, 0);
-    }
-
-    public Variant getVariant() {
-        return Variant.values()[Math.floorMod(dataTracker.get(VARIANT), Variant.values().length)];
-    }
-
-    public void setVariant(Variant variant) {
-        dataTracker.set(VARIANT, variant.ordinal());
-    }
-
-    @Override
     protected void initGoals() {
         goalSelector.add(1, new SwimGoal(this));
         goalSelector.add(3, new MeleeAttackGoal(this, 1.0, false));
@@ -84,24 +48,6 @@ public class MineWormEntity extends HostileEntity {
         goalSelector.add(6, new LookAroundGoal(this));
         targetSelector.add(1, new RevengeGoal(this));
         targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
-    }
-
-    @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason reason, EntityData data) {
-        setVariant(Variant.of(world.toServerWorld().getRegistryKey()));
-        return super.initialize(world, difficulty, reason, data);
-    }
-
-    @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putString("Variant", getVariant().id());
-    }
-
-    @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        for (Variant v : Variant.values()) if (v.id().equals(nbt.getString("Variant"))) setVariant(v);
     }
 
     @Override
@@ -117,9 +63,5 @@ public class MineWormEntity extends HostileEntity {
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_SILVERFISH_DEATH;
-    }
-
-    public static Identifier texture(Variant variant) {
-        return Identifier.of(DragonRealmMod.MOD_ID, "textures/entity/mine_worm_" + variant.id() + ".png");
     }
 }

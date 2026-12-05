@@ -38,6 +38,7 @@ import java.util.UUID;
 
 public class DragonRealmMod implements ModInitializer {
     public static final String MOD_ID = "mimod";
+    public static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(MOD_ID);
 
     /** Clave de la dimensión definida en data/mimod/dimension/dragon_realm.json */
     public static final RegistryKey<World> DRAGON_REALM =
@@ -59,6 +60,7 @@ public class DragonRealmMod implements ModInitializer {
     public void onInitialize() {
         ModBlocks.init();
         ModItems.init();
+        com.mimod.item.totem.Totems.init();
         ModEntities.init();
         RealmDirector.init();
         registerPortalIgnition();
@@ -68,7 +70,9 @@ public class DragonRealmMod implements ModInitializer {
         Machines.init();
         Storage.init();
         Backpacks.init();
+        com.mimod.waystone.Waystones.init();
         SingleOreFeature.init();
+        com.mimod.world.MobProgression.init();
     }
 
     /** Objeto de encendido sobre un marco válido (ver {@link ModPortals}) → se enciende el portal. */

@@ -5,6 +5,7 @@
 - Antes de cambiar archivos, di qué vas a modificar. Edita lo mínimo, no repitas código.
 - Al terminar, explica que se compila con `./gradlew build` y que el jar queda en
   `build/libs/dragon-realm-mod-0.1.0.jar` (se copia también a `dist/` y se sube con `git add -f`).
+- **Con cada cosa nueva, actualiza las misiones** (`quest/Quests.java`: matar, conseguir, viajar o explorar) y el README.
 
 ## Pruebas
 - `./gradlew build` corre los GameTests (`src/gametest/java/com/mimod/test/ModGameTests.java`).

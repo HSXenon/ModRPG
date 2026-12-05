@@ -10,7 +10,14 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnLocationTypes;
 import net.minecraft.entity.SpawnRestriction;
+import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.mob.AbstractSkeletonEntity;
+import net.minecraft.entity.mob.CreeperEntity;
+import net.minecraft.entity.mob.EndermanEntity;
 import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.mob.SkeletonEntity;
+import net.minecraft.entity.mob.SpiderEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.ChickenEntity;
 import net.minecraft.entity.passive.CowEntity;
@@ -135,6 +142,34 @@ public final class ModEntities {
             EntityType.Builder.create(MineWormEntity::new, SpawnGroup.MONSTER)
                     .dimensions(0.6F, 0.4F).eyeHeight(0.25F).maxTrackingRange(8), 0xAA645A, 0x3C1919);
 
+    public static final EntityType<CyclopsEntity> CYCLOPS = register("cyclops",
+            EntityType.Builder.create(CyclopsEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(1.4F, 3.0F).eyeHeight(2.6F).maxTrackingRange(10), 0x8C7050, 0xEEEEDC);
+
+    // ---------------------------------------------------------------- mini monstruos vanilla (la escala 0.5 la da el atributo)
+    public static final EntityType<SkeletonEntity> MINI_SKELETON = register("mini_skeleton",
+            EntityType.Builder.create(mini(SkeletonEntity::new), SpawnGroup.MONSTER).dimensions(0.6F, 1.99F).eyeHeight(1.74F).maxTrackingRange(8), 0xC1C1C1, 0x494949);
+    public static final EntityType<CreeperEntity> MINI_CREEPER = register("mini_creeper",
+            EntityType.Builder.<CreeperEntity>create(mini((type, world) -> {
+                CreeperEntity creeper = new CreeperEntity(type, world);
+                ((com.mimod.mixin.CreeperEntityAccessor) creeper).mimod$setExplosionRadius(2);
+                return creeper;
+            }), SpawnGroup.MONSTER).dimensions(0.6F, 1.7F).maxTrackingRange(8), 0x0DA70B, 0x000000);
+    public static final EntityType<SpiderEntity> MINI_SPIDER = register("mini_spider",
+            EntityType.Builder.create(mini(SpiderEntity::new), SpawnGroup.MONSTER).dimensions(1.4F, 0.9F).eyeHeight(0.65F).maxTrackingRange(8), 0x342D27, 0xA80E0E);
+    public static final EntityType<EndermanEntity> MINI_ENDERMAN = register("mini_enderman",
+            EntityType.Builder.create(mini(EndermanEntity::new), SpawnGroup.MONSTER).dimensions(0.6F, 2.9F).eyeHeight(2.55F).maxTrackingRange(8), 0x161616, 0x000000);
+    /** La escala por defecto del atributo no recalcula la caja de colisión: se hace al crearlos. */
+    private static <T extends MobEntity> EntityType.EntityFactory<T> mini(EntityType.EntityFactory<T> factory) {
+        return (type, world) -> {
+            T entity = factory.create(type, world);
+            entity.calculateDimensions();
+            return entity;
+        };
+    }
+
+    public static final List<EntityType<? extends HostileEntity>> MINI_MOBS = List.of(MINI_SKELETON, MINI_CREEPER, MINI_SPIDER, MINI_ENDERMAN);
+
     private static <T extends MobEntity> EntityType<T> register(String name, EntityType.Builder<T> builder, int eggPrimary, int eggSecondary) {
         Identifier id = Identifier.of(DragonRealmMod.MOD_ID, name);
         EntityType<T> type = Registry.register(Registries.ENTITY_TYPE, id, builder.build(id.toString()));
@@ -159,6 +194,11 @@ public final class ModEntities {
                         && !world.isSkyVisible(pos) && HostileEntity.isSpawnDark(world, pos, random)
                         && MobEntity.canMobSpawn(t, world, reason, pos, random)
                         && world.toServerWorld().getStructureAccessor().getStructureContaining(pos, StructureTags.MINESHAFT).hasChildren());
+    }
+
+    private static DefaultAttributeContainer.Builder mini(DefaultAttributeContainer.Builder vanilla, double health, double speed) {
+        return vanilla.add(EntityAttributes.GENERIC_SCALE, 0.5).add(EntityAttributes.GENERIC_MAX_HEALTH, health)
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, speed);
     }
 
     public static void init() {
@@ -202,10 +242,23 @@ public final class ModEntities {
         SpawnRestriction.register(MINE_WORM, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
                 (t, world, reason, pos, random) -> world.getDifficulty() != Difficulty.PEACEFUL && !world.isSkyVisible(pos)
                         && HostileEntity.isSpawnDark(world, pos, random) && MobEntity.canMobSpawn(t, world, reason, pos, random));
-        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld().or(BiomeSelectors.foundInTheNether()).or(BiomeSelectors.foundInTheEnd())
-                .or(BiomeSelectors.includeByKey(List.of("void_forest", "crystal_fields", "ashen_wastes", "sculk_caverns", "echo_hollows", "silent_depths")
-                        .stream().map(b -> RegistryKey.of(RegistryKeys.BIOME, Identifier.of(DragonRealmMod.MOD_ID, b))).toList())),
-                SpawnGroup.MONSTER, MINE_WORM, 30, 1, 3);
+        var everyDimension = BiomeSelectors.foundInOverworld().or(BiomeSelectors.foundInTheNether()).or(BiomeSelectors.foundInTheEnd())
+                .or(BiomeSelectors.includeByKey(List.of("void_forest", "crystal_fields", "ashen_wastes", "dragon_highlands", "sculk_caverns", "echo_hollows", "silent_depths")
+                        .stream().map(b -> RegistryKey.of(RegistryKeys.BIOME, Identifier.of(DragonRealmMod.MOD_ID, b))).toList()));
+        BiomeModifications.addSpawn(everyDimension, SpawnGroup.MONSTER, MINE_WORM, 30, 1, 3);
+        // Cíclope: raro, en todas las dimensiones (de noche o en sitios oscuros, como cualquier monstruo).
+        FabricDefaultAttributeRegistry.register(CYCLOPS, CyclopsEntity.createAttributes());
+        monsterSpawn(CYCLOPS);
+        BiomeModifications.addSpawn(everyDimension, SpawnGroup.MONSTER, CYCLOPS, 3, 1, 1);
+        // Mini monstruos: la mitad de tamaño y de vida, más rápidos.
+        FabricDefaultAttributeRegistry.register(MINI_SKELETON, mini(AbstractSkeletonEntity.createAbstractSkeletonAttributes(), 10, 0.32));
+        FabricDefaultAttributeRegistry.register(MINI_CREEPER, mini(CreeperEntity.createCreeperAttributes(), 10, 0.32));
+        FabricDefaultAttributeRegistry.register(MINI_SPIDER, mini(SpiderEntity.createSpiderAttributes(), 8, 0.38));
+        FabricDefaultAttributeRegistry.register(MINI_ENDERMAN, mini(EndermanEntity.createEndermanAttributes(), 20, 0.38));
+        for (EntityType<? extends HostileEntity> type : MINI_MOBS) {
+            monsterSpawn(type);
+            BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.MONSTER, type, 15, 1, 2);
+        }
         faunaSpawn(VOID_BISON);
         faunaSpawn(ASH_FOWL);
         faunaSpawn(CRYSTAL_HARE);

@@ -1101,6 +1101,108 @@ def gen_utilities():
     out("block/storage_terminal_top.png", factory_top(1202, (150, 92, 232)))
 
 
+TOTEM = [
+    "................",
+    ".....OOOOOO.....",
+    "....OLLLLLLO....",
+    "....OLEALEAO....",
+    "....OLLLLLLO....",
+    "..OOOLDDDDLOOO..",
+    ".OAAOLLLLLLOAAO.",
+    ".OLLLOLAALOLLLO.",
+    "..OOOLLLLLLOOO..",
+    ".....OLDDLO.....",
+    ".....OLAALO.....",
+    ".....OLLLLO.....",
+    "....OLLDDLLO....",
+    "....OOOOOOOO....",
+    "................",
+    "................",
+]
+
+CYCLOPS_EYE = [
+    "................",
+    "................",
+    ".....OOOOOO.....",
+    "...OOWWWWWWOO...",
+    "..OWWWWIIWWWWO..",
+    ".OWWWWIIIIWWWWO.",
+    ".OWWWIIPPIIWWWO.",
+    ".OWWWIIPPIIWWWO.",
+    ".OWWWWIIIIWWWWO.",
+    "..OWWWWIIWWWWO..",
+    "...OOWWWWWWOO...",
+    ".....ORRRRO.....",
+    "......ORRO......",
+    ".......OO.......",
+    "................",
+    "................",
+]
+
+TOTEM_CORE = [
+    "................",
+    "................",
+    "......OOOO......",
+    "....OOGGGGOO....",
+    "...OGGYYYYGGO...",
+    "...OGYGEEGYGO...",
+    "..OGYGEAAEGYGO..",
+    "..OGYEAAAAEYGO..",
+    "..OGYEAAAAEYGO..",
+    "..OGYGEAAEGYGO..",
+    "...OGYGEEGYGO...",
+    "...OGGYYYYGGO...",
+    "....OOGGGGOO....",
+    "......OOOO......",
+    "................",
+    "................",
+]
+
+TOTEM_COLORS = {  # principal, oscuro, acento, ojos
+    "flame_totem": ((230, 120, 40), (160, 60, 20), (255, 220, 80), (255, 250, 200)),
+    "void_totem": ((100, 60, 150), (50, 25, 80), (110, 235, 250), (200, 160, 255)),
+    "storm_totem": ((150, 170, 190), (80, 95, 120), (255, 240, 90), (200, 240, 255)),
+    "life_totem": ((230, 190, 60), (170, 120, 30), (230, 60, 80), (120, 230, 120)),
+    "echo_totem": ((30, 80, 90), (10, 40, 48), (40, 230, 215), (180, 255, 250)),
+    "haste_totem": ((200, 150, 60), (130, 90, 30), (255, 220, 120), (90, 50, 20)),
+    "wind_totem": ((210, 230, 235), (150, 170, 180), (120, 200, 255), (60, 90, 120)),
+    "sea_totem": ((60, 160, 170), (30, 100, 110), (170, 240, 220), (20, 50, 80)),
+    "night_totem": ((40, 40, 80), (20, 20, 45), (230, 230, 140), (250, 250, 200)),
+}
+
+
+def gen_totems():
+    rgba = lambda c: tuple(c) + (255,)
+    for name, (main, dark, accent, eyes) in TOTEM_COLORS.items():
+        out(f"item/{name}.png", item_from_art(TOTEM, {"O": (25, 15, 10, 255), "L": rgba(main), "D": rgba(dark),
+                                                      "A": rgba(accent), "E": rgba(eyes)}))
+    out("item/cyclops_eye.png", item_from_art(CYCLOPS_EYE, {"O": (50, 20, 16, 255), "W": (238, 234, 220, 255), "I": (70, 140, 60, 255),
+                                                            "P": (10, 10, 10, 255), "R": (170, 50, 45, 255)}))
+    out("item/totem_core.png", item_from_art(TOTEM_CORE, {"O": (70, 45, 10, 255), "G": (200, 150, 40, 255), "Y": (250, 215, 90, 255),
+                                                          "E": (30, 150, 70, 255), "A": (90, 230, 130, 255)}))
+
+
+def gen_waystone():
+    """Piedra de viaje: piedra gris con runas brillantes."""
+    rune = (110, 235, 250, 255)
+    side = noise_tex(1300, (118, 118, 128), 12, (90, 90, 100), 0.15)
+    for y in range(1, 15):                                   # canto superior e inferior más oscuros
+        for x in (0, 15):
+            side.putpixel((x, y), (80, 80, 90, 255))
+    for y, row in enumerate(["..R..", ".R.R.", "..R..", ".....", ".RRR.", "..R..", ".....", "R...R", ".R.R.", "..R..", "....."]):
+        for x, ch in enumerate(row):
+            if ch == "R":
+                side.putpixel((5 + x + 1, 2 + y), rune)
+    top = noise_tex(1301, (110, 110, 120), 10, (85, 85, 95), 0.12)
+    for x in range(4, 12):
+        for y in range(4, 12):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if 2.5 < d < 3.6 or d < 1.2:
+                top.putpixel((x, y), rune)
+    out("block/waystone_side.png", side)
+    out("block/waystone_top.png", top)
+
+
 if __name__ == "__main__":
     gen_portals()
     gen_blocks()
@@ -1111,6 +1213,8 @@ if __name__ == "__main__":
     gen_ores()
     gen_factories()
     gen_utilities()
+    gen_totems()
+    gen_waystone()
     gen_armor("umbrite", 960, metal=(110, 30, 100), trim=(240, 150, 230), gem=(255, 190, 250, 255), slit=(30, 6, 28, 255))
     gen_armor("draconite", 990, metal=(150, 60, 20), trim=(255, 200, 120), gem=(255, 240, 180, 255), slit=(40, 12, 4, 255))
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))

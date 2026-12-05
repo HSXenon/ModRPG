@@ -5,7 +5,7 @@
     "settings": "minecraft:end",
     "biome_source": {
       "type": "minecraft:fixed",
-      "biome": "minecraft:end_highlands"
+      "biome": "mimod:dragon_highlands"
     }
   }
 }

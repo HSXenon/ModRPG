@@ -25,6 +25,10 @@ public final class Quests {
         add(c, Type.OBTAIN, "minecraft:diamond", 5, "minecraft:golden_apple", 2, 80);
         add(c, Type.OBTAIN, "minecraft:diamond_pickaxe", 1, "mimod:refining_crystal", 1, 60);
         add(c, Type.KILL, "minecraft:enderman", 5, "minecraft:ender_pearl", 4, 60);
+        add(c, Type.KILL, "mimod:mini_skeleton", 5, "minecraft:arrow", 24, 40);
+        add(c, Type.KILL, "mimod:mini_creeper", 5, "minecraft:gunpowder", 8, 40);
+        add(c, Type.KILL, "mimod:mini_spider", 5, "minecraft:string", 12, 40);
+        add(c, Type.KILL, "mimod:mini_enderman", 3, "minecraft:ender_pearl", 3, 60);
 
         c = Chapter.NETHER_END;
         add(c, Type.VISIT, "minecraft:the_nether", 1, "minecraft:gold_ingot", 8, 50);
@@ -41,6 +45,7 @@ public final class Quests {
         add(c, Type.KILL, "mimod:mine_weaver", 5, "minecraft:cobweb", 4, 40);
         add(c, Type.KILL, "mimod:shaft_wraith", 3, "minecraft:lantern", 4, 50);
         add(c, Type.KILL, "mimod:ore_slime", 5, "minecraft:raw_gold", 8, 40);
+        add(c, Type.KILL, "mimod:mine_worm", 10, "minecraft:torch", 32, 40);
 
         c = Chapter.VOID_LANDS;
         add(c, Type.VISIT, "mimod:void_lands", 1, "mimod:void_shard", 4, 80);
@@ -51,12 +56,16 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:void_shard", 16, "mimod:refining_crystal", 1, 120);
         add(c, Type.KILL, "mimod:void_sorcerer", 1, "minecraft:totem_of_undying", 1, 250);
         add(c, Type.KILL, "mimod:void_titan", 1, "mimod:refining_crystal", 3, 400);
+        add(c, Type.OBTAIN, "mimod:umbrite", 8, "mimod:refining_crystal", 1, 150);
+        add(c, Type.EXPLORE, "mimod:void_fortress", 1, "mimod:refining_crystal", 2, 250);
 
         c = Chapter.DRAGON_REALM;
         add(c, Type.VISIT, "mimod:dragon_realm", 1, "minecraft:golden_apple", 3, 100);
         add(c, Type.KILL, "mimod:dragon_knight", 1, "mimod:refining_crystal", 2, 250);
         add(c, Type.OBTAIN, "mimod:dragon_heart", 1, "minecraft:enchanted_golden_apple", 1, 300);
         add(c, Type.OBTAIN, "mimod:dragon_sword", 1, "mimod:refining_crystal", 3, 300);
+        add(c, Type.OBTAIN, "mimod:draconite", 6, "mimod:refining_crystal", 2, 200);
+        add(c, Type.EXPLORE, "mimod:dragon_citadel", 1, "minecraft:enchanted_golden_apple", 1, 300);
 
         c = Chapter.SCULK_ABYSS;
         add(c, Type.VISIT, "mimod:sculk_abyss", 1, "minecraft:echo_shard", 4, 150);
@@ -67,6 +76,28 @@ public final class Quests {
         add(c, Type.KILL, "mimod:echo_wraith", 6, "minecraft:phantom_membrane", 6, 120);
         add(c, Type.KILL, "mimod:sculk_brute", 3, "mimod:refining_crystal", 2, 250);
         add(c, Type.OBTAIN, "mimod:warden_ingot", 4, "mimod:refining_crystal", 3, 400);
+        add(c, Type.OBTAIN, "mimod:resonite", 4, "mimod:refining_crystal", 2, 250);
+        add(c, Type.EXPLORE, "mimod:sculk_cathedral", 1, "mimod:refining_crystal", 3, 350);
+        
+        c = Chapter.EXPLORATION;
+        add(c, Type.EXPLORE, "mimod:traveler_camp", 1, "minecraft:cooked_beef", 8, 40);
+        add(c, Type.EXPLORE, "mimod:stone_ruin", 1, "minecraft:emerald", 4, 50);
+        add(c, Type.EXPLORE, "mimod:abandoned_cabin", 1, "minecraft:experience_bottle", 8, 50);
+        add(c, Type.OBTAIN, "mimod:waystone", 1, "minecraft:ender_pearl", 4, 60);
+        add(c, Type.KILL, "mimod:cyclops", 1, "mimod:totem_core", 1, 120);
+        add(c, Type.OBTAIN, "mimod:cyclops_eye", 5, "mimod:refining_crystal", 2, 300);
+        add(c, Type.OBTAIN, "mimod:life_totem", 1, "minecraft:totem_of_undying", 1, 200);
+        add(c, Type.OBTAIN, "mimod:night_totem", 1, "minecraft:golden_carrot", 16, 100);
+        
+        c = Chapter.INVENTIONS;
+        add(c, Type.OBTAIN, "mimod:experience_flask", 1, "minecraft:experience_bottle", 8, 40);
+        add(c, Type.OBTAIN, "mimod:basic_factory_furnace", 1, "minecraft:coal_block", 4, 60);
+        add(c, Type.OBTAIN, "mimod:elite_factory_furnace", 1, "mimod:refining_crystal", 2, 250);
+        add(c, Type.OBTAIN, "mimod:storage_terminal", 1, "minecraft:chest", 8, 60);
+        add(c, Type.OBTAIN, "mimod:wireless_terminal", 1, "minecraft:ender_pearl", 4, 100);
+        add(c, Type.OBTAIN, "mimod:backpack", 1, "minecraft:leather", 12, 40);
+        add(c, Type.OBTAIN, "mimod:excellent_backpack", 1, "minecraft:diamond", 4, 200);
+        add(c, Type.OBTAIN, "mimod:umbrite_chestplate", 1, "mimod:refining_crystal", 1, 150);
     }
 
     private static void add(Chapter chapter, Type type, String target, int count, String reward, int rewardCount, int xp) {

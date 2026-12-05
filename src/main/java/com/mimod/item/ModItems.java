@@ -115,6 +115,8 @@ public final class ModItems {
     public static final Item UMBRITE = register("umbrite", new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
     public static final Item DRACONITE = register("draconite", new Item(new Item.Settings().rarity(Rarity.RARE).fireproof()));
     public static final Item RESONITE = register("resonite", new Item(new Item.Settings().rarity(Rarity.EPIC).fireproof()));
+    /** Lo suelta el cíclope; ingrediente de los tótems que salvan de morir. */
+    public static final Item CYCLOPS_EYE = register("cyclops_eye", new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
 
     /** Defensa de netherita; cada mena es más difícil de conseguir y su armadura más dura. Se fabrican sobre armadura de diamante. */
     public static final RegistryEntry<ArmorMaterial> UMBRITE_ARMOR_MATERIAL = gemMaterial("umbrite", UMBRITE, 18, 3.0F, 0.1F);
@@ -205,6 +207,7 @@ public final class ModItems {
                         entries.add(REFINING_CRYSTAL);
                         entries.add(EXPERIENCE_FLASK);
                         Machines.FACTORIES.forEach(entries::add);
+                        entries.add(com.mimod.waystone.Waystones.WAYSTONE_ITEM);
                         entries.add(Storage.TERMINAL_ITEM);
                         entries.add(Storage.WIRELESS_TERMINAL);
                         entries.add(Backpacks.BACKPACK);
@@ -215,6 +218,10 @@ public final class ModItems {
                         UMBRITE_ARMOR.forEach(entries::add);
                         DRACONITE_ARMOR.forEach(entries::add);
                         RESONITE_ARMOR.forEach(entries::add);
+                        entries.add(CYCLOPS_EYE);
+                        entries.add(com.mimod.item.totem.Totems.CORE);
+                        com.mimod.item.totem.Totems.DEATH.forEach(entries::add);
+                        com.mimod.item.totem.Totems.PASSIVE.forEach(entries::add);
                         entries.add(LIFE_RING);
                         entries.add(ECHO_RING);
                         entries.add(VITALITY_AMULET);

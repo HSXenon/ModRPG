@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "XCX",
+    " O "
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:echo_shard"
+    },
+    "C": {
+      "item": "mimod:totem_core"
+    },
+    "O": {
+      "item": "mimod:cyclops_eye"
+    }
+  },
+  "result": {
+    "id": "mimod:echo_totem",
+    "count": 1
+  }
+}

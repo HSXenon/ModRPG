@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "XCX",
+    " X "
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:redstone_block"
+    },
+    "C": {
+      "item": "mimod:totem_core"
+    }
+  },
+  "result": {
+    "id": "mimod:haste_totem",
+    "count": 1
+  }
+}

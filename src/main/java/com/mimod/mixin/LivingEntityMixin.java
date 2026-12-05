@@ -20,4 +20,10 @@ public abstract class LivingEntityMixin {
         float dealt = WardenSwordItem.boostDamage(self, source, DragonSwordItem.boostDamage(self, source, cir.getReturnValueF()));
         cir.setReturnValue(WardenArmorItem.reduceWardenDamage(self, source, VoidArmorItem.reduceDamage(self, source, dealt)));
     }
+
+    /** Los tótems del mod (en la mano) salvan antes que el de inmortalidad. */
+    @Inject(method = "tryUseTotem", at = @At("HEAD"), cancellable = true)
+    private void mimod$modTotems(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
+        if (com.mimod.item.totem.DeathTotemItem.tryUse((LivingEntity) (Object) this, source)) cir.setReturnValue(true);
+    }
 }

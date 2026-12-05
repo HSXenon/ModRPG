@@ -515,6 +515,35 @@ def mine_worm():
     return build("mine_worm", [body], first_mats, legend=first_legend, shadow=0.35, seed=47, variants=variants)
 
 
+CYCLOPS_VARIANTS = {  # piel, taparrabos, iris
+    "overworld": ((150, 118, 88), (100, 70, 40), (60, 120, 50, 255)),
+    "nether": ((150, 52, 40), (60, 30, 22), (255, 160, 40, 255)),
+    "end": ((214, 208, 160), (110, 70, 130), (200, 120, 255, 255)),
+    "void_lands": ((84, 62, 112), (40, 20, 60), (110, 235, 250, 255)),
+    "dragon_realm": ((122, 42, 30), (200, 160, 60), (255, 220, 80, 255)),
+    "sculk_abyss": ((24, 54, 64), (10, 26, 32), (40, 230, 215, 255)),
+}
+
+
+def cyclops():
+    """Cíclope: gigante de un solo ojo con cuerno y garrote; una textura por dimensión."""
+    face = ["..........", "..WWWWWW..", ".WWWIIWWW.", ".WWIPPIWW.", ".WWIPPIWW.", ".WWWIIWWW.", "..WWWWWW..",
+            "..........", "..MMMMMM..", ".........."]
+    horn = part("horn", (0, -10, -1), [box(-1, -3, -1, 2, 3, 2, "horn"), box(-0.5, -5, -0.5, 1, 2, 1, "horn")], rot=(-10, 0, 0))
+    head = part("head", (0, -4, 0), [box(-5, -10, -5, 10, 10, 9, "skin", face=face)], [horn], anim="head")
+    body = part("body", (0, 0, 0), [box(-6, -4, -3.5, 12, 16, 7, "skin"), box(-6.5, 8, -4, 13, 6, 8, "hide"),
+                                     box(-5, -4, -4, 3, 12, 1, "hide")])
+    club = [box(-3, 13, -2, 3, 3, 3, "wood"), box(-4.5, 14, -11, 6, 5, 9, "wood")]
+    variants = {}
+    for key, (skin, hide, iris) in CYCLOPS_VARIANTS.items():
+        variants[key] = ({"skin": solid(skin, 12), "hide": stripes(hide + (255,), tuple(c // 2 for c in hide) + (255,), 3),
+                          "horn": solid((215, 205, 180), 8), "wood": solid((90, 62, 36), 14)},
+                         {"W": (238, 236, 222, 255), "I": iris, "P": (12, 10, 10, 255), "M": (40, 14, 10, 255)})
+    mats, legend = variants["overworld"]
+    return build("cyclops", [head, body] + arms(8, -2, 16, "skin", w=5, extra_r=club) + legs(12, 12, w=6, mat="skin", x=3),
+                 mats, legend=legend, scale=1.25, shadow=1.0, seed=48, variants=variants)
+
+
 def main():
     dragon_knight()
     void_sorcerer()
@@ -537,6 +566,7 @@ def main():
     echo_archer()
     sculk_mite()
     mine_worm()
+    cyclops()
     print("Modelos generados en", os.path.abspath(RIG_DIR))
 
 

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "XCX",
+    " X "
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:feather"
+    },
+    "C": {
+      "item": "mimod:totem_core"
+    }
+  },
+  "result": {
+    "id": "mimod:wind_totem",
+    "count": 1
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "XCX",
+    " X "
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:golden_carrot"
+    },
+    "C": {
+      "item": "mimod:totem_core"
+    }
+  },
+  "result": {
+    "id": "mimod:night_totem",
+    "count": 1
+  }
+}

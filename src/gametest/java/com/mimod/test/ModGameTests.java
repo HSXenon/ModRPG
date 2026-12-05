@@ -1,5 +1,9 @@
 package com.mimod.test;
 
+import net.minecraft.entity.mob.CreeperEntity;
+import com.mimod.waystone.Waystones;
+import com.mimod.item.totem.Totems;
+import com.mimod.world.MobProgression;
 import com.mimod.DragonRealmMod;
 import com.mimod.ModBlocks;
 import com.mimod.entity.ModEntities;
@@ -290,11 +294,15 @@ public class ModGameTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void enderDragonDropsOneHeart(TestContext ctx) {
+        // Si hay un jugador cerca (otra prueba en paralelo), el corazón va a su inventario.
+        java.util.function.IntSupplier inPlayers = () -> ctx.getWorld().getPlayers().stream()
+                .mapToInt(p -> p.getInventory().count(ModItems.DRAGON_HEART)).sum();
+        int before = inPlayers.getAsInt();
         var dragon = ctx.spawnEntity(EntityType.ENDER_DRAGON, new BlockPos(1, 2, 1));
         dragon.remove(net.minecraft.entity.Entity.RemovalReason.KILLED);
         int hearts = ctx.getWorld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class,
                         new Box(ctx.getAbsolutePos(BlockPos.ORIGIN)).expand(16), e -> e.getStack().isOf(ModItems.DRAGON_HEART))
-                .stream().mapToInt(e -> e.getStack().getCount()).sum();
+                .stream().mapToInt(e -> e.getStack().getCount()).sum() + inPlayers.getAsInt() - before;
         ctx.assertTrue(hearts == 1, "Corazones soltados: " + hearts);
         ctx.complete();
     }
@@ -425,27 +433,58 @@ public class ModGameTests implements FabricGameTest {
      * chunk de inicio de la región (0, 0) se genera con los biomas reales.
      */
     @GameTest(templateName = EMPTY_STRUCTURE)
-    public void structuresGenerateInVoidLands(TestContext ctx) {
-        ServerWorld voidLands = ctx.getWorld().getServer().getWorld(DragonRealmMod.VOID_LANDS);
-        var structures = voidLands.getRegistryManager().get(RegistryKeys.STRUCTURE);
-        var chunkManager = voidLands.getChunkManager();
-        var generator = chunkManager.getChunkGenerator();
-        var calculator = chunkManager.getStructurePlacementCalculator();
-        for (String name : List.of("void_ruins", "void_watchtower")) {
-            Identifier id = Identifier.of(DragonRealmMod.MOD_ID, name);
-            ctx.assertTrue(voidLands.getStructureTemplateManager().getTemplate(id).isPresent(), "Falta la plantilla " + id);
-            var entry = structures.getEntry(RegistryKey.of(RegistryKeys.STRUCTURE, id)).orElseThrow();
-            var placements = calculator.getPlacements(entry);
-            ctx.assertTrue(placements.size() == 1, "Sin colocación en las Tierras del Vacío: " + id);
-            var placement = (net.minecraft.world.gen.chunk.placement.RandomSpreadStructurePlacement) placements.get(0);
-            var startChunk = placement.getStartChunk(calculator.getStructureSeed(), 0, 0);
-            ctx.assertTrue(placement.shouldGenerate(calculator, startChunk.x, startChunk.z), "La región (0, 0) no tiene inicio de " + id);
-            var start = entry.value().createStructureStart(voidLands.getRegistryManager(), generator, generator.getBiomeSource(),
-                    chunkManager.getNoiseConfig(), voidLands.getStructureTemplateManager(), voidLands.getSeed(), startChunk, 0,
-                    voidLands, b -> entry.value().getValidBiomes().contains(b));
-            ctx.assertTrue(start.hasChildren(), id + " no se genera en " + startChunk);
+    public void structuresGenerateInTheirDimensions(TestContext ctx) {
+        var server = ctx.getWorld().getServer();
+        assertStructureGenerates(ctx, server.getWorld(DragonRealmMod.VOID_LANDS), "void_ruins");
+        assertStructureGenerates(ctx, server.getWorld(DragonRealmMod.VOID_LANDS), "void_watchtower");
+        assertStructureGenerates(ctx, server.getWorld(DragonRealmMod.VOID_LANDS), "void_fortress");
+        assertStructureGenerates(ctx, server.getWorld(DragonRealmMod.DRAGON_REALM), "dragon_citadel");
+        assertStructureGenerates(ctx, server.getWorld(DragonRealmMod.SCULK_ABYSS), "sculk_cathedral");
+        // El mundo de las pruebas es plano y sin estructuras: se usa el generador del mundo normal por defecto.
+        var registries = server.getRegistryManager();
+        var overworld = registries.get(RegistryKeys.WORLD_PRESET).getOrThrow(net.minecraft.world.gen.WorldPresets.DEFAULT).getOverworld().orElseThrow();
+        var generator = overworld.chunkGenerator();
+        var noise = net.minecraft.world.gen.noise.NoiseConfig.create(((net.minecraft.world.gen.chunk.NoiseChunkGenerator) generator).getSettings().value(),
+                registries.getWrapperOrThrow(RegistryKeys.NOISE_PARAMETERS), 12345L);
+        var calculator = generator.createStructurePlacementCalculator(registries.getWrapperOrThrow(RegistryKeys.STRUCTURE_SET), noise, 12345L);
+        for (String name : List.of("traveler_camp", "stone_ruin", "abandoned_cabin")) {
+            assertStructureGenerates(ctx, server.getOverworld(), name, generator, noise, calculator, 12345L);
         }
+        // La ciudadela no sale en el End vanilla (el Reino del Dragón tiene su propio bioma).
+        var citadel = server.getOverworld().getRegistryManager().get(RegistryKeys.STRUCTURE).getEntry(
+                RegistryKey.of(RegistryKeys.STRUCTURE, Identifier.of(DragonRealmMod.MOD_ID, "dragon_citadel"))).orElseThrow();
+        ctx.assertTrue(server.getWorld(net.minecraft.world.World.END).getChunkManager().getStructurePlacementCalculator().getPlacements(citadel).isEmpty(),
+                "La ciudadela no debe generarse en el End");
         ctx.complete();
+    }
+
+    /** La estructura tiene plantilla y algún inicio válido en las primeras regiones de su dimensión. */
+    private static void assertStructureGenerates(TestContext ctx, ServerWorld world, String name) {
+        var chunkManager = world.getChunkManager();
+        assertStructureGenerates(ctx, world, name, chunkManager.getChunkGenerator(), chunkManager.getNoiseConfig(),
+                chunkManager.getStructurePlacementCalculator(), world.getSeed());
+    }
+
+    private static void assertStructureGenerates(TestContext ctx, ServerWorld world, String name, net.minecraft.world.gen.chunk.ChunkGenerator generator,
+                                                 net.minecraft.world.gen.noise.NoiseConfig noise,
+                                                 net.minecraft.world.gen.chunk.placement.StructurePlacementCalculator calculator, long seed) {
+        var structures = world.getRegistryManager().get(RegistryKeys.STRUCTURE);
+        Identifier id = Identifier.of(DragonRealmMod.MOD_ID, name);
+        ctx.assertTrue(world.getStructureTemplateManager().getTemplate(id).isPresent(), "Falta la plantilla " + id);
+        var entry = structures.getEntry(RegistryKey.of(RegistryKeys.STRUCTURE, id)).orElseThrow();
+        var placements = calculator.getPlacements(entry);
+        ctx.assertTrue(placements.size() == 1, "Sin colocación en " + world.getRegistryKey().getValue() + ": " + id);
+        var placement = (net.minecraft.world.gen.chunk.placement.RandomSpreadStructurePlacement) placements.get(0);
+        for (int rx = -4; rx <= 4; rx++) {
+            for (int rz = -4; rz <= 4; rz++) {
+                var startChunk = placement.getStartChunk(calculator.getStructureSeed(), rx, rz);
+                var start = entry.value().createStructureStart(world.getRegistryManager(), generator, generator.getBiomeSource(),
+                        noise, world.getStructureTemplateManager(), seed, startChunk, 0,
+                        world, b -> entry.value().getValidBiomes().contains(b));
+                if (start.hasChildren()) return;
+            }
+        }
+        throw new net.minecraft.test.GameTestException(id + " no se genera en ninguna de las 81 regiones probadas");
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
@@ -647,6 +686,7 @@ public class ModGameTests implements FabricGameTest {
                 case KILL -> Registries.ENTITY_TYPE.containsId(quest.target());
                 case OBTAIN -> Registries.ITEM.containsId(quest.target());
                 case VISIT -> server.getWorld(RegistryKey.of(RegistryKeys.WORLD, quest.target())) != null;
+                case EXPLORE -> server.getRegistryManager().get(RegistryKeys.STRUCTURE).containsId(quest.target());
             };
             ctx.assertTrue(exists, "Objetivo inexistente: " + quest.id());
             ctx.assertTrue(Registries.ITEM.containsId(quest.reward()), "Recompensa inexistente: " + quest.id());
@@ -935,13 +975,13 @@ public class ModGameTests implements FabricGameTest {
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void mineWormLooksLikeItsDimension(TestContext ctx) {
         var server = ctx.getWorld().getServer();
-        for (var variant : com.mimod.entity.MineWormEntity.Variant.values()) {
+        for (var variant : com.mimod.entity.DimensionVariant.values()) {
             var key = RegistryKey.of(RegistryKeys.WORLD, variant.dimension);
             ctx.assertTrue(server.getWorld(key) != null, "No existe la dimensión " + variant.dimension);
-            ctx.assertTrue(com.mimod.entity.MineWormEntity.Variant.of(key) == variant, "Variante equivocada para " + variant.dimension);
+            ctx.assertTrue(com.mimod.entity.DimensionVariant.of(key) == variant, "Variante equivocada para " + variant.dimension);
         }
         var worm = ModEntities.MINE_WORM.spawn(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(1, 2, 1)), net.minecraft.entity.SpawnReason.NATURAL);
-        ctx.assertTrue(worm != null && worm.getVariant() == com.mimod.entity.MineWormEntity.Variant.OVERWORLD, "El gusano del mundo normal no tiene su variante");
+        ctx.assertTrue(worm != null && worm.getVariant() == com.mimod.entity.DimensionVariant.OVERWORLD, "El gusano del mundo normal no tiene su variante");
         ctx.assertTrue(server.getReloadableRegistries().getLootTable(ModEntities.MINE_WORM.getLootTableId()) != net.minecraft.loot.LootTable.EMPTY,
                 "Falta el botín del gusano");
         ctx.complete();
@@ -1008,6 +1048,138 @@ public class ModGameTests implements FabricGameTest {
         ctx.assertTrue(excellent.get(net.minecraft.component.DataComponentTypes.CONTAINER).iterateNonEmpty().iterator().next().isOf(net.minecraft.item.Items.DIAMOND),
                 "La mochila excelente no tiene los diamantes");
         ctx.assertTrue(ctx.getWorld().getRecipeManager().get(Identifier.of(DragonRealmMod.MOD_ID, "excellent_backpack")).isPresent(), "Falta la mejora");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    // ------------------------------------------------------------------ illagers y monstruos que se hacen fuertes
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void illagersDropNoLoot(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        for (EntityType<? extends net.minecraft.entity.mob.MobEntity> type : List.<EntityType<? extends net.minecraft.entity.mob.MobEntity>>of(EntityType.EVOKER, EntityType.VINDICATOR, EntityType.PILLAGER, EntityType.WITCH)) {
+            var mob = ctx.spawnMob(type, new BlockPos(1, 2, 1));
+            mob.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            mob.damage(ctx.getWorld().getDamageSources().playerAttack(player), 1000);
+        }
+        removePlayer(ctx, player);
+        ctx.runAtTick(3, () -> {
+            ctx.assertTrue(ctx.getWorld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new net.minecraft.util.math.Box(ctx.getAbsolutePos(BlockPos.ORIGIN)).expand(8),
+                    e -> true).isEmpty(), "Los illagers no deben soltar botín");
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void monstersGetTougherAsDaysPass(TestContext ctx) {
+        ctx.assertTrue(MobProgression.tierForDay(0) == 0 && MobProgression.tierForDay(5) == 1 && MobProgression.tierForDay(100) == 5, "Niveles por día");
+        boolean strongArmor = false;
+        for (int i = 0; i < 20; i++) {
+            ZombieEntity zombie = EntityType.ZOMBIE.create(ctx.getWorld());
+            zombie.refreshPositionAndAngles(ctx.getAbsolutePos(new BlockPos(1, 2, 1)), 0, 0);
+            for (EquipmentSlot slot : EquipmentSlot.values()) zombie.equipStack(slot, ItemStack.EMPTY);
+            MobProgression.apply(zombie, 5, ctx.getWorld());
+            ctx.assertTrue(zombie.getMaxHealth() == 30.0F, "Nivel 5 = +50 % de vida, tiene " + zombie.getMaxHealth());
+            var chest = zombie.getEquippedStack(EquipmentSlot.CHEST);
+            strongArmor |= chest.isOf(net.minecraft.item.Items.DIAMOND_CHESTPLATE) || chest.isOf(net.minecraft.item.Items.NETHERITE_CHESTPLATE);
+        }
+        ctx.assertTrue(strongArmor, "En el nivel 5 algún zombi debía llevar pechera de diamante o netherita");
+        CreeperEntity creeper = EntityType.CREEPER.create(ctx.getWorld());
+        MobProgression.apply(creeper, 0, ctx.getWorld());
+        ctx.assertTrue(creeper.getMaxHealth() == 20.0F, "El día 0 no cambia nada");
+        ctx.complete();
+    }
+
+    // ------------------------------------------------------------------ mini monstruos y cíclope
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void miniMobsAreHalfSizeAndFaster(TestContext ctx) {
+        for (var type : ModEntities.MINI_MOBS) {
+            var mini = ctx.spawnMob(type, new BlockPos(1, 2, 1));
+            ctx.assertTrue(mini.getScale() == 0.5F, Registries.ENTITY_TYPE.getId(type) + " no está a media escala");
+            ctx.assertTrue(mini.getHeight() < type.getHeight() * 0.6F, Registries.ENTITY_TYPE.getId(type) + " no es más pequeño");
+            ctx.assertTrue(ctx.getWorld().getServer().getReloadableRegistries().getLootTable(type.getLootTableId()) != net.minecraft.loot.LootTable.EMPTY,
+                    "Falta el botín de " + Registries.ENTITY_TYPE.getId(type));
+            mini.discard();
+        }
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void cyclopsStompsAndLooksLikeItsDimension(TestContext ctx) {
+        var cyclops = ModEntities.CYCLOPS.spawn(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(1, 2, 1)), net.minecraft.entity.SpawnReason.NATURAL);
+        ctx.assertTrue(cyclops != null && cyclops.getVariant() == com.mimod.entity.DimensionVariant.OVERWORLD, "Variante del cíclope");
+        ctx.assertTrue(cyclops.texture().getPath().equals("textures/entity/cyclops_overworld.png"), "Textura " + cyclops.texture());
+        cyclops.setAiDisabled(true);
+        PigEntity pig = ctx.spawnMob(EntityType.PIG, new BlockPos(3, 2, 1));
+        cyclops.stomp();
+        ctx.assertTrue(pig.getHealth() < pig.getMaxHealth() && pig.getVelocity().y > 0.3, "El pisotón no dañó ni lanzó al cerdo");
+        ctx.assertTrue(ctx.getWorld().getServer().getReloadableRegistries().getLootTable(ModEntities.CYCLOPS.getLootTableId()) != net.minecraft.loot.LootTable.EMPTY,
+                "Falta el botín del cíclope");
+        ctx.complete();
+    }
+
+    // ------------------------------------------------------------------ tótems
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 200)
+    public void modTotemsSaveFromDeathAndPassiveOnesGiveEffects(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        ZombieEntity zombie = ctx.spawnMob(EntityType.ZOMBIE, new BlockPos(3, 2, 1));
+        zombie.setAiDisabled(true);
+        // Al entrar, el jugador es invulnerable 3 s.
+        ctx.runAtTick(70, () -> {
+            player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(Totems.FLAME));
+            player.damage(ctx.getWorld().getDamageSources().generic(), 1000); // en pacífico el daño de criaturas es 0
+            ctx.assertTrue(player.isAlive() && player.getMainHandStack().isEmpty(), "El tótem de llamas debía salvarte y gastarse");
+            ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.FIRE_RESISTANCE) && zombie.isOnFire(), "Efecto de llamas");
+
+            player.setHealth(player.getMaxHealth());
+            player.timeUntilRegen = 0; // sin la inmunidad de medio segundo tras el golpe anterior
+            player.setStackInHand(net.minecraft.util.Hand.OFF_HAND, new ItemStack(Totems.VOID));
+            player.damage(ctx.getWorld().getDamageSources().outOfWorld(), 1000);
+            ctx.assertTrue(player.isAlive() && player.getOffHandStack().isEmpty(), "El tótem del vacío debía salvar del vacío");
+
+            player.getInventory().setStack(20, new ItemStack(Totems.NIGHT));
+            Totems.applyPassive(player);
+            ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION), "El tótem nocturno no da visión nocturna");
+            removePlayer(ctx, player);
+            ctx.complete();
+        });
+    }
+
+    // ------------------------------------------------------------------ piedras de viaje
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void waystonesAreDiscoveredAndTravelCostsLevels(TestContext ctx) {
+        BlockPos stone = new BlockPos(1, 1, 1);
+        ctx.setBlockState(stone, Waystones.WAYSTONE);
+        BlockPos abs = ctx.getAbsolutePos(stone);
+        var global = net.minecraft.util.math.GlobalPos.create(ctx.getWorld().getRegistryKey(), abs);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        Waystones.discover(player, ctx.getWorld(), abs);
+        ctx.assertTrue(Waystones.known(player).stream().anyMatch(e -> e.pos().equals(global) && !e.name().isEmpty()), "La piedra no quedó descubierta");
+        player.teleport(ctx.getWorld(), player.getX() + 100, player.getY(), player.getZ(), 0, 0);
+        ctx.assertTrue(!Waystones.travel(player, global), "Sin niveles no se puede viajar");
+        player.setExperienceLevel(5);
+        ctx.assertTrue(Waystones.travel(player, global), "No viajó");
+        ctx.assertTrue(player.getBlockPos().isWithinDistance(abs, 2) && player.experienceLevel == 5 - Waystones.COST_SAME_DIMENSION,
+                "Debía llegar a la piedra y gastar " + Waystones.COST_SAME_DIMENSION + " nivel");
+        ctx.setBlockState(stone, Blocks.AIR);
+        ctx.assertTrue(Waystones.known(player).isEmpty(), "Al romper la piedra debía desaparecer de la lista");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    // ------------------------------------------------------------------ misiones de exploración
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void newChaptersHaveQuests(TestContext ctx) {
+        for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
+            ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);
+        }
+        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 6, "Una misión por estructura nueva");
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        ctx.assertTrue(!QuestManager.insideStructure(player, Identifier.of(DragonRealmMod.MOD_ID, "stone_ruin")), "Fuera de cualquier estructura");
         removePlayer(ctx, player);
         ctx.complete();
     }

@@ -65,11 +65,20 @@ geodas de amatista y menas. Biomas: **Cavernas de Sculk**, **Huecos del Eco** (s
 | Espectro del Eco | 20 | calavera voladora que atraviesa paredes; da Debilidad | membrana de phantom, fragmento de eco |
 | Arquero del Eco | 24 | esqueleto con arco; flechas de Oscuridad + Lentitud | huesos, flechas, fragmento de eco |
 
-### Estructuras (Tierras del Vacío)
-| Estructura | Contenido |
-|---|---|
-| Ruinas del Vacío | templo en ruinas, 1 cofre y generador de Vigías; dentro aparecen más Vigías y ballesteros |
-| Atalaya del Vacío | torre de 3 pisos, 2 cofres y generador de Ballesteros; dentro aparecen más ballesteros |
+### Estructuras
+| Estructura | Dónde | Contenido |
+|---|---|---|
+| Ruinas del Vacío | Tierras del Vacío | templo en ruinas, 1 cofre y generador de Vigías; dentro aparecen más Vigías y ballesteros |
+| Atalaya del Vacío | Tierras del Vacío | torre de 3 pisos, 2 cofres y generador de Ballesteros; dentro aparecen más ballesteros |
+| **Fortaleza del Vacío** | Tierras del Vacío | muralla con 4 torres (generadores de ballesteros), patio y torre del homenaje de 3 pisos: armería, biblioteca con mesa de encantar y sala del trono; 6 cofres y piedra de viaje en lo alto |
+| **Ciudadela del Dragón** | Reino del Dragón | isla **flotante** (altura 96) con muralla, 4 santuarios con cofre y templo de 2 pisos (blaze y wyvern); 7 cofres y piedra de viaje en el tejado |
+| **Catedral de Sculk** | Abismo de Sculk | nave enterrada con columnas, 4 capillas con cofre, altar con catalizador y 2 cofres, túnel de entrada; generadores de acechadores y arqueros |
+| Campamento de viajeros | mundo normal | tienda, cama, fogata, cofre y piedra de viaje |
+| Ruina de piedra | mundo normal | muros rotos con musgo, cofre (puede traer un tótem de inmortalidad) y piedra de viaje |
+| Cabaña abandonada | bosques y taigas | cabaña de abeto con mesa, horno, estanterías y cofre; zombis y esqueletos alrededor |
+
+El Reino del Dragón tiene ahora su propio bioma (Tierras Altas del Dragón, copia de las tierras altas del End), así que
+la ciudadela y la draconita ya no aparecen en el End vanilla.
 
 Cofres: armadura de cuero > cota de malla > hierro > oro > diamante > vacío > netherita (cuanto más rara, menos probable;
 30 % encantada), además de fragmentos, lingotes, diamantes, etc. Se regeneran con `python3 tools/gen_structures.py`.
@@ -218,9 +227,56 @@ No admiten mochilas ni cajas de shulker dentro.
 Aparece en cuevas y minas oscuras de **todas las dimensiones**, en grupos de 1–3, con una textura distinta en cada una
 (mundo normal, Nether, End, Tierras del Vacío, Reino del Dragón, Abismo de Sculk) y botín propio de la dimensión.
 
+### Monstruos más fuertes con los días
+Los monstruos vanilla (y los mini) se endurecen según los días del mundo: a partir del día **5, 15, 30, 50 y 80** sube
+un nivel. Cada nivel da +10 % de vida y daño; zombis, esqueletos y piglins además pueden llevar armadura (cuero/oro →
+cota de malla/hierro → hierro/diamante → diamante → diamante/netherita) y los zombis armas. Desde el nivel 3 el equipo
+puede venir encantado. Solo sueltan ese equipo un 2 % de las veces. Los jefes no cambian.
+
+Los **illagers** (evocador, vindicador, saqueador, ilusionista), las **brujas** y el **devastador** ya no sueltan botín
+(tampoco el tótem de inmortalidad).
+
+### Mini monstruos
+Mini esqueleto, mini creeper (explosión más pequeña), mini araña y mini enderman: la mitad de tamaño y de vida, más
+rápidos; aparecen de noche en el mundo normal y sueltan el botín de su versión normal.
+
+### Cíclope
+Gigante de un ojo (3 bloques de alto, 40 ❤) en **todas las dimensiones**, con textura propia en cada una. Golpea con un
+garrote y cada 8 s pisotea el suelo: daña y lanza por los aires a todo lo que tenga a 4,5 bloques. Suelta un **ojo de
+cíclope** (si lo mata un jugador), cuero y botín de su dimensión (hierro, oro, perlas, fragmentos del vacío, draconita o
+fragmentos de eco).
+
+### Tótems
+**En la mano te salvan de morir** como el de inmortalidad (y además):
+
+| Tótem | Efecto extra | Receta (`_X_ / XNX / _O_`, N núcleo, O ojo de cíclope) |
+|---|---|---|
+| Llamas | resistencia al fuego; quema a los enemigos cercanos | X polvo de blaze |
+| Vacío | también salva del vacío (te lleva al punto de aparición); si no, te teletransporta lejos | X fragmento del vacío |
+| Tormenta | rayos sobre los enemigos cercanos y Velocidad II | X pararrayos |
+| Vida | recuperas 5 ❤, Regeneración III y Absorción IV | X rodaja de sandía reluciente |
+| Eco | invisibilidad; los enemigos quedan a oscuras, lentos y débiles | X fragmento de eco |
+
+**Pasivos** (funcionan desde cualquier parte del inventario; receta `_X_ / XNX / _X_`):
+Prisa (Prisa I, bloque de redstone), Viento (Velocidad I, pluma), Marino (respiración acuática y gracia del delfín,
+cristales de prismarina) y Nocturno (visión nocturna, zanahoria dorada).
+
+**Núcleo de tótem**: `_G_ / GEG / _G_` (oro, esmeralda). También salen tótems en los cofres de las estructuras.
+
+### Piedras de viaje y mapa del mundo
+**Piedra de viaje** (`_A_ / SES / BBB`: amatista, ladrillos de piedra, perla de ender, pizarra pulida): clic derecho la
+descubre y abre el mapa. Aparecen en todas las estructuras nuevas. Si la colocas con un nombre puesto en el yunque, usa
+ese nombre; si no, recibe uno inventado.
+
+**Mapa del mundo** (tecla **M**): muestra el terreno que has explorado (se guarda en `.minecraft/mimod_map/` por mundo y
+dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rueda para el zoom, espacio para centrarte.
+**Clic en una piedra** (en el mapa o en la lista de la izquierda, que incluye las de otras dimensiones) para viajar:
+1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
+
 ### Misiones
-40 misiones en 6 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
-Abismo de Sculk) de tres tipos: **derrotar** criaturas (vanilla y del mod), **conseguir** objetos y **viajar** a dimensiones.
+67 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
+objetos, **viajar** a dimensiones y **explorar** estructuras (entrar en ellas).
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
 (se conserva al morir).
 
@@ -249,8 +305,8 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 45 GameTests en un servidor headless:
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 52 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
-rareza de fabricación y enfriamientos, habilidad sónica, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, corazón del dragón, botines y recetas.
+rareza de fabricación y enfriamientos, habilidad sónica, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).

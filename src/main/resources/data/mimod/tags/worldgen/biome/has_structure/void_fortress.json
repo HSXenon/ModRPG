@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "mimod:void_forest",
+    "mimod:ashen_wastes",
+    "mimod:crystal_fields"
+  ]
+}

@@ -18,7 +18,7 @@ import java.util.List;
 public class QuestScreen extends Screen {
     private static final int BG = 0xE0141019, BORDER = 0xFF6A4CA0, SELECTED = 0x50A070FF, HOVER = 0x28FFFFFF;
     private static final int BAR_BG = 0xFF2A2833, BAR = 0xFFE0B040, BAR_DONE = 0xFF55D060, DONE_ROW = 0x2055D060;
-    private static final int SIDEBAR = 132, ROW = 26, CHAPTER_ROW = 26;
+    private static final int SIDEBAR = 132, ROW = 26, CHAPTER_ROW = 24;
 
     private static Quest.Chapter selected = Quest.Chapter.SURVIVAL;
     private int left, top, panelW, panelH, scroll;

@@ -85,9 +85,17 @@ public final class QuestManager {
                     if (have > progress(player).get(quest)) advance(player, quest, Math.min(have, quest.count()));
                 }
                 case VISIT -> { if (quest.target().equals(dimension)) advance(player, quest, 1); }
+                case EXPLORE -> { if (insideStructure(player, quest.target())) advance(player, quest, 1); }
                 case KILL -> {}
             }
         }
+    }
+
+    /** Dentro de la caja de una estructura (cualquiera de sus piezas). */
+    public static boolean insideStructure(ServerPlayerEntity player, Identifier structureId) {
+        var world = player.getServerWorld();
+        var structure = world.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).get(structureId);
+        return structure != null && world.getStructureAccessor().getStructureContaining(player.getBlockPos(), structure).hasChildren();
     }
 
     private static void advance(ServerPlayerEntity player, Quest quest, int value) {

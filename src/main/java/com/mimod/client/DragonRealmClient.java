@@ -22,7 +22,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.Identifier;
 import com.mimod.artifact.Artifacts;
-import com.mimod.entity.MineWormEntity;
 import com.mimod.machine.Machines;
 import com.mimod.storage.Storage;
 import com.mimod.backpack.Backpacks;
@@ -57,6 +56,9 @@ public class DragonRealmClient implements ClientModInitializer {
     public static final KeyBinding QUEST_KEY = KeyBindingHelper.registerKeyBinding(
             new KeyBinding("key.mimod.quests", GLFW.GLFW_KEY_J, "key.categories.mimod"));
     /** Abre las ranuras de artefactos (K por defecto). */
+    public static final KeyBinding MAP_KEY = KeyBindingHelper.registerKeyBinding(
+            new KeyBinding("key.mimod.map", GLFW.GLFW_KEY_M, "key.categories.mimod"));
+
     public static final KeyBinding ARTIFACT_KEY = KeyBindingHelper.registerKeyBinding(
             new KeyBinding("key.mimod.artifacts", GLFW.GLFW_KEY_K, "key.categories.mimod"));
     private static Set<String> lastCompleted = Set.of();
@@ -108,7 +110,12 @@ public class DragonRealmClient implements ClientModInitializer {
                 ModEntities.DEEP_CRAWLER, ModEntities.ECHO_WRAITH, ModEntities.ECHO_ARCHER)) {
             registerRig(type);
         }
-        registerRig(ModEntities.MINE_WORM, worm -> MineWormEntity.texture(worm.getVariant()));
+        registerRig(ModEntities.MINE_WORM, com.mimod.entity.DimensionalMonster::texture);
+        registerRig(ModEntities.CYCLOPS, com.mimod.entity.DimensionalMonster::texture);
+        EntityRendererRegistry.register(ModEntities.MINI_SKELETON, net.minecraft.client.render.entity.SkeletonEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.MINI_CREEPER, net.minecraft.client.render.entity.CreeperEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.MINI_SPIDER, net.minecraft.client.render.entity.SpiderEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.MINI_ENDERMAN, net.minecraft.client.render.entity.EndermanEntityRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(ABYSSAL_DRAGON_LAYER, AbyssalDragonModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.ABYSSAL_DRAGON, ctx -> new MobEntityRenderer<AbyssalDragonEntity, AbyssalDragonModel>(
                 ctx, new AbyssalDragonModel(ctx.getPart(ABYSSAL_DRAGON_LAYER)), 1.6F) {
@@ -161,6 +168,20 @@ public class DragonRealmClient implements ClientModInitializer {
         HandledScreens.register(Machines.FACTORY_SCREEN_HANDLER, FactoryScreen::new);
         HandledScreens.register(Storage.SCREEN_HANDLER, StorageScreen::new);
         HandledScreens.register(Backpacks.SCREEN_HANDLER, BackpackScreen::new);
+        // Mapa del mundo y piedras de viaje
+        ClientPlayNetworking.registerGlobalReceiver(com.mimod.waystone.Waystones.ListPayload.ID, (payload, context) -> MapData.waystones = payload.entries());
+        ClientPlayNetworking.registerGlobalReceiver(com.mimod.waystone.Waystones.OpenMapPayload.ID,
+                (payload, context) -> context.client().setScreen(new WorldMapScreen(payload.focus())));
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> MapData.load(client));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> MapData.save(client));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            MapData.tick(client);
+            while (MAP_KEY.wasPressed()) {
+                if (client.currentScreen == null && client.player != null) client.setScreen(new WorldMapScreen(client.player.getBlockPos()));
+            }
+        });
+        ClientPlayNetworking.registerGlobalReceiver(com.mimod.item.totem.Totems.FloatingPayload.ID,
+                (payload, context) -> context.client().gameRenderer.showFloatingItem(payload.stack()));
         ClientPlayNetworking.registerGlobalReceiver(Storage.ContentsPayload.ID, (payload, context) -> StorageScreen.contents = payload.entries());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (ARTIFACT_KEY.wasPressed()) {

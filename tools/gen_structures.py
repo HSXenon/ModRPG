@@ -12,6 +12,7 @@ Uso (desde la raíz del proyecto): python3 tools/gen_structures.py
 """
 import gzip
 import json
+import math
 import os
 import random
 import struct
@@ -189,6 +190,317 @@ def void_watchtower():
     t.save("void_watchtower")
 
 
+# ------------------------------------------------------------------------------------------- utilidades de construcción
+WAYSTONE = "mimod:waystone"
+AIR = "minecraft:air"
+
+
+def box_walls(t, a, b, block, props=None):
+    """Paredes de una caja (sin suelo ni techo)."""
+    for y in range(a[1], b[1] + 1):
+        for x in range(a[0], b[0] + 1):
+            for z in range(a[2], b[2] + 1):
+                if x in (a[0], b[0]) or z in (a[2], b[2]):
+                    t.set((x, y, z), block, props)
+
+
+def put(t, pos, block_tuple):
+    name, props, be = block_tuple
+    t.set(pos, name, props, be)
+
+
+def lantern(hanging=False, soul=False):
+    return ("minecraft:soul_lantern" if soul else "minecraft:lantern", {"hanging": str(hanging).lower(), "waterlogged": "false"}, None)
+
+
+# ------------------------------------------------------------------------------------------- mundo normal (básicas)
+def traveler_camp():
+    """Campamento: tienda de lana, fogata, troncos para sentarse, cofre y una piedra de viaje."""
+    t = Template((11, 6, 11))
+    for x in range(11):
+        for z in range(11):
+            t.set((x, 0, z), "minecraft:coarse_dirt" if (x + z) % 3 else "minecraft:dirt_path")
+    # tienda en A
+    for z in range(1, 6):
+        for i, y in enumerate(range(1, 5)):
+            wool = "minecraft:white_wool" if z % 2 else "minecraft:red_wool"
+            t.set((1 + i, y, z), wool)
+            t.set((7 - i, y, z), wool)
+        t.fill((2, 1, z), (6, 3, z), AIR)
+    t.set((4, 4, 3), "minecraft:red_wool")
+    t.fill((2, 1, 5), (6, 3, 5), "minecraft:white_wool")
+    t.set((4, 1, 5), AIR)
+    put(t, (3, 1, 4), chest("mimod:chests/traveler_camp", "north"))
+    t.set((5, 1, 4), "minecraft:red_bed", {"facing": "north", "part": "head", "occupied": "false"})
+    t.set((5, 1, 5), AIR)
+    t.set((5, 1, 3), "minecraft:red_bed", {"facing": "north", "part": "foot", "occupied": "false"})
+    # fogata con troncos
+    t.set((5, 1, 8), "minecraft:campfire", {"facing": "north", "lit": "true", "signal_fire": "false", "waterlogged": "false"})
+    t.set((3, 1, 8), "minecraft:oak_log", {"axis": "z"})
+    t.set((7, 1, 8), "minecraft:oak_log", {"axis": "z"})
+    t.set((5, 1, 10), "minecraft:oak_log", {"axis": "x"})
+    t.set((9, 1, 2), WAYSTONE)
+    t.set((9, 1, 9), "minecraft:barrel", {"facing": "up", "open": "false"})
+    t.save("traveler_camp")
+
+
+def stone_ruin():
+    """Ruina de piedra: muros rotos con musgo, columnas, cofre bajo los escombros y piedra de viaje."""
+    rng = random.Random(21)
+    t = Template((13, 7, 13))
+    stones = ["minecraft:stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:cracked_stone_bricks", "minecraft:cobblestone",
+              "minecraft:mossy_cobblestone"]
+    for x in range(13):
+        for z in range(13):
+            if rng.random() < 0.85:
+                t.set((x, 0, z), rng.choice(stones))
+    for i in range(13):
+        for x, z in ((i, 0), (i, 12), (0, i), (12, i)):
+            for y in range(1, rng.randint(0, 5) + 1):
+                t.set((x, y, z), rng.choice(stones))
+    for x, z in ((3, 3), (9, 3), (3, 9), (9, 9)):
+        for y in range(1, rng.randint(2, 6) + 1):
+            t.set((x, y, z), "minecraft:stone_brick_wall", {"up": "true", "east": "none", "west": "none", "north": "none", "south": "none",
+                                                           "waterlogged": "false"})
+    t.set((6, 1, 6), WAYSTONE)
+    put(t, (6, 1, 10), chest("mimod:chests/stone_ruin", "north"))
+    t.set((5, 1, 10), "minecraft:cobweb")
+    t.set((2, 1, 2), "minecraft:mossy_cobblestone")
+    t.save("stone_ruin")
+
+
+def abandoned_cabin():
+    """Cabaña abandonada de abeto: mesa, horno, estantería, telarañas y cofre."""
+    t = Template((9, 8, 9))
+    t.fill((0, 0, 0), (8, 0, 8), "minecraft:cobblestone")
+    t.fill((1, 0, 1), (7, 0, 7), "minecraft:spruce_planks")
+    box_walls(t, (1, 1, 1), (7, 3, 7), "minecraft:spruce_planks")
+    for x, z in ((1, 1), (7, 1), (1, 7), (7, 7)):
+        t.fill((x, 1, z), (x, 3, z), "minecraft:spruce_log", {"axis": "y"})
+    t.fill((2, 1, 2), (6, 3, 6), AIR)
+    t.set((4, 1, 1), AIR)
+    t.set((4, 2, 1), AIR)
+    for z in (4,):
+        for x in (1, 7):
+            t.set((x, 2, z), "minecraft:glass_pane")
+    # tejado en escalones de losas
+    for level, y in enumerate(range(4, 7)):
+        t.fill((level, y, 0), (8 - level, y, 8), "minecraft:spruce_slab", {"type": "bottom", "waterlogged": "false"})
+        t.fill((level + 1, y, 1), (7 - level, y, 7), "minecraft:spruce_planks")
+    t.set((4, 7, 4), "minecraft:spruce_slab", {"type": "bottom", "waterlogged": "false"})
+    t.set((2, 1, 6), "minecraft:crafting_table")
+    t.set((3, 1, 6), "minecraft:furnace", {"facing": "north", "lit": "false"})
+    t.set((6, 1, 6), "minecraft:bookshelf")
+    t.set((6, 2, 6), "minecraft:bookshelf")
+    put(t, (6, 1, 3), chest("mimod:chests/abandoned_cabin", "west"))
+    put(t, (4, 3, 4), lantern(hanging=True))
+    for pos in ((2, 3, 2), (6, 3, 2), (2, 3, 5)):
+        t.set(pos, "minecraft:cobweb")
+    t.save("abandoned_cabin")
+
+
+# ------------------------------------------------------------------------------------------- dimensiones (complejas)
+def void_fortress():
+    """Fortaleza del Vacío: muralla con 4 torres, patio y torre del homenaje de 3 pisos (armería, biblioteca, trono)."""
+    rng = random.Random(31)
+    S, H = 31, 26
+    t = Template((S, H, S))
+
+    def brick():
+        return BRICKS if rng.random() < 0.85 else STONE
+
+    for x in range(S):
+        for z in range(S):
+            t.set((x, 0, z), brick())
+    # muralla
+    for y in range(1, 8):
+        for i in range(S):
+            for x, z in ((i, 0), (i, S - 1), (0, i), (S - 1, i)):
+                t.set((x, y, z), brick())
+    for i in range(0, S, 2):
+        for x, z in ((i, 0), (i, S - 1), (0, i), (S - 1, i)):
+            t.set((x, 8, z), brick())
+    t.fill((14, 1, 0), (16, 4, 0), AIR)                                    # puerta
+    t.fill((14, 5, 0), (16, 5, 0), "minecraft:iron_bars")
+    # torres de las esquinas (5x5, 12 de alto) con ballesteros
+    for cx, cz in ((0, 0), (S - 5, 0), (0, S - 5), (S - 5, S - 5)):
+        for y in range(1, 12):
+            box_walls(t, (cx, y, cz), (cx + 4, y, cz + 4), LOG if y % 4 == 0 else brick(), {"axis": "y"} if y % 4 == 0 else None)
+            t.fill((cx + 1, y, cz + 1), (cx + 3, y, cz + 3), AIR)
+        t.fill((cx + 1, 6, cz + 1), (cx + 3, 6, cz + 3), PLANKS)
+        t.fill((cx, 12, cz), (cx + 4, 12, cz + 4), BRICKS)
+        put(t, (cx + 2, 7, cz + 2), spawner("mimod:void_crossbowman"))
+        # entrada desde el patio
+        dx = cx + 4 if cx == 0 else cx
+        dz = cz + 2
+        t.set((dx, 1, dz), AIR)
+        t.set((dx, 2, dz), AIR)
+    # patio: caminos y faroles
+    for i in range(1, S - 1):
+        t.set((15, 0, i), FRAME)
+    for x, z in ((8, 6), (22, 6), (8, 24), (22, 24)):
+        t.fill((x, 1, z), (x, 3, z), LOG, {"axis": "y"})
+        put(t, (x, 4, z), lantern(soul=True))
+    # torre del homenaje 13x13, 3 pisos
+    k0, k1 = 9, 21
+    for y in range(1, 22):
+        box_walls(t, (k0, y, k0), (k1, y, k1), LOG if (y % 7 == 0) else brick(), {"axis": "y"} if y % 7 == 0 else None)
+        t.fill((k0 + 1, y, k0 + 1), (k1 - 1, y, k1 - 1), AIR)
+    for y in (7, 14):
+        t.fill((k0 + 1, y, k0 + 1), (k1 - 1, y, k1 - 1), PLANKS)
+        t.set((k0 + 1, y, k1 - 1), AIR)
+    for y in range(1, 21):
+        t.set((k0 + 1, y, k1 - 1), "minecraft:ladder", {"facing": "east", "waterlogged": "false"})
+    t.fill((k0, 21, k0), (k1, 21, k1), BRICKS)
+    for i in range(k0, k1 + 1, 2):
+        for x, z in ((i, k0), (i, k1), (k0, i), (k1, i)):
+            t.set((x, 22, z), brick())
+    t.fill((14, 1, k0), (16, 3, k0), AIR)                                  # puerta del homenaje
+    for y in (3, 10, 17):                                                  # ventanas
+        for x, z in ((15, k0), (15, k1), (k0, 15), (k1, 15)):
+            if y != 3 or z != k0:
+                t.set((x, y, z), "minecraft:iron_bars")
+    # piso 1: armería
+    put(t, (k0 + 2, 1, k0 + 2), chest("mimod:chests/void_fortress", "south"))
+    put(t, (k1 - 2, 1, k0 + 2), chest("mimod:chests/void_fortress", "south"))
+    for x in range(k0 + 3, k1 - 2, 2):
+        t.set((x, 1, k1 - 1), "minecraft:anvil", {"facing": "north"})
+    put(t, (15, 1, 15), spawner("mimod:void_watcher"))
+    # piso 2: biblioteca
+    for x in range(k0 + 1, k1):
+        for y in (8, 9):
+            if x != k0 + 1:
+                t.set((x, y, k1 - 1), "minecraft:bookshelf")
+                t.set((x, y, k0 + 1), "minecraft:bookshelf")
+    t.set((15, 8, 15), "minecraft:enchanting_table")
+    put(t, (k1 - 2, 8, 15), chest("mimod:chests/void_fortress", "west"))
+    # piso 3: sala del trono
+    t.fill((14, 15, k1 - 3), (16, 15, k1 - 2), FRAME)
+    t.set((15, 16, k1 - 2), "minecraft:crying_obsidian")
+    put(t, (13, 15, k1 - 2), chest("mimod:chests/void_fortress", "north"))
+    put(t, (17, 15, k1 - 2), chest("mimod:chests/void_fortress", "north"))
+    put(t, (15, 15, 13), spawner("mimod:crystal_stalker"))
+    t.set((15, 22, 15), WAYSTONE)
+    t.save("void_fortress")
+
+
+def dragon_citadel():
+    """Ciudadela flotante del Reino del Dragón: isla de piedra del End con muralla, 4 santuarios y templo de 2 pisos."""
+    rng = random.Random(41)
+    S = 35
+    c = S // 2
+    t = Template((S, 32, S))
+    BASE = 12                                                               # altura del suelo de la ciudadela
+    for x in range(S):
+        for z in range(S):
+            d = math.hypot(x - c, z - c)
+            if d > c:
+                continue
+            depth = int((c - d) * 0.75) + rng.randint(0, 2)                # cono invertido (isla flotante)
+            for y in range(max(0, BASE - depth), BASE):
+                t.set((x, y, z), "minecraft:end_stone")
+            t.set((x, BASE, z), "minecraft:end_stone_bricks" if d < c - 1.5 else "minecraft:purpur_block")
+            if c - 1.5 <= d <= c and rng.random() < 0.9:                    # muralla circular
+                for y in range(BASE + 1, BASE + 4):
+                    t.set((x, y, z), "minecraft:purpur_block")
+    for x, z in ((c, 1), (c, S - 2), (1, c), (S - 2, c)):                    # entradas
+        t.fill((x - 1, BASE + 1, z - 1), (x + 1, BASE + 3, z + 1), AIR)
+    # santuarios con cofre y varilla del End
+    for sx, sz in ((7, 7), (S - 8, 7), (7, S - 8), (S - 8, S - 8)):
+        for x, z in ((sx - 1, sz - 1), (sx + 1, sz - 1), (sx - 1, sz + 1), (sx + 1, sz + 1)):
+            t.fill((x, BASE + 1, z), (x, BASE + 4, z), "minecraft:purpur_pillar", {"axis": "y"})
+        t.fill((sx - 1, BASE + 5, sz - 1), (sx + 1, BASE + 5, sz + 1), "minecraft:purpur_slab", {"type": "bottom", "waterlogged": "false"})
+        put(t, (sx, BASE + 1, sz), chest("mimod:chests/dragon_citadel", "south"))
+        t.set((sx, BASE + 4, sz), "minecraft:end_rod", {"facing": "down"})
+    # templo central 11x11, 2 pisos
+    a, b = c - 5, c + 5
+    for y in range(BASE + 1, BASE + 13):
+        box_walls(t, (a, y, a), (b, y, b), "minecraft:purpur_pillar" if y % 6 == 0 else "minecraft:end_stone_bricks",
+                  {"axis": "y"} if y % 6 == 0 else None)
+        t.fill((a + 1, y, a + 1), (b - 1, y, b - 1), AIR)
+    for x, z in ((a, a), (b, a), (a, b), (b, b)):
+        t.fill((x, BASE + 1, z), (x, BASE + 13, z), "minecraft:obsidian")
+    t.fill((c - 1, BASE + 1, a), (c + 1, BASE + 4, a), AIR)
+    t.fill((a + 1, BASE + 7, a + 1), (b - 1, BASE + 7, b - 1), "minecraft:purpur_block")
+    t.set((a + 1, BASE + 7, b - 1), AIR)
+    for y in range(BASE + 1, BASE + 13):
+        t.set((a + 1, y, b - 1), "minecraft:ladder", {"facing": "east", "waterlogged": "false"})
+    t.fill((a, BASE + 13, a), (b, BASE + 13, b), "minecraft:purpur_block")
+    for i in range(a, b + 1, 2):
+        for x, z in ((i, a), (i, b), (a, i), (b, i)):
+            t.set((x, BASE + 14, z), "minecraft:end_stone_bricks")
+    for y in (BASE + 3, BASE + 9):
+        for x, z in ((c, b), (a, c), (b, c)):
+            t.set((x, y, z), "minecraft:purple_stained_glass")
+    # piso 1: altar con huevo... de bloque de dragón falso (obsidiana llorosa) y 2 cofres
+    t.fill((c - 1, BASE + 1, c - 1), (c + 1, BASE + 1, c + 1), "minecraft:obsidian")
+    t.set((c, BASE + 2, c), "minecraft:crying_obsidian")
+    put(t, (c - 3, BASE + 1, b - 1), chest("mimod:chests/dragon_citadel", "north"))
+    put(t, (c + 3, BASE + 1, b - 1), chest("mimod:chests/dragon_citadel", "north"))
+    put(t, (c, BASE + 1, c + 3), spawner("minecraft:blaze"))
+    # piso 2: tesoro y guardián
+    put(t, (c, BASE + 8, c), chest("mimod:chests/dragon_citadel", "south"))
+    put(t, (c + 3, BASE + 8, c + 3), spawner("mimod:void_wyvern"))
+    for x, z in ((a + 2, a + 2), (b - 2, a + 2), (b - 2, b - 2)):
+        t.set((x, BASE + 8, z), "minecraft:end_rod", {"facing": "up"})
+    t.set((c, BASE + 14, c), WAYSTONE)
+    t.save("dragon_citadel")
+
+
+def sculk_cathedral():
+    """Catedral de Sculk enterrada: nave con columnas, capillas laterales, altar y túnel de entrada."""
+    rng = random.Random(51)
+    W, H, L = 25, 20, 41
+    t = Template((W, H, L))
+    wall = lambda: rng.choice(["minecraft:deepslate_bricks", "minecraft:deepslate_bricks", "minecraft:cracked_deepslate_bricks",
+                               "minecraft:deepslate_tiles"])
+    n0, n1 = 4, W - 5                                                       # nave
+    for z in range(6, L):
+        for x in range(W):
+            t.set((x, 0, z), "minecraft:polished_deepslate" if n0 < x < n1 else wall())
+            if rng.random() < 0.15:
+                t.set((x, 0, z), "minecraft:sculk")
+        for y in range(1, H):
+            for x in range(W):
+                inside_nave = n0 < x < n1 and y < H - 2 - abs(x - W // 2) // 3
+                if inside_nave:
+                    t.set((x, y, z), AIR)
+                elif x in (0, W - 1) or z in (6, L - 1) or y == H - 1 or not inside_nave:
+                    t.set((x, y, z), wall())
+    # columnas con sculk y faroles de almas
+    for z in range(10, L - 4, 6):
+        for x in (n0 + 2, n1 - 2):
+            for y in range(1, 11):
+                t.set((x, y, z), "minecraft:chiseled_deepslate" if y in (1, 10) else "minecraft:polished_deepslate")
+            put(t, (x, 11, z), lantern(soul=True))
+            t.set((x, 1, z + 1), "minecraft:sculk")
+    # capillas laterales (huecos en los muros) con cofre
+    for z in (14, 26):
+        for side, cx in ((-1, n0), (1, n1)):
+            for d in range(1, 4):
+                t.fill((cx + side * d, 1, z - 1), (cx + side * d, 4, z + 1), AIR)
+            put(t, (cx + side * 3, 1, z), chest("mimod:chests/sculk_cathedral", "east" if side < 0 else "west"))
+            put(t, (cx + side * 3, 4, z), lantern(hanging=True, soul=True))
+    # altar al fondo
+    cx = W // 2
+    t.fill((cx - 3, 1, L - 6), (cx + 3, 1, L - 3), "minecraft:deepslate_tiles")
+    t.fill((cx - 1, 2, L - 5), (cx + 1, 2, L - 4), "minecraft:reinforced_deepslate")
+    t.set((cx, 3, L - 5), "minecraft:sculk_catalyst", {"bloom": "false"})
+    put(t, (cx - 2, 2, L - 4), chest("mimod:chests/sculk_cathedral", "north"))
+    put(t, (cx + 2, 2, L - 4), chest("mimod:chests/sculk_cathedral", "north"))
+    put(t, (cx, 1, 20), spawner("mimod:sculk_stalker"))
+    put(t, (cx, 1, 32), spawner("mimod:echo_archer"))
+    t.set((cx, 1, 8), WAYSTONE)
+    # portada y túnel de entrada (z 0..6)
+    t.fill((cx - 2, 1, 6), (cx + 2, 5, 6), AIR)
+    for z in range(0, 6):
+        for x in range(cx - 3, cx + 4):
+            for y in range(0, 7):
+                edge = x in (cx - 3, cx + 3) or y in (0, 6)
+                t.set((x, y, z), wall() if edge else AIR)
+    t.save("sculk_cathedral")
+
+
 # ------------------------------------------------------------------------------------------- worldgen
 def write_json(rel, obj):
     path = os.path.join(DATA, rel)
@@ -198,29 +510,77 @@ def write_json(rel, obj):
         f.write("\n")
 
 
-def register(name, adaptation, spacing, separation, salt, spawns):
+VOID_BIOMES = ["mimod:void_forest", "mimod:ashen_wastes", "mimod:crystal_fields"]
+OVERWORLD_BIOMES = ["#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:is_savanna", "minecraft:plains",
+                    "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:snowy_plains"]
+
+
+def register(name, adaptation, spacing, separation, salt, spawns, biomes=VOID_BIOMES, height=None, step="surface_structures"):
+    """height=None: sobre la superficie; un número: altura fija (flotante o enterrada)."""
     write_json(f"worldgen/template_pool/{name}/start.json", {
         "fallback": "minecraft:empty",
         "elements": [{"weight": 1, "element": {"element_type": "minecraft:single_pool_element", "location": f"mimod:{name}",
                                                "projection": "rigid", "processors": "minecraft:empty"}}]})
-    write_json(f"worldgen/structure/{name}.json", {
+    structure = {
         "type": "minecraft:jigsaw",
         "biomes": f"#mimod:has_structure/{name}",
-        "step": "surface_structures",
+        "step": step,
         "terrain_adaptation": adaptation,
         "spawn_overrides": {"monster": {"bounding_box": "full", "spawns": [
-            {"type": f"mimod:{t}", "weight": w, "minCount": a, "maxCount": b} for t, w, a, b in spawns]}},
+            {"type": t if ":" in t else f"mimod:{t}", "weight": w, "minCount": a, "maxCount": b} for t, w, a, b in spawns]}} if spawns else {},
         "start_pool": f"mimod:{name}/start",
         "size": 1,
-        "start_height": {"absolute": 0},
-        "project_start_to_heightmap": "WORLD_SURFACE_WG",
+        "start_height": {"absolute": 0 if height is None else height},
         "max_distance_from_center": 80,
-        "use_expansion_hack": False})
+        "use_expansion_hack": False}
+    if height is None:
+        structure["project_start_to_heightmap"] = "WORLD_SURFACE_WG"
+    write_json(f"worldgen/structure/{name}.json", structure)
     write_json(f"worldgen/structure_set/{name}.json", {
         "structures": [{"structure": f"mimod:{name}", "weight": 1}],
         "placement": {"type": "minecraft:random_spread", "spacing": spacing, "separation": separation, "salt": salt}})
-    write_json(f"tags/worldgen/biome/has_structure/{name}.json", {
-        "replace": False, "values": ["mimod:void_forest", "mimod:ashen_wastes", "mimod:crystal_fields"]})
+    write_json(f"tags/worldgen/biome/has_structure/{name}.json", {"replace": False, "values": biomes})
+
+
+# ------------------------------------------------------------------------------------------- botín de los cofres nuevos
+def loot(name, rolls, entries):
+    """entries: (objeto, peso, mín, máx[, encantar])."""
+    pool_entries = []
+    for e in entries:
+        item, weight, lo, hi = e[:4]
+        functions = [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}] if hi > 1 else []
+        if len(e) > 4 and e[4]:
+            functions.append({"function": "minecraft:enchant_randomly"})
+        entry = {"type": "minecraft:item", "name": item, "weight": weight}
+        if functions:
+            entry["functions"] = functions
+        pool_entries.append(entry)
+    write_json(f"loot_table/chests/{name}.json", {"type": "minecraft:chest", "pools": [
+        {"rolls": {"type": "minecraft:uniform", "min": rolls[0], "max": rolls[1]}, "entries": pool_entries}]})
+
+
+def write_loot():
+    basic = [("minecraft:bread", 20, 2, 6), ("minecraft:apple", 15, 1, 4), ("minecraft:torch", 15, 4, 12), ("minecraft:coal", 15, 2, 8),
+             ("minecraft:iron_ingot", 10, 1, 4), ("minecraft:gold_ingot", 6, 1, 3), ("minecraft:string", 10, 2, 6),
+             ("minecraft:map", 4, 1, 1), ("minecraft:compass", 3, 1, 1), ("mimod:waystone", 3, 1, 1), ("mimod:totem_core", 2, 1, 1)]
+    loot("traveler_camp", (3, 6), basic + [("minecraft:leather", 10, 2, 5), ("minecraft:cooked_beef", 12, 2, 5)])
+    loot("stone_ruin", (3, 6), basic + [("minecraft:emerald", 6, 1, 3), ("minecraft:iron_sword", 4, 1, 1, True),
+                                        ("minecraft:diamond", 2, 1, 2), ("minecraft:totem_of_undying", 1, 1, 1)])
+    loot("abandoned_cabin", (3, 7), basic + [("minecraft:book", 8, 1, 3), ("minecraft:iron_axe", 4, 1, 1, True),
+                                             ("minecraft:experience_bottle", 4, 2, 6), ("mimod:backpack", 2, 1, 1)])
+    loot("void_fortress", (5, 9), [("mimod:void_shard", 20, 2, 6), ("minecraft:diamond", 10, 1, 4), ("minecraft:ender_pearl", 12, 2, 5),
+                                   ("mimod:umbrite", 8, 1, 3), ("mimod:refining_crystal", 4, 1, 1), ("mimod:void_sword", 3, 1, 1, True),
+                                   ("mimod:void_chestplate", 2, 1, 1, True), ("mimod:cyclops_eye", 4, 1, 1), ("mimod:totem_core", 5, 1, 2),
+                                   ("minecraft:totem_of_undying", 2, 1, 1), ("minecraft:golden_apple", 6, 1, 2), ("mimod:wind_totem", 2, 1, 1)])
+    loot("dragon_citadel", (5, 9), [("mimod:draconite", 12, 1, 3), ("minecraft:diamond", 10, 2, 5), ("minecraft:gold_block", 8, 1, 2),
+                                    ("minecraft:enchanted_golden_apple", 2, 1, 1), ("mimod:refining_crystal", 5, 1, 2),
+                                    ("minecraft:netherite_scrap", 4, 1, 2), ("mimod:flame_totem", 2, 1, 1), ("mimod:storm_totem", 2, 1, 1),
+                                    ("minecraft:totem_of_undying", 3, 1, 1), ("minecraft:dragon_breath", 6, 1, 3), ("minecraft:elytra", 1, 1, 1),
+                                    ("minecraft:diamond_sword", 4, 1, 1, True)])
+    loot("sculk_cathedral", (5, 9), [("minecraft:echo_shard", 14, 1, 4), ("mimod:resonite", 8, 1, 2), ("minecraft:experience_bottle", 12, 4, 10),
+                                     ("minecraft:sculk_catalyst", 6, 1, 1), ("mimod:refining_crystal", 5, 1, 2), ("mimod:echo_totem", 2, 1, 1),
+                                     ("mimod:night_totem", 3, 1, 1), ("minecraft:totem_of_undying", 2, 1, 1), ("minecraft:diamond", 8, 2, 5),
+                                     ("minecraft:enchanted_book", 6, 1, 1, True), ("minecraft:disc_fragment_5", 4, 1, 3)])
 
 
 if __name__ == "__main__":
@@ -230,4 +590,23 @@ if __name__ == "__main__":
              [("void_watcher", 50, 2, 3), ("void_crossbowman", 30, 1, 3), ("crystal_stalker", 20, 1, 2)])
     register("void_watchtower", "beard_box", 28, 10, 91827364,
              [("void_crossbowman", 60, 2, 4), ("crystal_stalker", 40, 1, 3)])
+    # mundo normal
+    traveler_camp()
+    stone_ruin()
+    abandoned_cabin()
+    register("traveler_camp", "beard_thin", 26, 9, 51023847, [], OVERWORLD_BIOMES)
+    register("stone_ruin", "beard_thin", 30, 11, 51023848, [], OVERWORLD_BIOMES)
+    register("abandoned_cabin", "beard_box", 34, 12, 51023849, [("minecraft:zombie", 60, 1, 2), ("minecraft:skeleton", 40, 1, 2)],
+             ["#minecraft:is_forest", "#minecraft:is_taiga"])
+    # dimensiones
+    void_fortress()
+    dragon_citadel()
+    sculk_cathedral()
+    register("void_fortress", "beard_box", 40, 16, 62034951,
+             [("void_crossbowman", 40, 2, 4), ("void_watcher", 30, 1, 3), ("crystal_stalker", 30, 1, 2)])
+    register("dragon_citadel", "none", 30, 12, 62034952, [("minecraft:enderman", 50, 1, 3), ("void_wyvern", 50, 1, 2)],
+             ["mimod:dragon_highlands"], height=96)
+    register("sculk_cathedral", "none", 36, 14, 62034953, [("sculk_stalker", 40, 1, 3), ("echo_archer", 30, 1, 2), ("echo_wraith", 30, 1, 2)],
+             ["mimod:sculk_caverns", "mimod:echo_hollows", "mimod:silent_depths"], height=16, step="underground_structures")
+    write_loot()
     print("Estructuras generadas en", os.path.normpath(DATA))

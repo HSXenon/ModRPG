@@ -78,7 +78,7 @@ public class SingleOreFeature extends Feature<SingleOreFeature.Config> {
     /** Una mena por dimensión del mod. */
     public static void init() {
         addOre("umbrite_ore", "mimod:void_forest", "mimod:crystal_fields", "mimod:ashen_wastes");
-        addOre("draconite_ore", "minecraft:end_highlands");
+        addOre("draconite_ore", "mimod:dragon_highlands");
         addOre("resonite_ore", "mimod:sculk_caverns", "mimod:echo_hollows", "mimod:silent_depths");
     }
 }

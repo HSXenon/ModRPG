@@ -13,6 +13,7 @@
     "mimod:basic_factory_furnace",
     "mimod:advanced_factory_furnace",
     "mimod:elite_factory_furnace",
-    "mimod:storage_terminal"
+    "mimod:storage_terminal",
+    "mimod:waystone"
   ]
 }

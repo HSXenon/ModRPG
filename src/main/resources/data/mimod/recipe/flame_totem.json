@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "XCX",
+    " O "
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:blaze_powder"
+    },
+    "C": {
+      "item": "mimod:totem_core"
+    },
+    "O": {
+      "item": "mimod:cyclops_eye"
+    }
+  },
+  "result": {
+    "id": "mimod:flame_totem",
+    "count": 1
+  }
+}
