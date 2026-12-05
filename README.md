@@ -369,9 +369,9 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-80 misiones en 8 capítulos, más 3 diarias que cambian cada día (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+80 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
-objetos, **viajar** a dimensiones y **explorar** estructuras (entrar en ellas).
+objetos, **viajar** a dimensiones y **explorar** estructuras (entrar en ellas). Además, un capítulo de **3 misiones diarias** que cambian cada día.
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
 (se conserva al morir).
 
