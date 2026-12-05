@@ -131,11 +131,11 @@ public class DragonRealmClient implements ClientModInitializer {
             if (stack.contains(CraftRarity.COMPONENT)) {
                 lines.add(1, Text.translatable("tooltip.mimod.rarity", CraftRarity.of(stack).label()));
             }
-            SwordAbilities.Ability ability = SwordAbilities.of(stack.getItem());
+            SwordAbilities.Ability ability = SwordAbilities.of(stack);
             if (ability != null && !CraftRarity.hasAbility(stack)) {
                 lines.add(Text.translatable("tooltip.mimod.no_ability").formatted(Formatting.DARK_GRAY));
             } else if (ability != null) {
-                lines.add(Text.translatable("tooltip.mimod.ability", ability.title(),
+                lines.add(Text.translatable("tooltip.mimod.ability", ability.label(),
                         String.format("%.1f", SwordAbilities.cooldownTicks(stack) / 20.0F)).formatted(Formatting.GOLD));
                 lines.add(Text.translatable("ability.mimod." + ability.name().toLowerCase() + ".desc").formatted(Formatting.GRAY));
             }

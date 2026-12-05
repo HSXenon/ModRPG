@@ -51,7 +51,9 @@ public enum CraftRarity {
 
     /** Tira la habilidad de una espada según su rareza actual. */
     private static void rollAbility(ItemStack stack, Random random) {
-        if (SwordAbilities.of(stack.getItem()) != null) stack.set(ABILITY, random.nextFloat() < of(stack).abilityChance);
+        if (SwordAbilities.of(stack.getItem()) == null) return;
+        stack.set(ABILITY, random.nextFloat() < of(stack).abilityChance);
+        if (hasAbility(stack)) SwordAbilities.roll(stack, random, false);
     }
 
     public Text label() {
@@ -82,11 +84,13 @@ public enum CraftRarity {
         }
     }
 
-    /** Sube un nivel; devuelve false si ya es mítica o no admite rareza. Una espada sin habilidad vuelve a tirarla. */
+    /** Sube un nivel; devuelve false si ya es mítica o no admite rareza. Una espada sin habilidad vuelve a tirarla; con habilidad
+     * tira otra y se queda con ella si no es de categoría más baja. */
     public static boolean upgrade(ItemStack stack, Random random) {
         if (!canHave(stack) || of(stack) == MYTHIC) return false;
         stack.set(COMPONENT, of(stack).ordinal() + 1);
         if (!hasAbility(stack)) rollAbility(stack, random);
+        else SwordAbilities.roll(stack, random, true);
         return true;
     }
 

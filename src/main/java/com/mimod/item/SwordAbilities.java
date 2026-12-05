@@ -1,7 +1,17 @@
 package com.mimod.item;
 
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import com.mimod.DragonRealmMod;
+import com.mojang.serialization.Codec;
+import net.minecraft.component.ComponentType;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LightningEntity;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -32,24 +42,63 @@ import net.minecraft.world.RaycastContext;
 import java.util.List;
 import java.util.Map;
 
-/** Habilidad de clic derecho de cada espada (según su material). El enfriamiento baja con la rareza. */
+/**
+ * Habilidad de clic derecho de las espadas, con categoría de E a SS. Al fabricar se tira una al azar (mejor material y más
+ * rareza = categorías más altas); sin tirada vale la del material. El enfriamiento baja con la rareza.
+ */
 public final class SwordAbilities {
     private SwordAbilities() {}
 
-    public enum Ability {
-        DASH(100), WHIRL(160), FRENZY(400), CROSS_CUT(200), INFERNO(240),
-        VOID_STEP(160), WITHER_WAVE(240), DRAGON_BREATH(300), SONIC_BOOM(320);
+    /** Categoría de una habilidad, de la más floja (E) a la más fuerte (SS). */
+    public enum Grade {
+        E(Formatting.GRAY, 40), D(Formatting.WHITE, 25), C(Formatting.GREEN, 17), B(Formatting.AQUA, 10),
+        A(Formatting.LIGHT_PURPLE, 5), S(Formatting.GOLD, 2), SS(Formatting.RED, 1);
 
+        public final Formatting color;
+        /** Peso base al tirar la categoría (espada de madera común). */
+        public final int weight;
+
+        Grade(Formatting color, int weight) {
+            this.color = color;
+            this.weight = weight;
+        }
+
+        public Text label() {
+            return Text.literal("[" + name() + "]").formatted(color, Formatting.BOLD);
+        }
+    }
+
+    public enum Ability {
+        DASH(Grade.E, 100), LEAP(Grade.E, 120), GUARD(Grade.E, 300),
+        WHIRL(Grade.D, 160), MEND(Grade.D, 400), VENOM(Grade.D, 200),
+        FRENZY(Grade.C, 400), CROSS_CUT(Grade.C, 200), FROST(Grade.C, 220),
+        INFERNO(Grade.B, 240), VOID_STEP(Grade.B, 160), THUNDER(Grade.B, 300),
+        WITHER_WAVE(Grade.A, 240), VAMPIRE(Grade.A, 300), GRAVITY(Grade.A, 260),
+        DRAGON_BREATH(Grade.S, 300), METEOR(Grade.S, 360), BLADE_STORM(Grade.S, 400),
+        SONIC_BOOM(Grade.SS, 320), JUDGMENT(Grade.SS, 500), TIME_STOP(Grade.SS, 600);
+
+        public final Grade grade;
         public final int baseCooldown;
 
-        Ability(int baseCooldown) {
+        Ability(Grade grade, int baseCooldown) {
+            this.grade = grade;
             this.baseCooldown = baseCooldown;
         }
 
         public Text title() {
             return Text.translatable("ability.mimod." + name().toLowerCase());
         }
+
+        /** «[A] Torbellino». */
+        public Text label() {
+            return Text.empty().append(grade.label()).append(" ").append(title().copy().formatted(Formatting.GOLD));
+        }
     }
+
+    /** Habilidad tirada al fabricar. Sin él (botín, creativo, espadas antiguas) vale la del material. */
+    public static final ComponentType<String> COMPONENT = Registry.register(Registries.DATA_COMPONENT_TYPE,
+            Identifier.of(DragonRealmMod.MOD_ID, "sword_ability"),
+            ComponentType.<String>builder().codec(Codec.STRING).packetCodec(PacketCodecs.STRING).build());
 
     private static final Map<ToolMaterial, Ability> BY_MATERIAL = Map.of(
             ToolMaterials.WOOD, Ability.DASH, ToolMaterials.STONE, Ability.DASH, ToolMaterials.IRON, Ability.WHIRL,
@@ -57,19 +106,73 @@ public final class SwordAbilities {
             ModToolMaterials.VOID, Ability.VOID_STEP, ModToolMaterials.WITHER, Ability.WITHER_WAVE,
             ModToolMaterials.DRAGON, Ability.DRAGON_BREATH, ModToolMaterials.WARDEN, Ability.SONIC_BOOM);
 
+    /** Habilidad por defecto del material; null si no es una espada. */
     public static Ability of(Item item) {
         return item instanceof SwordItem sword ? BY_MATERIAL.getOrDefault(sword.getMaterial(), Ability.DASH) : null;
     }
 
+    /** La habilidad tirada al fabricar o, si no hay, la del material. */
+    public static Ability of(ItemStack stack) {
+        Ability fallback = of(stack.getItem());
+        String name = stack.get(COMPONENT);
+        if (fallback == null || name == null) return fallback;
+        try {
+            return Ability.valueOf(name);
+        } catch (IllegalArgumentException e) {
+            return fallback;
+        }
+    }
+
+    public static void set(ItemStack stack, Ability ability) {
+        stack.set(COMPONENT, ability.name());
+    }
+
     public static int cooldownTicks(ItemStack stack) {
-        Ability ability = of(stack.getItem());
+        Ability ability = of(stack);
         return ability == null ? 0 : Math.round(ability.baseCooldown * CraftRarity.of(stack).cooldownMultiplier);
+    }
+
+    /** 0 madera/piedra, 1 hierro/oro, 2 diamante, 3 netherita, 4 materiales del mod. */
+    private static int materialTier(Item item) {
+        if (!(item instanceof SwordItem sword)) return 0;
+        ToolMaterial m = sword.getMaterial();
+        if (m == ToolMaterials.WOOD || m == ToolMaterials.STONE) return 0;
+        if (m == ToolMaterials.IRON || m == ToolMaterials.GOLD) return 1;
+        if (m == ToolMaterials.DIAMOND) return 2;
+        if (m == ToolMaterials.NETHERITE) return 3;
+        return 4;
+    }
+
+    /** Peso de cada categoría: mejor material y más rareza hacen más probables las altas. */
+    public static double gradeWeight(Grade grade, int materialTier, CraftRarity rarity) {
+        double score = materialTier + rarity.ordinal();
+        return grade.weight * Math.pow(1 + 0.5 * score, grade.ordinal() / 2.0);
+    }
+
+    public static Grade rollGrade(int materialTier, CraftRarity rarity, Random random) {
+        double total = 0;
+        for (Grade g : Grade.values()) total += gradeWeight(g, materialTier, rarity);
+        double r = random.nextDouble() * total;
+        for (Grade g : Grade.values()) {
+            if ((r -= gradeWeight(g, materialTier, rarity)) < 0) return g;
+        }
+        return Grade.E;
+    }
+
+    /** Tira una habilidad al azar; con {@code keepBetter} no baja de la categoría que ya tenga (refinado). */
+    public static void roll(ItemStack stack, Random random, boolean keepBetter) {
+        Ability current = of(stack);
+        if (current == null) return;
+        Grade grade = rollGrade(materialTier(stack.getItem()), CraftRarity.of(stack), random);
+        List<Ability> options = java.util.Arrays.stream(Ability.values()).filter(a -> a.grade == grade).toList();
+        Ability rolled = options.get(random.nextInt(options.size()));
+        if (!keepBetter || rolled.grade.ordinal() >= current.grade.ordinal()) set(stack, rolled);
     }
 
     static void register() {
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack stack = player.getStackInHand(hand);
-            if (hand != Hand.MAIN_HAND || player.isSpectator() || of(stack.getItem()) == null || !CraftRarity.hasAbility(stack)) {
+            if (hand != Hand.MAIN_HAND || player.isSpectator() || of(stack) == null || !CraftRarity.hasAbility(stack)) {
                 return TypedActionResult.pass(stack);
             }
             if (player.getItemCooldownManager().isCoolingDown(stack.getItem())) return TypedActionResult.fail(stack);
@@ -80,7 +183,7 @@ public final class SwordAbilities {
 
     /** Lanza la habilidad y pone el enfriamiento. Público para los tests. */
     public static void activate(ServerWorld world, PlayerEntity player, ItemStack stack) {
-        Ability ability = of(stack.getItem());
+        Ability ability = of(stack);
         if (ability == null) return;
         float damage = (float) player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE);
         Vec3d look = player.getRotationVec(1.0F);
@@ -141,6 +244,90 @@ public final class SwordAbilities {
                 }
                 effects(world, player, ParticleTypes.DRAGON_BREATH, SoundEvents.ENTITY_ENDER_DRAGON_SHOOT);
             }
+            case LEAP -> {
+                player.setVelocity(look.x * 0.6, 1.1, look.z * 0.6);
+                player.velocityModified = true;
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 60, 0));
+                effects(world, player, ParticleTypes.CLOUD, SoundEvents.ENTITY_GOAT_LONG_JUMP);
+            }
+            case GUARD -> {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 100, 0));
+                effects(world, player, ParticleTypes.ENCHANTED_HIT, SoundEvents.ITEM_SHIELD_BLOCK);
+            }
+            case MEND -> {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 100, 1));
+                effects(world, player, ParticleTypes.HEART, SoundEvents.ENTITY_PLAYER_LEVELUP);
+            }
+            case VENOM -> {
+                for (LivingEntity e : targets(world, player, 4)) {
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 100, 1), player);
+                    e.damage(world.getDamageSources().playerAttack(player), damage * 0.4F);
+                }
+                effects(world, player, ParticleTypes.ITEM_SLIME, SoundEvents.ENTITY_SPIDER_AMBIENT);
+            }
+            case FROST -> {
+                for (LivingEntity e : targets(world, player, 5)) {
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 100, 2), player);
+                    e.setFrozenTicks(e.getMinFreezeDamageTicks() + 100);
+                    e.damage(world.getDamageSources().playerAttack(player), damage * 0.5F);
+                }
+                effects(world, player, ParticleTypes.SNOWFLAKE, SoundEvents.BLOCK_POWDER_SNOW_PLACE);
+            }
+            case THUNDER -> {
+                targets(world, player, 12).stream().min(java.util.Comparator.comparingDouble(e -> e.squaredDistanceTo(player)))
+                        .ifPresent(e -> strike(world, player, e, damage * 1.5F));
+                world.playSound(null, player.getBlockPos(), SoundEvents.ITEM_TRIDENT_THUNDER.value(), SoundCategory.PLAYERS, 0.8F, 1.0F);
+            }
+            case VAMPIRE -> {
+                float dealt = 0;
+                for (LivingEntity e : targets(world, player, 5)) {
+                    if (e.damage(world.getDamageSources().playerAttack(player), damage * 0.75F)) dealt += damage * 0.75F;
+                }
+                player.heal(Math.min(10, dealt * 0.5F));
+                effects(world, player, ParticleTypes.DAMAGE_INDICATOR, SoundEvents.ENTITY_PHANTOM_BITE);
+            }
+            case GRAVITY -> {
+                for (LivingEntity e : targets(world, player, 10)) {
+                    Vec3d pull = player.getPos().subtract(e.getPos()).normalize().multiply(1.4);
+                    e.setVelocity(pull.x, 0.4, pull.z);
+                    e.velocityModified = true;
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1), player);
+                    e.damage(world.getDamageSources().playerAttack(player), damage * 0.5F);
+                }
+                effects(world, player, ParticleTypes.REVERSE_PORTAL, SoundEvents.BLOCK_RESPAWN_ANCHOR_DEPLETE.value());
+            }
+            case METEOR -> {
+                Vec3d eye = player.getEyePos();
+                Vec3d at = world.raycast(new RaycastContext(eye, eye.add(look.multiply(24)), RaycastContext.ShapeType.COLLIDER,
+                        RaycastContext.FluidHandling.NONE, player)).getPos();
+                for (LivingEntity e : targets(world, player, 30)) {
+                    if (e.squaredDistanceTo(at) > 16) continue;
+                    e.damage(world.getDamageSources().playerAttack(player), damage * 2);
+                    e.setOnFireFor(3);
+                    e.addVelocity(0, 0.6, 0);
+                    e.velocityModified = true;
+                }
+                world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+                world.spawnParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 20, 1.5, 0.5, 1.5, 0.1);
+                world.playSound(null, at.x, at.y, at.z, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, 1.0F, 0.8F);
+            }
+            case BLADE_STORM -> {
+                for (LivingEntity e : targets(world, player, 6)) e.damage(world.getDamageSources().playerAttack(player), damage * 1.25F);
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 200, 1));
+                effects(world, player, ParticleTypes.SWEEP_ATTACK, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP);
+            }
+            case JUDGMENT -> {
+                targets(world, player, 14).stream().limit(5).forEach(e -> strike(world, player, e, damage * 2));
+                world.playSound(null, player.getBlockPos(), SoundEvents.ITEM_TRIDENT_THUNDER.value(), SoundCategory.PLAYERS, 1.0F, 0.8F);
+            }
+            case TIME_STOP -> {
+                for (LivingEntity e : targets(world, player, 12)) {
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 100, 6), player);
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 100, 1), player);
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 100, 0), player);
+                }
+                effects(world, player, ParticleTypes.END_ROD, SoundEvents.BLOCK_BELL_RESONATE);
+            }
             case SONIC_BOOM -> {
                 Vec3d start = player.getEyePos();
                 for (int i = 1; i <= 15; i++) {
@@ -158,13 +345,25 @@ public final class SwordAbilities {
             }
         }
         player.getItemCooldownManager().set(stack.getItem(), cooldownTicks(stack));
-        player.sendMessage(ability.title().copy().formatted(Formatting.GOLD), true);
+        player.sendMessage(ability.label(), true);
     }
 
     private static List<LivingEntity> targets(ServerWorld world, PlayerEntity player, double radius) {
         return world.getEntitiesByClass(LivingEntity.class, player.getBoundingBox().expand(radius),
                 e -> e != player && e.isAlive() && !(e instanceof PlayerEntity) && !e.isTeammate(player)
                         && !(e instanceof TameableEntity pet && pet.isOwner(player)) && e.squaredDistanceTo(player) <= radius * radius);
+    }
+
+    /** Rayo solo visual (no quema al jugador ni el suelo) con el daño aplicado aparte. */
+    private static void strike(ServerWorld world, PlayerEntity player, LivingEntity target, float damage) {
+        LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world);
+        if (bolt != null) {
+            bolt.refreshPositionAfterTeleport(target.getPos());
+            bolt.setCosmetic(true);
+            world.spawnEntity(bolt);
+        }
+        target.damage(world.getDamageSources().playerAttack(player), damage);
+        target.setOnFireFor(4);
     }
 
     private static void effects(ServerWorld world, Entity player, ParticleEffect particle, SoundEvent sound) {

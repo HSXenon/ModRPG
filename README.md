@@ -122,19 +122,38 @@ Las espadas de rareza baja **no siempre traen habilidad**: Común 25 %, Poco com
 La descripción avisa «Sin habilidad»; al refinarla con el cristal se vuelve a tirar la probabilidad del nuevo nivel.
 
 **Clic derecho** con cualquier espada (vanilla o del mod) lanza su habilidad; más rareza = menos espera
-(enfriamiento ×1 / ×0.85 / ×0.7 / ×0.55 / ×0.4):
+(enfriamiento ×1 / ×0.85 / ×0.7 / ×0.55 / ×0.4).
 
-| Espada | Habilidad | Espera (común) |
-|---|---|---|
-| Madera, piedra | Embestida: te lanzas hacia delante | 5 s |
-| Hierro | Torbellino: golpe a todos los enemigos alrededor | 8 s |
-| Oro | Frenesí: Velocidad II y Prisa II 8 s | 20 s |
-| Diamante | Corte cruzado: daño y empuje fuerte delante | 10 s |
-| Netherita | Infierno: fuego y daño alrededor | 12 s |
-| Vacío | Paso del vacío: teletransporte de hasta 8 bloques | 8 s |
-| Wither | Ola marchita: Marchitamiento II en 6 bloques | 12 s |
-| Dragón | Aliento de dragón: abanico de 5 bolas de fuego | 15 s |
-| Warden | Rugido sónico: onda de 15 bloques que ignora la armadura | 16 s |
+Cada habilidad tiene una **categoría: E, D, C, B, A, S o SS** (de más floja a más fuerte). Al **fabricar** una espada
+con habilidad se tira una al azar: **mejor material y más rareza = más probabilidad de categorías altas**
+(madera común: casi siempre E–C; espada del mod mítica: A, S y SS son frecuentes). Al **refinarla** con el cristal se
+tira otra y solo se cambia si no es de categoría más baja. Las espadas de botín o creativo usan la habilidad de su
+material (madera/piedra Embestida, hierro Torbellino, oro Frenesí, diamante Corte cruzado, netherita Infierno,
+vacío Paso del vacío, Wither Ola marchita, dragón Aliento de dragón, Warden Rugido sónico).
+
+| Cat. | Habilidad | Efecto | Espera (común) |
+|---|---|---|---|
+| E | Embestida | te lanzas hacia delante | 5 s |
+| E | Salto | saltas muy alto y caes despacio | 6 s |
+| E | Guardia | Resistencia I 5 s | 15 s |
+| D | Torbellino | golpe a todos los enemigos alrededor | 8 s |
+| D | Respiro | Regeneración II 5 s | 20 s |
+| D | Filo venenoso | Veneno II y daño en 4 bloques | 10 s |
+| C | Frenesí | Velocidad II y Prisa II 8 s | 20 s |
+| C | Corte cruzado | daño y empuje fuerte delante | 10 s |
+| C | Escarcha | congela, Lentitud III y daño en 5 bloques | 11 s |
+| B | Infierno | fuego y daño alrededor | 12 s |
+| B | Paso del vacío | teletransporte de hasta 8 bloques | 8 s |
+| B | Trueno | rayo sobre el enemigo más cercano (12 bloques) | 15 s |
+| A | Ola marchita | Marchitamiento II en 6 bloques | 12 s |
+| A | Sed de sangre | daño en 5 bloques y te cura la mitad | 15 s |
+| A | Gravedad | atrae a los enemigos en 10 bloques y los ralentiza | 13 s |
+| S | Aliento de dragón | abanico de 5 bolas de fuego | 15 s |
+| S | Meteoro | meteoro donde miras (24 bloques): daño doble y fuego | 18 s |
+| S | Tormenta de filos | gran daño en 6 bloques y Fuerza II 10 s | 20 s |
+| SS | Rugido sónico | onda de 15 bloques que ignora la armadura | 16 s |
+| SS | Juicio | rayos sobre hasta 5 enemigos en 14 bloques | 25 s |
+| SS | Tiempo detenido | casi paraliza y debilita a los enemigos en 12 bloques 5 s | 30 s |
 
 ### Pociones combinadas
 Duran un 50 % más que antes. Con **polvo de piedra luminosa** pasan a **nivel II** (cada efecto sube un nivel; como en
@@ -274,7 +293,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-67 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+69 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones y **explorar** estructuras (entrar en ellas).
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
@@ -305,10 +324,10 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 53 GameTests en un servidor headless:
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 54 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
-rareza de fabricación y enfriamientos, habilidad sónica, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
+rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
 Uno de ellos revisa lo visual sin abrir el juego: que cada objeto, bloque y criatura tenga modelo y texturas,
 que cada nombre tenga traducción y que cada receta y botín cargue.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).

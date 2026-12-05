@@ -602,6 +602,7 @@ public class ModGameTests implements FabricGameTest {
         ItemStack sword = new ItemStack(net.minecraft.item.Items.DIAMOND_SWORD);
         sword.onCraftByPlayer(ctx.getWorld(), player, 1);
         ctx.assertTrue(sword.contains(CraftRarity.COMPONENT), "La espada fabricada no tiene rareza");
+        SwordAbilities.set(sword, SwordAbilities.Ability.CROSS_CUT);
         ItemStack sticks = new ItemStack(net.minecraft.item.Items.STICK, 4);
         sticks.onCraftByPlayer(ctx.getWorld(), player, 4);
         ctx.assertTrue(!sticks.contains(CraftRarity.COMPONENT), "Los objetos apilables no llevan rareza");
@@ -611,6 +612,7 @@ public class ModGameTests implements FabricGameTest {
         sword.set(CraftRarity.COMPONENT, CraftRarity.EPIC.ordinal());
         ctx.assertTrue(CraftRarity.upgrade(sword, ctx.getWorld().random) && CraftRarity.of(sword) == CraftRarity.MYTHIC, "El cristal sube de épica a mítica");
         ctx.assertTrue(!CraftRarity.upgrade(sword, ctx.getWorld().random), "No se puede subir más allá de mítica");
+        SwordAbilities.set(sword, SwordAbilities.Ability.CROSS_CUT); // refinar vuelve a tirar la habilidad
         int mythic = SwordAbilities.cooldownTicks(sword);
         ctx.assertTrue(common == 200 && mythic == 80, "Enfriamiento común " + common + ", mítico " + mythic);
         removePlayer(ctx, player);
@@ -635,6 +637,54 @@ public class ModGameTests implements FabricGameTest {
                 && SwordAbilities.of(ModItems.VOID_SWORD) == SwordAbilities.Ability.VOID_STEP, "Habilidad por material");
         removePlayer(ctx, player);
         ctx.complete();
+    }
+
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 100)
+    public void swordAbilitiesHaveGradesAndRollByRarity(TestContext ctx) {
+        for (var grade : SwordAbilities.Grade.values()) {
+            long n = java.util.Arrays.stream(SwordAbilities.Ability.values()).filter(a -> a.grade == grade).count();
+            ctx.assertTrue(n >= 3, "Categoría " + grade + " con " + n + " habilidades");
+        }
+        // Mejor material y rareza = categoría media más alta.
+        var random = ctx.getWorld().random;
+        double low = 0, high = 0;
+        for (int i = 0; i < 2000; i++) {
+            low += SwordAbilities.rollGrade(0, CraftRarity.COMMON, random).ordinal();
+            high += SwordAbilities.rollGrade(4, CraftRarity.MYTHIC, random).ordinal();
+        }
+        ctx.assertTrue(high / 2000 > low / 2000 + 1.5, "Media común de madera " + low / 2000 + ", mítica del mod " + high / 2000);
+
+        // Fabricada con habilidad = lleva una tirada; refinar nunca baja de categoría.
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        for (int i = 0; i < 50; i++) {
+            ItemStack sword = new ItemStack(net.minecraft.item.Items.IRON_SWORD);
+            sword.onCraftByPlayer(ctx.getWorld(), player, 1);
+            ctx.assertTrue(sword.contains(SwordAbilities.COMPONENT) == CraftRarity.hasAbility(sword), "Tirada de habilidad al fabricar");
+        }
+        ItemStack best = new ItemStack(net.minecraft.item.Items.IRON_SWORD);
+        best.set(CraftRarity.COMPONENT, CraftRarity.COMMON.ordinal());
+        SwordAbilities.set(best, SwordAbilities.Ability.TIME_STOP);
+        for (int i = 0; i < 4; i++) CraftRarity.upgrade(best, random);
+        ctx.assertTrue(SwordAbilities.of(best).grade == SwordAbilities.Grade.SS, "Refinar bajó la categoría");
+
+        // Cada habilidad se lanza sin errores y pone su enfriamiento.
+        ZombieEntity zombie = ctx.spawnEntity(EntityType.ZOMBIE, new BlockPos(1, 2, 4));
+        zombie.setAiDisabled(true);
+        ctx.runAtTick(70, () -> {
+            for (var ability : SwordAbilities.Ability.values()) {
+                ItemStack sword = new ItemStack(net.minecraft.item.Items.DIAMOND_SWORD);
+                SwordAbilities.set(sword, ability);
+                player.getItemCooldownManager().remove(sword.getItem());
+                zombie.setHealth(zombie.getMaxHealth());
+                zombie.clearStatusEffects();
+                SwordAbilities.activate(ctx.getWorld(), player, sword);
+                ctx.assertTrue(player.getItemCooldownManager().isCoolingDown(sword.getItem()), ability + " sin enfriamiento");
+            }
+            ctx.assertTrue(zombie.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS), "Tiempo detenido no paralizó al zombi");
+            removePlayer(ctx, player);
+            ctx.complete();
+        });
     }
 
     // ------------------------------------------------------------------ pociones
@@ -1278,6 +1328,10 @@ public class ModGameTests implements FabricGameTest {
                     errors.add("armadura sin textura: " + tex);
                 }
             }
+        }
+        for (var ability : SwordAbilities.Ability.values()) {
+            translated.accept("ability.mimod." + ability.name().toLowerCase());
+            translated.accept("ability.mimod." + ability.name().toLowerCase() + ".desc");
         }
         for (var effect : Registries.STATUS_EFFECT) {
             if (Registries.STATUS_EFFECT.getId(effect).getNamespace().equals(DragonRealmMod.MOD_ID)) translated.accept(effect.getTranslationKey());
