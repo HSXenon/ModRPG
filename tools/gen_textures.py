@@ -1254,6 +1254,7 @@ def gen_gems_enchanter():
     out("item/cyclops_crown.png", item_from_art(TOTEM_CORE, gold))
     out("item/sculk_heart.png", item_from_art(SOCKET_GEM, {"O": rgba((2, 20, 26)), "L": rgba((20, 90, 100)), "A": rgba((60, 240, 225)), "D": rgba((8, 45, 55))}))
     out("item/void_sigil.png", item_from_art(GEM, {"O": rgba((20, 6, 34)), "L": rgba((90, 40, 150)), "A": rgba((110, 235, 250)), "D": rgba((50, 20, 90))}))
+    out("item/abyssal_egg.png", item_from_art(SOCKET_GEM, {"O": rgba((14, 6, 22)), "L": rgba((60, 30, 90)), "A": rgba((210, 60, 255)), "D": rgba((30, 14, 46))}))
     out("block/runic_enchanter_side.png", side)
     out("block/runic_enchanter_top.png", top)
     out("block/runic_enchanter_bottom.png", bottom)

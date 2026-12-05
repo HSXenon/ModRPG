@@ -1,6 +1,5 @@
 package com.mimod.client;
 
-import com.mimod.entity.AbyssalDragonEntity;
 import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
@@ -15,7 +14,7 @@ import net.minecraft.util.math.MathHelper;
  * Modelo propio del Dragón Abisal (textura 128x64, ver tools/gen_textures.py → ABYSSAL_DRAGON_BOXES):
  * cuerpo con púas, cuello, cabeza con cuernos y mandíbula, alas de dos segmentos, 4 patas y cola de 3 segmentos con punta.
  */
-public class AbyssalDragonModel extends SinglePartEntityModel<AbyssalDragonEntity> {
+public class AbyssalDragonModel<T extends net.minecraft.entity.Entity> extends SinglePartEntityModel<T> {
     private final ModelPart root, body, neck, head, jaw, rightWing, rightWingTip, leftWing, leftWingTip, tail1, tail2, tail3;
 
     public AbyssalDragonModel(ModelPart root) {
@@ -93,7 +92,7 @@ public class AbyssalDragonModel extends SinglePartEntityModel<AbyssalDragonEntit
     }
 
     @Override
-    public void setAngles(AbyssalDragonEntity entity, float limbAngle, float limbDistance, float age, float headYaw, float headPitch) {
+    public void setAngles(T entity, float limbAngle, float limbDistance, float age, float headYaw, float headPitch) {
         float flap = MathHelper.cos(age * 0.25F);
         float tipFlap = MathHelper.cos(age * 0.25F - 0.9F);
         body.pivotY = 13 - flap * 1.2F;

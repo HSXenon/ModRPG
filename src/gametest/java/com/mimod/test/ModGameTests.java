@@ -835,6 +835,39 @@ public class ModGameTests implements FabricGameTest {
         });
     }
 
+
+    // ------------------------------------------------------------------ mascota y montura
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void dragonPetHatchesLevelsUpAndCanBeRidden(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        BlockPos floor = ctx.getAbsolutePos(new BlockPos(2, 0, 2));
+        ItemStack egg = new ItemStack(ModEntities.ABYSSAL_EGG);
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, egg);
+        egg.useOnBlock(new net.minecraft.item.ItemUsageContext(player, net.minecraft.util.Hand.MAIN_HAND,
+                new net.minecraft.util.hit.BlockHitResult(Vec3d.ofCenter(floor), Direction.UP, floor, false)));
+        var pets = ctx.getWorld().getEntitiesByType(ModEntities.DRAGON_PET, new Box(floor).expand(4), e -> true);
+        ctx.assertTrue(pets.size() == 1 && pets.get(0).isOwner(player), "No nació una cría domesticada");
+        var pet = pets.get(0);
+        float smallScale = pet.getScale();
+        double health = pet.getMaxHealth();
+        pet.addXp(40);
+        ctx.assertTrue(pet.getLevel() == 2 && pet.getMaxHealth() > health && pet.getScale() > smallScale, "No subió de nivel");
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, ItemStack.EMPTY);
+        pet.interactMob(player, net.minecraft.util.Hand.MAIN_HAND);
+        ctx.assertTrue(!player.hasVehicle(), "Una cría no se puede montar");
+        pet.addXp(100000);
+        ctx.assertTrue(pet.getLevel() == com.mimod.entity.DragonPetEntity.MAX_LEVEL && Math.abs(pet.getScale() - 1.0F) < 0.01F, "Nivel máximo = tamaño adulto");
+        pet.setSitting(false);
+        pet.interactMob(player, net.minecraft.util.Hand.MAIN_HAND);
+        ctx.assertTrue(player.getVehicle() == pet && pet.getControllingPassenger() == player, "El dragón adulto debía poder montarse");
+        player.stopRiding();
+        ctx.assertTrue(loot(ctx, ModEntities.VOID_LORD).stream().anyMatch(st -> st.isOf(ModEntities.ABYSSAL_EGG)), "El Señor del Vacío debe soltar el huevo");
+        pet.discard();
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
     // ------------------------------------------------------------------ pociones
 
     @GameTest(templateName = EMPTY_STRUCTURE)
@@ -1452,7 +1485,7 @@ public class ModGameTests implements FabricGameTest {
             if (!id.getNamespace().equals(DragonRealmMod.MOD_ID)) continue;
             translated.accept(type.getTranslationKey());
             String name = id.getPath();
-            if (name.startsWith("mini_") || name.equals("abyssal_dragon")) continue; // renderizadores propios o vanilla
+            if (name.startsWith("mini_") || name.equals("abyssal_dragon") || name.equals("dragon_pet")) continue; // renderizadores propios o vanilla
             java.nio.file.Path rig = res(a + "rigs/" + name + ".json");
             if (rig == null) {
                 errors.add("criatura sin modelo (rig): " + id);

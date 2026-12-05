@@ -126,6 +126,15 @@
           "name": "mimod:echo_totem"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mimod:abyssal_egg"
+        }
+      ]
     }
   ]
 }

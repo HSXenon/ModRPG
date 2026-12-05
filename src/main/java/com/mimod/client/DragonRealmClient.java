@@ -118,12 +118,17 @@ public class DragonRealmClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.MINI_SPIDER, net.minecraft.client.render.entity.SpiderEntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.MINI_ENDERMAN, net.minecraft.client.render.entity.EndermanEntityRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(ABYSSAL_DRAGON_LAYER, AbyssalDragonModel::getTexturedModelData);
-        EntityRendererRegistry.register(ModEntities.ABYSSAL_DRAGON, ctx -> new MobEntityRenderer<AbyssalDragonEntity, AbyssalDragonModel>(
-                ctx, new AbyssalDragonModel(ctx.getPart(ABYSSAL_DRAGON_LAYER)), 1.6F) {
+        EntityRendererRegistry.register(ModEntities.ABYSSAL_DRAGON, DragonRealmClient::dragonRenderer);
+        EntityRendererRegistry.register(ModEntities.DRAGON_PET, DragonRealmClient::dragonRenderer);
+    }
+
+    /** Dragón abisal y su cría (la cría crece con el atributo de escala). */
+    private static <T extends MobEntity> MobEntityRenderer<T, AbyssalDragonModel<T>> dragonRenderer(net.minecraft.client.render.entity.EntityRendererFactory.Context ctx) {
+        return new MobEntityRenderer<>(ctx, new AbyssalDragonModel<>(ctx.getPart(ABYSSAL_DRAGON_LAYER)), 1.6F) {
             { addFeature(new GlowFeature<>(this, texture("abyssal_dragon_glow"))); }
-            @Override public Identifier getTexture(AbyssalDragonEntity e) { return texture("abyssal_dragon"); }
-            @Override protected void scale(AbyssalDragonEntity e, MatrixStack matrices, float tickDelta) { matrices.scale(1.5F, 1.5F, 1.5F); }
-        });
+            @Override public Identifier getTexture(T e) { return texture("abyssal_dragon"); }
+            @Override protected void scale(T e, MatrixStack matrices, float tickDelta) { matrices.scale(1.5F, 1.5F, 1.5F); }
+        };
     }
 
     /** Rareza de fabricación y habilidad de clic derecho (con el enfriamiento real según la rareza). */

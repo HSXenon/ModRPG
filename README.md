@@ -196,6 +196,15 @@ Sueltan cristales de refinamiento, una gema encajable y un tótem nuevo, además
 | Reina Sculk | Corazón de sculk (4 fragmentos de eco, 4 catalizadores, resonita) | Abismo de Sculk | 450 | onda sónica cada 5 s (siempre: Oscuridad al golpear y ácaros cada 8 s) | fragmentos de eco, resonita, catalizador |
 | Señor del Vacío | Sello del vacío (4 fragmentos del vacío, 4 umbritas, ojo de Ender) | Tierras del Vacío | 500 | llama a 3 ballesteros y gana Resistencia II (hechizos del hechicero) | fragmentos del vacío, umbrita, estrella del Nether |
 
+### Mascota y montura: dragón domado
+El **huevo de dragón abisal** lo suelta siempre el Señor del Vacío y, con un 10 %, el Dragón Abisal (si lo mata un
+jugador). Úsalo en el suelo: nace una **cría que es tuya**. Te sigue, defiende y ataca a lo que tú atacas.
+- **Sube de nivel (1 a 10)** matando (experiencia = vida del enemigo) o comiendo **carne** (clic derecho; también cura).
+  Cada nivel: +8 de vida (28 → 100), +1 de daño (4 → 13) y **crece** hasta el tamaño de un dragón abisal.
+- Clic derecho con la mano vacía: sentarse / levantarse.
+- **Nivel 10: montura voladora.** Clic derecho (sin agacharte) para subir; vuela hacia donde miras (mira arriba para
+  subir y abajo para bajar). Mayúsculas para bajarte. No recibe daño por caída ni por fuego.
+
 ### Gemas encajables
 Se fabrican con un **diamante rodeado de 8** del material. Clic derecho con la gema y el arma o armadura en la otra mano
 para encajarla. **Huecos según la rareza:** común y poco común 1, rara y épica 2, mítica 3.
@@ -333,7 +342,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-76 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+77 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones y **explorar** estructuras (entrar en ellas).
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
@@ -364,10 +373,10 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 60 GameTests en un servidor headless:
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 61 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
-rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
+rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
 Uno de ellos revisa lo visual sin abrir el juego: que cada objeto, bloque y criatura tenga modelo y texturas,
 que cada nombre tenga traducción y que cada receta y botín cargue.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).

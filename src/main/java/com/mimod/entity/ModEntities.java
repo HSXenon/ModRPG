@@ -156,6 +156,13 @@ public final class ModEntities {
     public static final EntityType<VoidLordEntity> VOID_LORD = register("void_lord",
             EntityType.Builder.create(VoidLordEntity::new, SpawnGroup.MONSTER)
                     .dimensions(1.0F, 3.3F).eyeHeight(2.9F).maxTrackingRange(16), 0x0A0412, 0x6EEBFA);
+    // ---------------------------------------------------------------- mascota (sin huevo de aparición: sale del huevo de dragón)
+    public static final EntityType<DragonPetEntity> DRAGON_PET = Registry.register(Registries.ENTITY_TYPE, Identifier.of(DragonRealmMod.MOD_ID, "dragon_pet"),
+            EntityType.Builder.create(DragonPetEntity::new, SpawnGroup.CREATURE).dimensions(2.4F, 1.6F).eyeHeight(1.2F)
+                    .passengerAttachments(1.5F).makeFireImmune().maxTrackingRange(10).build("mimod:dragon_pet"));
+    public static final Item ABYSSAL_EGG = Registry.register(Registries.ITEM, Identifier.of(DragonRealmMod.MOD_ID, "abyssal_egg"),
+            new DragonEggItem(new Item.Settings().maxCount(1).rarity(net.minecraft.util.Rarity.EPIC).fireproof()));
+
     public static final List<Item> BOSS_SUMMONS = List.of(
             summonItem("cyclops_crown", () -> CYCLOPS_KING, null),
             summonItem("sculk_heart", () -> SCULK_QUEEN, DragonRealmMod.SCULK_ABYSS),
@@ -269,6 +276,7 @@ public final class ModEntities {
         // Cíclope: raro, en todas las dimensiones (de noche o en sitios oscuros, como cualquier monstruo).
         FabricDefaultAttributeRegistry.register(CYCLOPS, CyclopsEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(CYCLOPS_KING, CyclopsKingEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(DRAGON_PET, DragonPetEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(SCULK_QUEEN, SculkMonsterEntity.createAttributes(450.0, 15.0, 0.27, 10.0, 1.0));
         FabricDefaultAttributeRegistry.register(VOID_LORD, VoidLordEntity.createAttributes());
         monsterSpawn(CYCLOPS);

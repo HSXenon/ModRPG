@@ -386,5 +386,10 @@
   "item.mimod.sculk_heart.desc": "Úsalo en el suelo del Abismo de Sculk para invocar a la Reina Sculk",
   "item.mimod.void_sigil": "Sello del vacío",
   "item.mimod.void_sigil.desc": "Úsalo en el suelo de las Tierras del Vacío para invocar al Señor del Vacío",
-  "message.mimod.summon_wrong_dimension": "Esta ofrenda no funciona en esta dimensión"
+  "message.mimod.summon_wrong_dimension": "Esta ofrenda no funciona en esta dimensión",
+  "entity.mimod.dragon_pet": "Dragón domado",
+  "item.mimod.abyssal_egg": "Huevo de dragón abisal",
+  "item.mimod.abyssal_egg.desc": "Úsalo en el suelo: nace una cría de dragón que es tuya",
+  "message.mimod.pet_level": "¡Tu dragón subió a nivel %s!",
+  "message.mimod.pet_adult": "¡Tu dragón es adulto (nivel %s)! Clic derecho para montarlo"
 }

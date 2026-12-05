@@ -63,6 +63,7 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:umbrite", 8, "mimod:refining_crystal", 1, 150);
         add(c, Type.EXPLORE, "mimod:void_fortress", 1, "mimod:refining_crystal", 2, 250);
         add(c, Type.KILL, "mimod:void_lord", 1, "minecraft:enchanted_golden_apple", 2, 600);
+        add(c, Type.OBTAIN, "mimod:abyssal_egg", 1, "minecraft:cooked_beef", 32, 300);
 
         c = Chapter.DRAGON_REALM;
         add(c, Type.VISIT, "mimod:dragon_realm", 1, "minecraft:golden_apple", 3, 100);

@@ -223,6 +223,7 @@ public final class ModItems {
                         com.mimod.gem.Gems.ITEMS.values().forEach(entries::add);
                         entries.add(com.mimod.gem.Gems.RUNIC_ENCHANTER_ITEM);
                         com.mimod.entity.ModEntities.BOSS_SUMMONS.forEach(entries::add);
+                        entries.add(com.mimod.entity.ModEntities.ABYSSAL_EGG);
                         com.mimod.item.totem.Totems.DEATH.forEach(entries::add);
                         com.mimod.item.totem.Totems.PASSIVE.forEach(entries::add);
                         entries.add(LIFE_RING);
