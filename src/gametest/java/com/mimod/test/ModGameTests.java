@@ -5,6 +5,9 @@ import com.mimod.ModBlocks;
 import com.mimod.entity.ModEntities;
 import com.mimod.entity.VoidBisonEntity;
 import com.mimod.entity.CrystalHareEntity;
+import com.mimod.artifact.ArtifactInventory;
+import com.mimod.artifact.ArtifactScreenHandler;
+import com.mimod.artifact.Artifacts;
 import com.mimod.item.CraftRarity;
 import com.mimod.item.ModItems;
 import com.mimod.item.ModPotions;
@@ -685,5 +688,75 @@ public class ModGameTests implements FabricGameTest {
             ctx.assertTrue(abyss.getBlockState(new BlockPos(0, y, 4)).isOf(ModBlocks.SCULK_PORTAL), "Falta el portal de vuelta");
             ctx.assertTrue(abyss.getBlockState(new BlockPos(0, y + 1, 0)).isAir(), "No hay hueco para el jugador en el hub");
         });
+    }
+
+    // ------------------------------------------------------------------ artefactos
+
+    private static ItemStack artifact(Item item, CraftRarity rarity) {
+        ItemStack stack = new ItemStack(item);
+        stack.set(CraftRarity.COMPONENT, rarity.ordinal());
+        return stack;
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void artifactsRaiseMaxHealthByRarity(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        ArtifactInventory inventory = Artifacts.inventory(player);
+        inventory.setStack(0, artifact(ModItems.LIFE_RING, CraftRarity.COMMON));
+        inventory.setStack(3, artifact(ModItems.VOID_BELT, CraftRarity.COMMON));
+        Artifacts.update(player);
+        ctx.assertTrue(player.getMaxHealth() == 28, "Anillo (+2) y cinturón (+6): vida máxima " + player.getMaxHealth());
+        inventory.setStack(3, artifact(ModItems.VOID_BELT, CraftRarity.MYTHIC));
+        Artifacts.update(player);
+        ctx.assertTrue(player.getMaxHealth() == 32, "Cinturón mítico (+10): vida máxima " + player.getMaxHealth());
+        player.setHealth(32);
+        inventory.clear();
+        Artifacts.update(player);
+        ctx.assertTrue(player.getMaxHealth() == 20 && player.getHealth() == 20, "Sin artefactos: " + player.getHealth() + "/" + player.getMaxHealth());
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void artifactSlotsOnlyAcceptTheirType(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        ArtifactInventory inventory = Artifacts.inventory(player);
+        ArtifactScreenHandler handler = new ArtifactScreenHandler(1, player.getInventory(), inventory);
+        ctx.assertTrue(handler.slots.get(0).canInsert(new ItemStack(ModItems.ECHO_RING)), "La ranura de anillo admite anillos");
+        ctx.assertTrue(!handler.slots.get(0).canInsert(new ItemStack(ModItems.VOID_BELT)), "La ranura de anillo no admite cinturones");
+        ctx.assertTrue(!handler.slots.get(4).canInsert(new ItemStack(net.minecraft.item.Items.DIAMOND)), "Un diamante no es un artefacto");
+        // Mayúsculas+clic desde la barra rápida (ranuras 32-40 del menú) los coloca en su sitio.
+        int hotbar = 5 + 27;
+        player.getInventory().setStack(0, new ItemStack(ModItems.DRAGON_TALISMAN));
+        player.getInventory().setStack(1, new ItemStack(ModItems.LIFE_RING));
+        player.getInventory().setStack(2, new ItemStack(ModItems.ECHO_RING));
+        player.getInventory().setStack(3, new ItemStack(net.minecraft.item.Items.DIAMOND));
+        for (int i = 0; i < 4; i++) handler.quickMove(player, hotbar + i);
+        ctx.assertTrue(inventory.getStack(4).isOf(ModItems.DRAGON_TALISMAN) && inventory.getStack(0).isOf(ModItems.LIFE_RING)
+                && inventory.getStack(1).isOf(ModItems.ECHO_RING), "Los artefactos no fueron a su ranura");
+        ctx.assertTrue(player.getInventory().getStack(3).isOf(net.minecraft.item.Items.DIAMOND), "El diamante debía quedarse");
+        handler.quickMove(player, 4);
+        ctx.assertTrue(inventory.getStack(4).isEmpty() && player.getInventory().contains(new ItemStack(ModItems.DRAGON_TALISMAN)),
+                "Mayúsculas+clic en la ranura devuelve el talismán al inventario");
+
+        // Se guardan con el jugador.
+        var ops = ctx.getWorld().getRegistryManager().getOps(net.minecraft.nbt.NbtOps.INSTANCE);
+        var nbt = ArtifactInventory.CODEC.encodeStart(ops, inventory).getOrThrow();
+        ArtifactInventory loaded = ArtifactInventory.CODEC.parse(ops, nbt).getOrThrow();
+        ctx.assertTrue(loaded.getStack(0).isOf(ModItems.LIFE_RING) && loaded.getStack(1).isOf(ModItems.ECHO_RING)
+                && loaded.getStack(4).isEmpty(), "Las ranuras no se guardan bien");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void artifactsDropOnDeath(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        Artifacts.inventory(player).setStack(2, new ItemStack(ModItems.VITALITY_AMULET));
+        player.kill();
+        ctx.assertTrue(Artifacts.inventory(player).isEmpty(), "Las ranuras debían vaciarse al morir");
+        ctx.expectItem(ModItems.VITALITY_AMULET);
+        removePlayer(ctx, player);
+        ctx.complete();
     }
 }

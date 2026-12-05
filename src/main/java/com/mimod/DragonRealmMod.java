@@ -5,6 +5,7 @@ import com.mimod.item.ModItems;
 import com.mimod.portal.ModPortals;
 import com.mimod.portal.PortalLink;
 import com.mimod.quest.QuestManager;
+import com.mimod.artifact.Artifacts;
 import com.mimod.realm.RealmDirector;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -59,6 +60,7 @@ public class DragonRealmMod implements ModInitializer {
         registerPortalIgnition();
         registerDragonReward();
         QuestManager.init();
+        Artifacts.init();
     }
 
     /** Objeto de encendido sobre un marco válido (ver {@link ModPortals}) → se enciende el portal. */

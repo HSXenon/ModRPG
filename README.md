@@ -139,6 +139,20 @@ Se ve en la descripción y se sube con el **cristal de refinamiento**.
 
 Todas admiten pólvora (arrojadiza), aliento de dragón (persistente) y flechas con efecto.
 
+### Artefactos
+Objetos que suben la **vida máxima** mientras están puestos en sus ranuras. Las ranuras se abren con la tecla **K**
+(configurable en Controles → Dragon Realm) o con el botón **❤** del inventario: 2 de anillo, 1 de amuleto, 1 de cinturón
+y 1 de talismán (Mayúsculas+clic coloca cada artefacto en su ranura). Se guardan con el jugador; al morir se sueltan,
+salvo con `keepInventory`. La rareza de fabricación suma un 15 % por nivel (mítica = ×1,6).
+
+| Artefacto | Ranura | Vida (común) | Receta |
+|---|---|---|---|
+| Anillo de vida | Anillo | +1 ❤ | 4 lingotes de oro en cruz + manzana dorada |
+| Anillo de eco | Anillo | +2 ❤ | 4 fragmentos de eco en cruz + diamante |
+| Amuleto de vitalidad | Amuleto | +2 ❤ | cuerda `S S / SDS / _A_` (D diamante, A manzana dorada) |
+| Cinturón del vacío | Cinturón | +3 ❤ | cuero arriba y abajo, fila central fragmento del vacío + diamante + fragmento |
+| Talismán del dragón | Talismán | +5 ❤ | 4 bloques de oro en cruz + corazón del dragón |
+
 ### Misiones
 40 misiones en 6 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk) de tres tipos: **derrotar** criaturas (vanilla y del mod), **conseguir** objetos y **viajar** a dimensiones.

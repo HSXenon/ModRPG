@@ -1,5 +1,7 @@
 package com.mimod.item;
 
+import com.mimod.artifact.ArtifactItem;
+import com.mimod.artifact.ArtifactSlot;
 import com.mimod.DragonRealmMod;
 import com.mimod.ModBlocks;
 import com.mimod.entity.ModEntities;
@@ -53,6 +55,13 @@ public final class ModItems {
 
     // ---------------------------------------------------------------- armadura del vacío
     /** Defensa igual al diamante/netherita (3/8/6/3); dureza 2.5 (diamante 2, netherita 3). */
+    // Artefactos: van en las ranuras de artefactos (tecla K) y suben la vida máxima.
+    public static final Item LIFE_RING = register("life_ring", new ArtifactItem(ArtifactSlot.RING, 2, new Item.Settings().rarity(Rarity.UNCOMMON)));
+    public static final Item ECHO_RING = register("echo_ring", new ArtifactItem(ArtifactSlot.RING, 4, new Item.Settings().rarity(Rarity.RARE)));
+    public static final Item VITALITY_AMULET = register("vitality_amulet", new ArtifactItem(ArtifactSlot.NECKLACE, 4, new Item.Settings().rarity(Rarity.UNCOMMON)));
+    public static final Item VOID_BELT = register("void_belt", new ArtifactItem(ArtifactSlot.BELT, 6, new Item.Settings().rarity(Rarity.RARE)));
+    public static final Item DRAGON_TALISMAN = register("dragon_talisman", new ArtifactItem(ArtifactSlot.CHARM, 10, new Item.Settings().rarity(Rarity.EPIC).fireproof()));
+
     public static final RegistryEntry<ArmorMaterial> VOID_ARMOR_MATERIAL = Registry.registerReference(
             Registries.ARMOR_MATERIAL, Identifier.of(DragonRealmMod.MOD_ID, "void"),
             new ArmorMaterial(Util.defense(3, 6, 8, 3, 11), 15, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
@@ -160,6 +169,11 @@ public final class ModItems {
                         entries.add(WARDEN_INGOT);
                         entries.add(QUEST_BOOK);
                         entries.add(REFINING_CRYSTAL);
+                        entries.add(LIFE_RING);
+                        entries.add(ECHO_RING);
+                        entries.add(VITALITY_AMULET);
+                        entries.add(VOID_BELT);
+                        entries.add(DRAGON_TALISMAN);
                         entries.add(VOID_SWORD);
                         entries.add(VOID_AXE);
                         entries.add(VOID_PICKAXE);

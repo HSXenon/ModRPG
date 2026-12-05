@@ -21,6 +21,15 @@ import net.minecraft.registry.Registries;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.Identifier;
+import com.mimod.artifact.Artifacts;
+import com.mimod.mixin.HandledScreenAccessor;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.gui.screen.ingame.HandledScreens;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.gui.tooltip.Tooltip;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import com.mimod.quest.QuestBookItem;
 import com.mimod.quest.QuestManager;
 import com.mimod.quest.QuestProgress;
@@ -43,6 +52,9 @@ public class DragonRealmClient implements ClientModInitializer {
     /** Abre la pantalla de misiones (J por defecto; se puede cambiar en Controles). */
     public static final KeyBinding QUEST_KEY = KeyBindingHelper.registerKeyBinding(
             new KeyBinding("key.mimod.quests", GLFW.GLFW_KEY_J, "key.categories.mimod"));
+    /** Abre las ranuras de artefactos (K por defecto). */
+    public static final KeyBinding ARTIFACT_KEY = KeyBindingHelper.registerKeyBinding(
+            new KeyBinding("key.mimod.artifacts", GLFW.GLFW_KEY_K, "key.categories.mimod"));
     private static Set<String> lastCompleted = Set.of();
     private static int toastCooldown;
 
@@ -66,6 +78,7 @@ public class DragonRealmClient implements ClientModInitializer {
     public void onInitializeClient() {
         registerTooltips();
         registerQuestUi();
+        registerArtifactUi();
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(),
                 ModBlocks.DRAGON_PORTAL, ModBlocks.VOID_PORTAL, ModBlocks.SCULK_PORTAL, ModBlocks.DRAGON_CRYSTAL_BLOCK);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(),
@@ -122,6 +135,28 @@ public class DragonRealmClient implements ClientModInitializer {
                         .forEach(q -> client.getToastManager().add(new QuestToast(q)));
             }
             lastCompleted = completed;
+        });
+    }
+
+    /** Tecla K y botón ❤ en el inventario → pantalla de artefactos (la abre el servidor). */
+    private static void registerArtifactUi() {
+        HandledScreens.register(Artifacts.SCREEN_HANDLER, ArtifactScreen::new);
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (ARTIFACT_KEY.wasPressed()) {
+                if (client.currentScreen == null && client.player != null) ClientPlayNetworking.send(new Artifacts.OpenPayload());
+            }
+        });
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (!(screen instanceof InventoryScreen inventory)) return;
+            ButtonWidget button = ButtonWidget.builder(Text.literal("❤").formatted(Formatting.RED),
+                            b -> ClientPlayNetworking.send(new Artifacts.OpenPayload()))
+                    .size(18, 18).tooltip(Tooltip.of(Text.translatable("screen.mimod.artifacts"))).build();
+            Screens.getButtons(screen).add(button);
+            // Junto al botón del libro de recetas; el panel se desplaza al abrirlo, así que se recoloca en cada fotograma.
+            ScreenEvents.beforeRender(screen).register((s, ctx, mouseX, mouseY, delta) -> {
+                HandledScreenAccessor panel = (HandledScreenAccessor) inventory;
+                button.setPosition(panel.mimod$getX() + 128, panel.mimod$getY() + 61);
+            });
         });
     }
 }

@@ -202,5 +202,19 @@
   "screen.mimod.quests.xp": "+%s de experiencia",
   "quest.mimod.toast": "¡Misión completada!",
   "key.mimod.quests": "Abrir misiones",
-  "key.categories.mimod": "Dragon Realm"
+  "key.categories.mimod": "Dragon Realm",
+  "item.mimod.life_ring": "Anillo de vida",
+  "item.mimod.echo_ring": "Anillo de eco",
+  "item.mimod.vitality_amulet": "Amuleto de vitalidad",
+  "item.mimod.void_belt": "Cinturón del vacío",
+  "item.mimod.dragon_talisman": "Talismán del dragón",
+  "artifact.mimod.health": "+%s ❤ de vida máxima",
+  "artifact.mimod.slot": "Ranura: %s",
+  "artifact.mimod.slot.ring": "Anillo",
+  "artifact.mimod.slot.necklace": "Amuleto",
+  "artifact.mimod.slot.belt": "Cinturón",
+  "artifact.mimod.slot.charm": "Talismán",
+  "screen.mimod.artifacts": "Artefactos",
+  "screen.mimod.artifacts.bonus": "Vida extra: +%s ❤",
+  "key.mimod.artifacts": "Abrir artefactos"
 }
