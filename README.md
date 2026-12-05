@@ -186,6 +186,23 @@ Con las **4 piezas** del mismo material del mod (se ve en la descripción de cad
 | Draconita | Resistencia al fuego; con **Mayúsculas al caer, planeas** |
 | Resonita | Resistencia I |
 
+### Gemas encajables
+Se fabrican con un **diamante rodeado de 8** del material. Clic derecho con la gema y el arma o armadura en la otra mano
+para encajarla. **Huecos según la rareza:** común y poco común 1, rara y épica 2, mítica 3.
+
+| Gema | Material | Va en | Efecto (por gema) |
+|---|---|---|---|
+| Rubí de fuerza | redstone | arma | +2 de daño |
+| Piedra de sangre | verruga del Nether | arma | te cura el 15 % del daño que haces |
+| Gema ígnea | polvo de blaze | arma | prende fuego 3 s |
+| Zafiro de vitalidad | lapislázuli | armadura | +1 corazón |
+| Topacio de celeridad | azúcar | armadura | +5 % de velocidad |
+
+### Encantador rúnico
+Mesa de encantamiento + 4 diamantes + 4 obsidianas llorosas. Pones el objeto y **eliges el encantamiento** de la lista
+(rueda del ratón para desplazar). Cada clic sube **un nivel**: cuesta **4 niveles de experiencia y 1 gema por nivel**
+(esmeralda, umbrita, draconita o resonita). Respeta las incompatibilidades y no ofrece maldiciones.
+
 ### Menas y armaduras de gema
 Cada dimensión del mod tiene su mena: **un solo bloque por chunk, y solo en más o menos la mitad de los chunks**.
 Necesitan pico de hierro (umbrita) o de diamante (draconita y resonita); sueltan la gema (Fortuna aumenta la cantidad,
@@ -306,7 +323,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-71 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+73 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones y **explorar** estructuras (entrar en ellas).
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
@@ -337,10 +354,10 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 57 GameTests en un servidor headless:
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 59 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
-rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
+rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
 Uno de ellos revisa lo visual sin abrir el juego: que cada objeto, bloque y criatura tenga modelo y texturas,
 que cada nombre tenga traducción y que cada receta y botín cargue.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).

@@ -14,6 +14,7 @@
     "mimod:advanced_factory_furnace",
     "mimod:elite_factory_furnace",
     "mimod:storage_terminal",
-    "mimod:waystone"
+    "mimod:waystone",
+    "mimod:runic_enchanter"
   ]
 }

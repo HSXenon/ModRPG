@@ -742,6 +742,64 @@ public class ModGameTests implements FabricGameTest {
         ctx.complete();
     }
 
+
+    // ------------------------------------------------------------------ gemas y encantador
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void gemsSocketByRarityAndApplyTheirEffects(TestContext ctx) {
+        ItemStack sword = new ItemStack(net.minecraft.item.Items.IRON_SWORD);
+        java.util.function.ToDoubleFunction<ItemStack> damage = stack -> stack.getOrDefault(net.minecraft.component.DataComponentTypes.ATTRIBUTE_MODIFIERS,
+                net.minecraft.component.type.AttributeModifiersComponent.DEFAULT).modifiers().stream()
+                .filter(e -> e.attribute().equals(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE))
+                .mapToDouble(e -> e.modifier().value()).sum();
+        double before = damage.applyAsDouble(sword);
+        ctx.assertTrue(!com.mimod.gem.Gems.socket(sword, com.mimod.gem.Gems.Type.SAPPHIRE), "El zafiro es de armadura");
+        ctx.assertTrue(com.mimod.gem.Gems.socket(sword, com.mimod.gem.Gems.Type.RUBY), "El rubí no encajó");
+        ctx.assertTrue(!com.mimod.gem.Gems.socket(sword, com.mimod.gem.Gems.Type.RUBY), "Común: solo 1 hueco");
+        ctx.assertTrue(damage.applyAsDouble(sword) == before + 2, "El rubí debía sumar 2 de daño");
+        ItemStack mythic = new ItemStack(net.minecraft.item.Items.IRON_HELMET);
+        mythic.set(CraftRarity.COMPONENT, CraftRarity.MYTHIC.ordinal());
+        ctx.assertTrue(com.mimod.gem.Gems.sockets(mythic) == 3, "Mítica: 3 huecos");
+
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        ItemStack blood = new ItemStack(net.minecraft.item.Items.IRON_SWORD);
+        com.mimod.gem.Gems.socket(blood, com.mimod.gem.Gems.Type.BLOODSTONE);
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, blood);
+        player.setHealth(10);
+        ZombieEntity zombie = ctx.spawnEntity(EntityType.ZOMBIE, new BlockPos(1, 2, 3));
+        zombie.damage(ctx.getWorld().getDamageSources().playerAttack(player), 10);
+        ctx.assertTrue(player.getHealth() > 10, "La piedra de sangre no curó");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void runicEnchanterAppliesTheChosenEnchantment(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var handler = new com.mimod.gem.EnchanterScreenHandler(0, player.getInventory());
+        handler.slots.get(0).setStack(new ItemStack(net.minecraft.item.Items.DIAMOND_SWORD));
+        handler.slots.get(1).setStack(new ItemStack(net.minecraft.item.Items.EMERALD, 5));
+        player.experienceLevel = 30;
+        var options = com.mimod.gem.EnchanterScreenHandler.options(handler.target(), ctx.getWorld().getRegistryManager());
+        ctx.assertTrue(options.stream().noneMatch(o -> o.enchantment().isIn(net.minecraft.registry.tag.EnchantmentTags.CURSE)), "Sin maldiciones");
+        ctx.assertTrue(options.stream().noneMatch(o -> o.enchantment().matchesKey(net.minecraft.enchantment.Enchantments.EFFICIENCY)), "Eficiencia no va en espadas");
+        int sharpness = -1;
+        for (int i = 0; i < options.size(); i++) if (options.get(i).enchantment().matchesKey(net.minecraft.enchantment.Enchantments.SHARPNESS)) sharpness = i;
+        ctx.assertTrue(sharpness >= 0, "Falta Afilado");
+        ctx.assertTrue(handler.onButtonClick(player, sharpness), "No se aplicó");
+        var entry = options.get(sharpness).enchantment();
+        ctx.assertTrue(net.minecraft.enchantment.EnchantmentHelper.getLevel(entry, handler.target()) == 1, "Afilado I");
+        ctx.assertTrue(player.experienceLevel == 26 && handler.payment().getCount() == 4, "Coste: 4 niveles y 1 gema");
+        var after = com.mimod.gem.EnchanterScreenHandler.options(handler.target(), ctx.getWorld().getRegistryManager());
+        ctx.assertTrue(after.stream().noneMatch(o -> o.enchantment().matchesKey(net.minecraft.enchantment.Enchantments.SMITE)), "Castigo es incompatible con Afilado");
+        sharpness = after.indexOf(after.stream().filter(o -> o.enchantment().equals(entry)).findFirst().orElseThrow());
+        ctx.assertTrue(handler.onButtonClick(player, sharpness) && net.minecraft.enchantment.EnchantmentHelper.getLevel(entry, handler.target()) == 2, "Afilado II");
+        player.experienceLevel = 0;
+        ctx.assertTrue(!handler.onButtonClick(player, sharpness), "Sin niveles no debe encantar");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
     // ------------------------------------------------------------------ pociones
 
     @GameTest(templateName = EMPTY_STRUCTURE)

@@ -220,6 +220,8 @@ public final class ModItems {
                         RESONITE_ARMOR.forEach(entries::add);
                         entries.add(CYCLOPS_EYE);
                         entries.add(com.mimod.item.totem.Totems.CORE);
+                        com.mimod.gem.Gems.ITEMS.values().forEach(entries::add);
+                        entries.add(com.mimod.gem.Gems.RUNIC_ENCHANTER_ITEM);
                         com.mimod.item.totem.Totems.DEATH.forEach(entries::add);
                         com.mimod.item.totem.Totems.PASSIVE.forEach(entries::add);
                         entries.add(LIFE_RING);

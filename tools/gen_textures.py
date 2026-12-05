@@ -1203,6 +1203,58 @@ def gen_waystone():
     out("block/waystone_top.png", top)
 
 
+SOCKET_GEM = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "......OOOO......",
+    ".....OAALLO.....",
+    "....OALLLLDO....",
+    "....OLLLLLDO....",
+    "....OLLLLLDO....",
+    "....OLLLLDDO....",
+    ".....OLDDDO.....",
+    "......OOOO......",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+
+# Gemas encajables: paleta O borde, L cuerpo, A brillo, D sombra.
+SOCKET_GEMS = {
+    "ruby": ((70, 5, 15), (220, 30, 50), (255, 170, 180), (140, 10, 30)),
+    "sapphire": ((5, 15, 70), (40, 90, 230), (170, 200, 255), (20, 45, 150)),
+    "topaz": ((70, 50, 5), (240, 190, 40), (255, 240, 170), (170, 120, 10)),
+    "bloodstone": ((25, 20, 15), (60, 90, 55), (200, 40, 40), (35, 55, 30)),
+    "ember_gem": ((60, 15, 0), (255, 110, 20), (255, 230, 120), (190, 50, 0)),
+}
+
+
+def gen_gems_enchanter():
+    rgba = lambda c: tuple(c) + (255,)
+    for name, (o, l, a, d) in SOCKET_GEMS.items():
+        out(f"item/{name}.png", item_from_art(SOCKET_GEM, {"O": rgba(o), "L": rgba(l), "A": rgba(a), "D": rgba(d)}))
+    rune = (180, 110, 255, 255)
+    side = noise_tex(1400, (40, 26, 60), 10, (24, 14, 38), 0.18)
+    for x in range(16):
+        side.putpixel((x, 4), (110, 70, 160, 255))
+    for x in (3, 7, 11):
+        side.putpixel((x, 8), rune)
+        side.putpixel((x + 1, 9), rune)
+    top = noise_tex(1401, (50, 30, 75), 10, (30, 18, 46), 0.15)
+    for x in range(16):
+        for y in range(16):
+            dd = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if 5 < dd < 6.2 or 1.5 < dd < 2.4:
+                top.putpixel((x, y), rune)
+    bottom = noise_tex(1402, (20, 14, 30), 8, (12, 8, 18), 0.12)
+    out("block/runic_enchanter_side.png", side)
+    out("block/runic_enchanter_top.png", top)
+    out("block/runic_enchanter_bottom.png", bottom)
+
+
 if __name__ == "__main__":
     gen_portals()
     gen_blocks()
@@ -1215,6 +1267,7 @@ if __name__ == "__main__":
     gen_utilities()
     gen_totems()
     gen_waystone()
+    gen_gems_enchanter()
     gen_armor("umbrite", 960, metal=(110, 30, 100), trim=(240, 150, 230), gem=(255, 190, 250, 255), slit=(30, 6, 28, 255))
     gen_armor("draconite", 990, metal=(150, 60, 20), trim=(255, 200, 120), gem=(255, 240, 180, 255), slit=(40, 12, 4, 255))
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))

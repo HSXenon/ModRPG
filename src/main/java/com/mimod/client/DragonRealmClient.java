@@ -131,6 +131,12 @@ public class DragonRealmClient implements ClientModInitializer {
             if (stack.contains(CraftRarity.COMPONENT)) {
                 lines.add(1, Text.translatable("tooltip.mimod.rarity", CraftRarity.of(stack).label()));
             }
+            int sockets = com.mimod.gem.Gems.sockets(stack);
+            if (sockets > 0) {
+                var gems = com.mimod.gem.Gems.gems(stack);
+                lines.add(Text.translatable("tooltip.mimod.gems", gems.size(), sockets).formatted(Formatting.LIGHT_PURPLE));
+                for (var gem : gems) lines.add(Text.literal(" ◆ ").append(gem.title()).formatted(Formatting.DARK_PURPLE));
+            }
             String setBonus = com.mimod.item.ArmorSets.bonusKey(stack.getItem());
             if (setBonus != null) lines.add(Text.translatable("tooltip.mimod.set_bonus", Text.translatable(setBonus)).formatted(Formatting.DARK_AQUA));
             SwordAbilities.Ability ability = SwordAbilities.of(stack);
@@ -170,6 +176,7 @@ public class DragonRealmClient implements ClientModInitializer {
         HandledScreens.register(Machines.FACTORY_SCREEN_HANDLER, FactoryScreen::new);
         HandledScreens.register(Storage.SCREEN_HANDLER, StorageScreen::new);
         HandledScreens.register(Backpacks.SCREEN_HANDLER, BackpackScreen::new);
+        HandledScreens.register(com.mimod.gem.Gems.SCREEN_HANDLER, EnchanterScreen::new);
         // Mapa del mundo y piedras de viaje
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.waystone.Waystones.ListPayload.ID, (payload, context) -> MapData.waystones = payload.entries());
         ClientPlayNetworking.registerGlobalReceiver(com.mimod.waystone.Waystones.OpenMapPayload.ID,

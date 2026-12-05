@@ -356,5 +356,22 @@
   "set.mimod.wither": "Fuerza I",
   "set.mimod.umbrite": "Prisa minera II",
   "set.mimod.draconite": "Resistencia al fuego; con Mayúsculas al caer, planeas",
-  "set.mimod.resonite": "Resistencia I"
+  "set.mimod.resonite": "Resistencia I",
+  "item.mimod.ruby": "Rubí de fuerza",
+  "item.mimod.sapphire": "Zafiro de vitalidad",
+  "item.mimod.topaz": "Topacio de celeridad",
+  "item.mimod.bloodstone": "Piedra de sangre",
+  "item.mimod.ember_gem": "Gema ígnea",
+  "gem.mimod.ruby.desc": "Arma: +2 de daño",
+  "gem.mimod.sapphire.desc": "Armadura: +1 corazón de vida máxima",
+  "gem.mimod.topaz.desc": "Armadura: +5 % de velocidad",
+  "gem.mimod.bloodstone.desc": "Arma: te cura el 15 % del daño que haces",
+  "gem.mimod.ember_gem.desc": "Arma: prende fuego 3 s al golpear",
+  "tooltip.mimod.gem_use": "Clic derecho con el arma o armadura en la otra mano para encajarla",
+  "tooltip.mimod.gems": "Gemas (%s/%s)",
+  "message.mimod.socketed": "¡%s encajada!",
+  "message.mimod.socket_fail": "Pon en la otra mano un arma o armadura con hueco libre que admita esta gema",
+  "block.mimod.runic_enchanter": "Encantador rúnico",
+  "screen.mimod.enchanter_empty": "Pon un objeto encantable",
+  "screen.mimod.enchanter_cost": "Cuesta %s niveles y %s gemas (esmeralda, umbrita, draconita o resonita)"
 }

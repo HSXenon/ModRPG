@@ -102,6 +102,8 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:backpack", 1, "minecraft:leather", 12, 40);
         add(c, Type.OBTAIN, "mimod:excellent_backpack", 1, "minecraft:diamond", 4, 200);
         add(c, Type.OBTAIN, "mimod:umbrite_chestplate", 1, "mimod:refining_crystal", 1, 150);
+        add(c, Type.OBTAIN, "mimod:ruby", 1, "minecraft:redstone_block", 4, 60);
+        add(c, Type.OBTAIN, "mimod:runic_enchanter", 1, "minecraft:emerald", 12, 150);
     }
 
     private static void add(Chapter chapter, Type type, String target, int count, String reward, int rewardCount, int xp) {

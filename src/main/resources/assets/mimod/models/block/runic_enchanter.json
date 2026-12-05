@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/enchanting_table",
+  "textures": {
+    "particle": "mimod:block/runic_enchanter_bottom",
+    "top": "mimod:block/runic_enchanter_top",
+    "side": "mimod:block/runic_enchanter_side",
+    "bottom": "mimod:block/runic_enchanter_bottom"
+  }
+}
