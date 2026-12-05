@@ -1183,4 +1183,151 @@ public class ModGameTests implements FabricGameTest {
         removePlayer(ctx, player);
         ctx.complete();
     }
+
+    // ------------------------------------------------------------------ recursos (lo visual sin abrir el juego)
+
+    private static java.nio.file.Path res(String path) {
+        return net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(DragonRealmMod.MOD_ID).orElseThrow()
+                .findPath(path).orElse(null);
+    }
+
+    private static boolean exists(String path) {
+        return res(path) != null;
+    }
+
+    private static List<java.nio.file.Path> files(String dir, String ext) {
+        java.nio.file.Path root = res(dir);
+        if (root == null) return List.of();
+        try (var walk = java.nio.file.Files.walk(root)) {
+            return walk.filter(p -> p.toString().endsWith(ext)).toList();
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static com.google.gson.JsonObject json(java.nio.file.Path path) {
+        try {
+            return com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(path)).getAsJsonObject();
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /** Recoge cada texto "mimod:..." bajo la clave dada (texturas, padres, modelos), a cualquier profundidad. */
+    private static void collect(com.google.gson.JsonElement e, String key, String parentKey, java.util.Set<String> out) {
+        if (e.isJsonObject()) {
+            for (var entry : e.getAsJsonObject().entrySet()) collect(entry.getValue(), key, entry.getKey(), out);
+        } else if (e.isJsonArray()) {
+            for (var child : e.getAsJsonArray()) collect(child, key, parentKey, out);
+        } else if (e.isJsonPrimitive() && key.equals(parentKey) && e.getAsString().startsWith(DragonRealmMod.MOD_ID + ":")) {
+            out.add(e.getAsString().substring(DragonRealmMod.MOD_ID.length() + 1));
+        }
+    }
+
+    /**
+     * Revisa lo que solo se ve en el cliente: cada objeto, bloque y criatura tiene modelo y texturas que existen
+     * (nada de cubos morados), cada nombre tiene su traducción, y cada receta y botín se carga sin errores.
+     */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void assetsAndTranslationsAreComplete(TestContext ctx) {
+        List<String> errors = new java.util.ArrayList<>();
+        String a = "assets/mimod/";
+        com.google.gson.JsonObject lang = json(res(a + "lang/es_es.json"));
+        java.util.function.Consumer<String> translated = key -> {
+            if (!lang.has(key)) errors.add("falta traducción: " + key);
+        };
+
+        for (Item item : Registries.ITEM) {
+            Identifier id = Registries.ITEM.getId(item);
+            if (!id.getNamespace().equals(DragonRealmMod.MOD_ID)) continue;
+            if (!exists(a + "models/item/" + id.getPath() + ".json")) errors.add("objeto sin modelo: " + id);
+            translated.accept(item.getTranslationKey());
+        }
+        for (Block block : Registries.BLOCK) {
+            Identifier id = Registries.BLOCK.getId(block);
+            if (id.getNamespace().equals(DragonRealmMod.MOD_ID) && !exists(a + "blockstates/" + id.getPath() + ".json")) {
+                errors.add("bloque sin blockstate: " + id);
+            }
+        }
+        for (EntityType<?> type : Registries.ENTITY_TYPE) {
+            Identifier id = Registries.ENTITY_TYPE.getId(type);
+            if (!id.getNamespace().equals(DragonRealmMod.MOD_ID)) continue;
+            translated.accept(type.getTranslationKey());
+            String name = id.getPath();
+            if (name.startsWith("mini_") || name.equals("abyssal_dragon")) continue; // renderizadores propios o vanilla
+            java.nio.file.Path rig = res(a + "rigs/" + name + ".json");
+            if (rig == null) {
+                errors.add("criatura sin modelo (rig): " + id);
+                continue;
+            }
+            if (!exists(a + "textures/entity/" + name + ".png")) errors.add("criatura sin textura: " + id);
+            if (json(rig).get("glow").getAsBoolean() && !exists(a + "textures/entity/" + name + "_glow.png")) {
+                errors.add("criatura sin textura brillante: " + id);
+            }
+        }
+        for (EntityType<?> type : List.of(ModEntities.MINE_WORM, ModEntities.CYCLOPS)) {
+            for (var variant : com.mimod.entity.DimensionVariant.values()) {
+                String tex = "textures/entity/" + Registries.ENTITY_TYPE.getId(type).getPath() + "_" + variant.id() + ".png";
+                if (!exists(a + tex)) errors.add("falta variante: " + tex);
+            }
+        }
+        for (var material : Registries.ARMOR_MATERIAL) {
+            for (var layer : material.layers()) {
+                Identifier tex = layer.getTexture(false);
+                if (tex.getNamespace().equals(DragonRealmMod.MOD_ID) && !exists("assets/mimod/" + tex.getPath())) {
+                    errors.add("armadura sin textura: " + tex);
+                }
+            }
+        }
+        for (var effect : Registries.STATUS_EFFECT) {
+            if (Registries.STATUS_EFFECT.getId(effect).getNamespace().equals(DragonRealmMod.MOD_ID)) translated.accept(effect.getTranslationKey());
+        }
+        var registries = ctx.getWorld().getRegistryManager();
+        registries.get(RegistryKeys.BIOME).getKeys().stream().map(RegistryKey::getValue)
+                .filter(id -> id.getNamespace().equals(DragonRealmMod.MOD_ID))
+                .forEach(id -> translated.accept("biome.mimod." + id.getPath()));
+        var enchantments = registries.get(RegistryKeys.ENCHANTMENT);
+        for (var enchantment : enchantments) {
+            if (enchantments.getId(enchantment).getNamespace().equals(DragonRealmMod.MOD_ID)
+                    && enchantment.description().getContent() instanceof net.minecraft.text.TranslatableTextContent t) translated.accept(t.getKey());
+        }
+
+        // Modelos y blockstates: cada textura, padre o modelo "mimod:..." existe.
+        for (var model : files(a + "models", ".json")) {
+            java.util.Set<String> textures = new java.util.TreeSet<>(), parents = new java.util.TreeSet<>();
+            var root = json(model);
+            if (root.has("textures")) root.getAsJsonObject("textures").entrySet().forEach(t -> collect(t.getValue(), t.getKey(), t.getKey(), textures));
+            collect(root, "parent", "", parents);
+            textures.forEach(t -> { if (!exists(a + "textures/" + t + ".png")) errors.add(model.getFileName() + ": falta textura " + t); });
+            parents.forEach(p -> { if (!exists(a + "models/" + p + ".json")) errors.add(model.getFileName() + ": falta modelo padre " + p); });
+        }
+        for (var state : files(a + "blockstates", ".json")) {
+            java.util.Set<String> models = new java.util.TreeSet<>();
+            collect(json(state), "model", "", models);
+            models.forEach(m -> { if (!exists(a + "models/" + m + ".json")) errors.add(state.getFileName() + ": falta modelo " + m); });
+        }
+
+        // Recetas y botines: un archivo que no carga (objeto mal escrito, formato viejo) no rompe la compilación.
+        var server = ctx.getWorld().getServer();
+        java.util.Set<Identifier> recipes = new java.util.HashSet<>();
+        server.getRecipeManager().keys().forEach(recipes::add);
+        for (var file : files("data/mimod/recipe", ".json")) {
+            Identifier id = Identifier.of(DragonRealmMod.MOD_ID, file.getFileName().toString().replace(".json", ""));
+            if (!recipes.contains(id)) errors.add("receta que no carga: " + id);
+        }
+        for (String ns : List.of(DragonRealmMod.MOD_ID, "minecraft")) {
+            java.nio.file.Path root = res("data/" + ns + "/loot_table");
+            for (var file : files("data/" + ns + "/loot_table", ".json")) {
+                String path = root.relativize(file).toString().replace('\\', '/').replace(".json", "");
+                var key = RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(ns, path));
+                if (server.getReloadableRegistries().getLootTable(key) == net.minecraft.loot.LootTable.EMPTY
+                        && !json(file).getAsJsonArray("pools").isEmpty()) {
+                    errors.add("botín que no carga: " + key.getValue());
+                }
+            }
+        }
+
+        if (!errors.isEmpty()) throw new AssertionError(errors.size() + " problemas:\n" + String.join("\n", errors));
+        ctx.complete();
+    }
 }
