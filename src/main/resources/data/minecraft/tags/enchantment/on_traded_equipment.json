@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "mimod:lifesteal",
+    "mimod:venom",
+    "mimod:frost",
+    "mimod:vitality",
+    "mimod:swiftness",
+    "mimod:wisdom"
+  ]
+}

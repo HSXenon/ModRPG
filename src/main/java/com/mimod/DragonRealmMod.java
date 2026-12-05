@@ -6,6 +6,9 @@ import com.mimod.portal.ModPortals;
 import com.mimod.portal.PortalLink;
 import com.mimod.quest.QuestManager;
 import com.mimod.artifact.Artifacts;
+import com.mimod.machine.Machines;
+import com.mimod.storage.Storage;
+import com.mimod.backpack.Backpacks;
 import com.mimod.world.SingleOreFeature;
 import com.mimod.realm.RealmDirector;
 import net.fabricmc.api.ModInitializer;
@@ -62,6 +65,9 @@ public class DragonRealmMod implements ModInitializer {
         registerDragonReward();
         QuestManager.init();
         Artifacts.init();
+        Machines.init();
+        Storage.init();
+        Backpacks.init();
         SingleOreFeature.init();
     }
 

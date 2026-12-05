@@ -29,7 +29,7 @@ public class RefiningCrystalItem extends Item {
             return TypedActionResult.fail(crystal);
         }
         if (!world.isClient) {
-            CraftRarity.upgrade(target);
+            CraftRarity.upgrade(target, world.random);
             crystal.decrementUnlessCreative(1, player);
             world.playSound(null, player.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 1.0F, 1.2F);
             player.sendMessage(Text.translatable("message.mimod.refined", CraftRarity.of(target).label()), true);

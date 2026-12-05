@@ -570,8 +570,8 @@ public class ModGameTests implements FabricGameTest {
         sword.set(CraftRarity.COMPONENT, CraftRarity.COMMON.ordinal());
         int common = SwordAbilities.cooldownTicks(sword);
         sword.set(CraftRarity.COMPONENT, CraftRarity.EPIC.ordinal());
-        ctx.assertTrue(CraftRarity.upgrade(sword) && CraftRarity.of(sword) == CraftRarity.MYTHIC, "El cristal sube de épica a mítica");
-        ctx.assertTrue(!CraftRarity.upgrade(sword), "No se puede subir más allá de mítica");
+        ctx.assertTrue(CraftRarity.upgrade(sword, ctx.getWorld().random) && CraftRarity.of(sword) == CraftRarity.MYTHIC, "El cristal sube de épica a mítica");
+        ctx.assertTrue(!CraftRarity.upgrade(sword, ctx.getWorld().random), "No se puede subir más allá de mítica");
         int mythic = SwordAbilities.cooldownTicks(sword);
         ctx.assertTrue(common == 200 && mythic == 80, "Enfriamiento común " + common + ", mítico " + mythic);
         removePlayer(ctx, player);
@@ -827,6 +827,188 @@ public class ModGameTests implements FabricGameTest {
             }
             ctx.assertTrue(((net.minecraft.item.ArmorItem) set.get(1)).getProtection() == 8, "El peto debía tener 8 de defensa");
         }
+        ctx.complete();
+    }
+
+    // ------------------------------------------------------------------ encantamientos
+
+    private static net.minecraft.registry.entry.RegistryEntry<net.minecraft.enchantment.Enchantment> enchantment(TestContext ctx, String name) {
+        return ctx.getWorld().getRegistryManager().get(RegistryKeys.ENCHANTMENT)
+                .getEntry(RegistryKey.of(RegistryKeys.ENCHANTMENT, Identifier.of(DragonRealmMod.MOD_ID, name))).orElseThrow();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void modEnchantmentsWork(TestContext ctx) {
+        for (String name : List.of("lifesteal", "venom", "frost", "vitality", "swiftness", "wisdom")) enchantment(ctx, name);
+        ZombieEntity zombie = ctx.spawnMob(EntityType.ZOMBIE, new BlockPos(1, 2, 1));
+        zombie.setAiDisabled(true);
+        ItemStack chest = new ItemStack(net.minecraft.item.Items.IRON_CHESTPLATE);
+        chest.addEnchantment(enchantment(ctx, "vitality"), 3);
+        zombie.equipStack(EquipmentSlot.CHEST, chest);
+
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        ItemStack sword = new ItemStack(net.minecraft.item.Items.DIAMOND_SWORD);
+        sword.addEnchantment(enchantment(ctx, "venom"), 2);
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, sword);
+        PigEntity pig = ctx.spawnMob(EntityType.PIG, new BlockPos(2, 2, 1));
+        player.attack(pig);
+        ctx.assertTrue(pig.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.POISON), "Veneno no envenena");
+        removePlayer(ctx, player);
+        ctx.runAtTick(5, () -> {
+            ctx.assertTrue(zombie.getMaxHealth() == 26, "Vitalidad III debía dar +6 de vida, el zombi tiene " + zombie.getMaxHealth());
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void lowRaritySwordsMayLackAbility(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        int common = 0, commonWithAbility = 0;
+        for (int i = 0; i < 600; i++) {
+            ItemStack sword = new ItemStack(net.minecraft.item.Items.IRON_SWORD);
+            sword.onCraftByPlayer(ctx.getWorld(), player, 1);
+            CraftRarity rarity = CraftRarity.of(sword);
+            ctx.assertTrue(sword.contains(CraftRarity.ABILITY), "La espada fabricada no tiró la habilidad");
+            if (rarity.ordinal() >= CraftRarity.EPIC.ordinal()) ctx.assertTrue(CraftRarity.hasAbility(sword), "Épica/mítica siempre tienen habilidad");
+            if (rarity == CraftRarity.COMMON) {
+                common++;
+                if (CraftRarity.hasAbility(sword)) commonWithAbility++;
+            }
+        }
+        ctx.assertTrue(commonWithAbility > 0 && commonWithAbility < common, "Comunes con habilidad: " + commonWithAbility + " de " + common);
+        ItemStack sword = new ItemStack(net.minecraft.item.Items.IRON_SWORD);
+        sword.set(CraftRarity.COMPONENT, CraftRarity.EPIC.ordinal());
+        sword.set(CraftRarity.ABILITY, false);
+        CraftRarity.upgrade(sword, ctx.getWorld().random);
+        ctx.assertTrue(CraftRarity.hasAbility(sword), "Al refinar a mítica debía ganar la habilidad");
+        ctx.assertTrue(CraftRarity.hasAbility(new ItemStack(net.minecraft.item.Items.IRON_SWORD)), "Las espadas sin fabricar conservan la habilidad");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    // ------------------------------------------------------------------ frasco de experiencia
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void experienceFlaskStoresAndReturnsExperience(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(ModItems.EXPERIENCE_FLASK));
+        player.addExperience(com.mimod.item.ExperienceFlaskItem.pointsForLevel(10) + 5);
+        ItemStack flask = player.getMainHandStack();
+        flask.use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
+        int stored = flask.getOrDefault(com.mimod.item.ExperienceFlaskItem.STORED, 0);
+        ctx.assertTrue(stored == 165 && player.experienceLevel == 0, "Guardó " + stored + ", el jugador quedó en nivel " + player.experienceLevel);
+        player.setSneaking(true);
+        flask.use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
+        ctx.assertTrue(player.experienceLevel == 10 && !flask.contains(com.mimod.item.ExperienceFlaskItem.STORED),
+                "Al recuperarla debía volver a nivel 10, está en " + player.experienceLevel);
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    // ------------------------------------------------------------------ horno factoría
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 200)
+    public void factoryFurnaceSmeltsSeveralAtOnce(TestContext ctx) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        ctx.setBlockState(pos, com.mimod.machine.Machines.BASIC_FACTORY);
+        var factory = (com.mimod.machine.FactoryFurnaceBlockEntity) ctx.getBlockEntity(pos);
+        // Las tolvas reparten: con la primera entrada ocupada, la siguiente es la que acepta.
+        factory.setStack(factory.input(0), new ItemStack(net.minecraft.item.Items.RAW_IRON));
+        ctx.assertTrue(!factory.canInsert(factory.input(0), new ItemStack(net.minecraft.item.Items.RAW_IRON), net.minecraft.util.math.Direction.UP)
+                && factory.canInsert(factory.input(1), new ItemStack(net.minecraft.item.Items.RAW_IRON), net.minecraft.util.math.Direction.UP),
+                "La tolva no reparte entre las entradas");
+        factory.setStack(factory.input(1), new ItemStack(net.minecraft.item.Items.RAW_GOLD));
+        factory.setStack(factory.input(2), new ItemStack(net.minecraft.item.Items.SAND));
+        factory.setStack(com.mimod.machine.FactoryFurnaceBlockEntity.FUEL, new ItemStack(net.minecraft.item.Items.COAL));
+        // Un horno tarda 200 ticks por objeto; el básico funde los tres a la vez al doble de velocidad.
+        ctx.runAtTick(105, () -> {
+            ctx.assertTrue(factory.getStack(factory.output(0)).isOf(net.minecraft.item.Items.IRON_INGOT)
+                    && factory.getStack(factory.output(1)).isOf(net.minecraft.item.Items.GOLD_INGOT)
+                    && factory.getStack(factory.output(2)).isOf(net.minecraft.item.Items.GLASS), "No fundió las tres entradas a la vez");
+            ctx.assertTrue(factory.getStack(com.mimod.machine.FactoryFurnaceBlockEntity.FUEL).isEmpty(), "Debía gastar un solo carbón");
+            ctx.complete();
+        });
+    }
+
+    // ------------------------------------------------------------------ gusano de mina
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void mineWormLooksLikeItsDimension(TestContext ctx) {
+        var server = ctx.getWorld().getServer();
+        for (var variant : com.mimod.entity.MineWormEntity.Variant.values()) {
+            var key = RegistryKey.of(RegistryKeys.WORLD, variant.dimension);
+            ctx.assertTrue(server.getWorld(key) != null, "No existe la dimensión " + variant.dimension);
+            ctx.assertTrue(com.mimod.entity.MineWormEntity.Variant.of(key) == variant, "Variante equivocada para " + variant.dimension);
+        }
+        var worm = ModEntities.MINE_WORM.spawn(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(1, 2, 1)), net.minecraft.entity.SpawnReason.NATURAL);
+        ctx.assertTrue(worm != null && worm.getVariant() == com.mimod.entity.MineWormEntity.Variant.OVERWORLD, "El gusano del mundo normal no tiene su variante");
+        ctx.assertTrue(server.getReloadableRegistries().getLootTable(ModEntities.MINE_WORM.getLootTableId()) != net.minecraft.loot.LootTable.EMPTY,
+                "Falta el botín del gusano");
+        ctx.complete();
+    }
+
+    // ------------------------------------------------------------------ almacenamiento
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void storageTerminalSeesAndMovesItemsInConnectedContainers(TestContext ctx) {
+        BlockPos terminal = new BlockPos(0, 1, 0), chest = new BlockPos(1, 1, 0), barrel = new BlockPos(2, 1, 0);
+        ctx.setBlockState(terminal, com.mimod.storage.Storage.TERMINAL);
+        ctx.setBlockState(chest, Blocks.CHEST);
+        ctx.setBlockState(barrel, Blocks.BARREL);
+        ctx.setBlockState(new BlockPos(0, 1, 2), Blocks.CHEST); // no toca a nadie: no cuenta
+        ((net.minecraft.inventory.Inventory) ctx.getBlockEntity(chest)).setStack(0, new ItemStack(net.minecraft.item.Items.COBBLESTONE, 40));
+        ((net.minecraft.inventory.Inventory) ctx.getBlockEntity(barrel)).setStack(3, new ItemStack(net.minecraft.item.Items.COBBLESTONE, 30));
+        ((net.minecraft.inventory.Inventory) ctx.getBlockEntity(new BlockPos(0, 1, 2))).setStack(0, new ItemStack(net.minecraft.item.Items.DIAMOND, 9));
+        var network = com.mimod.storage.StorageNetwork.scan(ctx.getWorld(), ctx.getAbsolutePos(terminal));
+        ctx.assertTrue(network.containers() == 2, "La red tiene " + network.containers() + " contenedores");
+        var contents = network.contents();
+        ctx.assertTrue(contents.size() == 1 && contents.getFirst().count() == 70, "Debía ver 70 de roca");
+        ItemStack taken = network.extract(new ItemStack(net.minecraft.item.Items.COBBLESTONE), 64);
+        ctx.assertTrue(taken.getCount() == 64 && network.contents().getFirst().count() == 6, "No sacó un stack");
+        ctx.assertTrue(network.insert(new ItemStack(net.minecraft.item.Items.TORCH, 10)).isEmpty(), "No guardó las antorchas");
+
+        // Mando inalámbrico: enlazar y abrir desde lejos.
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        ItemStack remote = new ItemStack(com.mimod.storage.Storage.WIRELESS_TERMINAL);
+        remote.set(com.mimod.storage.Storage.LINKED_TERMINAL, net.minecraft.util.math.GlobalPos.create(ctx.getWorld().getRegistryKey(), ctx.getAbsolutePos(terminal)));
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, remote);
+        player.teleport(ctx.getWorld(), player.getX() + 200, player.getY(), player.getZ(), 0, 0);
+        remote.use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
+        ctx.assertTrue(player.currentScreenHandler instanceof com.mimod.storage.StorageScreenHandler handler && handler.canUse(player),
+                "El mando no abrió el terminal a 200 bloques");
+        var handler = (com.mimod.storage.StorageScreenHandler) player.currentScreenHandler;
+        handler.clickGrid(player, new ItemStack(net.minecraft.item.Items.TORCH), 0, true);
+        ctx.assertTrue(player.getInventory().count(net.minecraft.item.Items.TORCH) == 10, "Mayúsculas+clic debía dar las antorchas");
+        player.closeHandledScreen();
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    // ------------------------------------------------------------------ mochilas
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void backpacksHoldItemsAndExcellentOnePicksUp(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var inv = player.getInventory();
+        ItemStack basic = new ItemStack(com.mimod.backpack.Backpacks.BACKPACK);
+        inv.setStack(0, basic);
+        var handler = new com.mimod.backpack.BackpackScreenHandler(1, inv, 3, 0, basic);
+        ctx.assertTrue(!handler.slots.get(0).canInsert(new ItemStack(com.mimod.backpack.Backpacks.BACKPACK)), "Mochila dentro de mochila");
+        handler.slots.get(5).setStack(new ItemStack(net.minecraft.item.Items.APPLE, 12));
+        ctx.assertTrue(basic.get(net.minecraft.component.DataComponentTypes.CONTAINER).iterateNonEmpty().iterator().next().getCount() == 12, "La mochila no guardó las manzanas");
+        int lockedSlot = 27 + 27; // hotbar 0 dentro del menú: 27 ranuras de mochila + 27 del inventario
+        handler.onSlotClick(lockedSlot, 0, net.minecraft.screen.slot.SlotActionType.PICKUP, player);
+        ctx.assertTrue(handler.getCursorStack().isEmpty() && inv.getStack(0) == basic, "Se pudo coger la mochila abierta");
+
+        ItemStack excellent = new ItemStack(com.mimod.backpack.Backpacks.EXCELLENT_BACKPACK);
+        inv.setStack(1, excellent);
+        for (int i = 2; i < 36; i++) inv.setStack(i, new ItemStack(net.minecraft.item.Items.STONE, 64));
+        ItemStack diamonds = new ItemStack(net.minecraft.item.Items.DIAMOND, 5);
+        ctx.assertTrue(inv.insertStack(diamonds) && diamonds.isEmpty(), "Con el inventario lleno los diamantes debían ir a la mochila excelente");
+        ctx.assertTrue(excellent.get(net.minecraft.component.DataComponentTypes.CONTAINER).iterateNonEmpty().iterator().next().isOf(net.minecraft.item.Items.DIAMOND),
+                "La mochila excelente no tiene los diamantes");
+        ctx.assertTrue(ctx.getWorld().getRecipeManager().get(Identifier.of(DragonRealmMod.MOD_ID, "excellent_backpack")).isPresent(), "Falta la mejora");
+        removePlayer(ctx, player);
         ctx.complete();
     }
 }

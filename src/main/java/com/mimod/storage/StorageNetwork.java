@@ -1,0 +1,119 @@
+package com.mimod.storage;
+
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.LootableContainerBlockEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Contenedores conectados a un terminal: los que lo tocan y, a partir de ellos, los que se tocan entre sí
+ * (cofres, barriles, cajas de shulker, tolvas…). Se recalcula en cada operación, así que siempre está al día.
+ */
+public final class StorageNetwork {
+    public static final int MAX_CONTAINERS = 256;
+
+    /** Un tipo de objeto y cuántos hay en total. */
+    public record Entry(ItemStack stack, int count) {}
+
+    private final List<Inventory> inventories;
+
+    private StorageNetwork(List<Inventory> inventories) {
+        this.inventories = inventories;
+    }
+
+    public static StorageNetwork scan(World world, BlockPos terminal) {
+        List<Inventory> found = new ArrayList<>();
+        Set<BlockPos> seen = new HashSet<>(Set.of(terminal));
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>(List.of(terminal));
+        while (!queue.isEmpty() && found.size() < MAX_CONTAINERS) {
+            BlockPos pos = queue.poll();
+            for (Direction dir : Direction.values()) {
+                BlockPos next = pos.offset(dir);
+                if (!seen.add(next) || !world.isChunkLoaded(next)) continue;
+                BlockEntity be = world.getBlockEntity(next);
+                if (be instanceof LootableContainerBlockEntity container) {
+                    found.add(container);
+                    queue.add(next);
+                }
+            }
+        }
+        return new StorageNetwork(found);
+    }
+
+    public int containers() {
+        return inventories.size();
+    }
+
+    /** Contenido agrupado por objeto (con sus componentes), de más a menos cantidad. */
+    public List<Entry> contents() {
+        List<Entry> entries = new ArrayList<>();
+        for (Inventory inv : inventories) {
+            for (int i = 0; i < inv.size(); i++) {
+                ItemStack stack = inv.getStack(i);
+                if (stack.isEmpty()) continue;
+                int index = indexOf(entries, stack);
+                if (index < 0) entries.add(new Entry(stack.copyWithCount(1), stack.getCount()));
+                else entries.set(index, new Entry(entries.get(index).stack(), entries.get(index).count() + stack.getCount()));
+            }
+        }
+        entries.sort((a, b) -> Integer.compare(b.count(), a.count()));
+        return entries;
+    }
+
+    private static int indexOf(List<Entry> entries, ItemStack stack) {
+        for (int i = 0; i < entries.size(); i++) if (ItemStack.areItemsAndComponentsEqual(entries.get(i).stack(), stack)) return i;
+        return -1;
+    }
+
+    /** Saca hasta {@code amount} objetos iguales a {@code prototype} (como mucho un stack). */
+    public ItemStack extract(ItemStack prototype, int amount) {
+        if (prototype.isEmpty()) return ItemStack.EMPTY;
+        int wanted = Math.min(amount, prototype.getMaxCount());
+        ItemStack result = ItemStack.EMPTY;
+        for (Inventory inv : inventories) {
+            for (int i = 0; i < inv.size() && wanted > 0; i++) {
+                ItemStack stack = inv.getStack(i);
+                if (!ItemStack.areItemsAndComponentsEqual(stack, prototype)) continue;
+                ItemStack taken = inv.removeStack(i, wanted);
+                wanted -= taken.getCount();
+                if (result.isEmpty()) result = taken;
+                else result.increment(taken.getCount());
+                inv.markDirty();
+            }
+        }
+        return result;
+    }
+
+    /** Guarda el stack (primero junto a los iguales, luego en huecos). Devuelve lo que no cupo. */
+    public ItemStack insert(ItemStack stack) {
+        ItemStack rest = stack.copy();
+        for (int pass = 0; pass < 2 && !rest.isEmpty(); pass++) {
+            for (Inventory inv : inventories) {
+                for (int i = 0; i < inv.size() && !rest.isEmpty(); i++) {
+                    ItemStack here = inv.getStack(i);
+                    if (!inv.isValid(i, rest)) continue;
+                    int limit = Math.min(inv.getMaxCount(rest), rest.getMaxCount());
+                    if (pass == 0 && ItemStack.areItemsAndComponentsEqual(here, rest) && here.getCount() < limit) {
+                        int moved = Math.min(limit - here.getCount(), rest.getCount());
+                        here.increment(moved);
+                        rest.decrement(moved);
+                        inv.markDirty();
+                    } else if (pass == 1 && here.isEmpty()) {
+                        inv.setStack(i, rest.split(limit));
+                        inv.markDirty();
+                    }
+                }
+            }
+        }
+        return rest;
+    }
+}

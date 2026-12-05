@@ -154,17 +154,24 @@ def paint_face(img, b, legend):
 # ------------------------------------------------------------------------------------------- salida
 
 def build(name, parts, mats, glow_colors=(), legend=None, scale=1.0, shadow=0.5,
-          held_items=False, follow_pitch=False, slime_size=False, seed=1):
+          held_items=False, follow_pitch=False, slime_size=False, seed=1, variants=None):
+    """variants: {sufijo: (materiales, leyenda)} -> texturas extra entity/<nombre>_<sufijo>.png con las mismas UV."""
     boxes = [b for p in walk(parts) for b in p["boxes"]]
     W, H = pack(boxes)
-    rng = random.Random(seed)
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    for b in boxes:
-        w, h, d = b["s"]
-        paint_box(img, b["uv"][0], b["uv"][1], w, h, d, mats[b["mat"]](rng))
-        if b["face"]:
-            paint_face(img, b, legend or {})
+
+    def paint(materials, faces):
+        rng = random.Random(seed)
+        image = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        for b in boxes:
+            w, h, d = b["s"]
+            paint_box(image, b["uv"][0], b["uv"][1], w, h, d, materials[b["mat"]](rng))
+            if b["face"]:
+                paint_face(image, b, faces or {})
+        return image
+    img = paint(mats, legend)
     out(f"entity/{name}.png", img)
+    for suffix, (variant_mats, variant_legend) in (variants or {}).items():
+        out(f"entity/{name}_{suffix}.png", paint(variant_mats, variant_legend))
     if glow_colors:
         out(f"entity/{name}_glow.png", glow_layer(img, list(glow_colors)))
 
@@ -480,6 +487,34 @@ def sculk_mite():
                  shadow=0.3, seed=46)
 
 
+# ------------------------------------------------------------------------------------------- todas las dimensiones
+
+WORM_VARIANTS = {
+    "overworld": ((170, 100, 90), (205, 135, 120), (60, 25, 25, 255)),
+    "nether": ((140, 36, 28), (245, 125, 35), (40, 6, 4, 255)),
+    "end": ((222, 218, 165), (150, 95, 175), (60, 30, 70, 255)),
+    "void_lands": ((70, 44, 100), (160, 100, 240), (20, 8, 30, 255)),
+    "dragon_realm": ((115, 28, 22), (240, 190, 60), (30, 6, 4, 255)),
+    "sculk_abyss": ((12, 40, 48), (40, 230, 215), (2, 8, 10, 255)),
+}
+
+
+def mine_worm():
+    """Gusano de mina: cinco anillos que ondulan; una textura por dimensión."""
+    mouth = [".MMMM.", "M....M", ".MMMM."]
+    tip = part("tip", (0, 0, 4), [box(-1.5, -1.5, 0, 3, 3, 3, "skin")], anim="tail", phase=1.2)
+    seg4 = part("seg4", (0, 0.5, 4), [box(-2, -2, 0, 4, 4, 4, "ring")], [tip], anim="tail", phase=0.9)
+    seg3 = part("seg3", (0, 0, 4), [box(-2.5, -2.5, 0, 5, 5, 4, "skin")], [seg4], anim="tail", phase=0.6)
+    seg2 = part("seg2", (0, 0, 4), [box(-2.5, -2.5, 0, 5, 5, 4, "ring")], [seg3], anim="tail", phase=0.3)
+    head = part("head", (0, 0, 0), [box(-3, -3, -4, 6, 6, 4, "skin", face=mouth)], anim="head")
+    body = part("body", (0, 21, -2), [box(-2.5, -2.5, 0, 5, 5, 4, "skin")], [head, seg2], anim="breathe")
+    variants = {}
+    for key, (skin, ring, mouth_color) in WORM_VARIANTS.items():
+        variants[key] = ({"skin": solid(skin + (255,), 12), "ring": stripes(ring + (255,), skin + (255,), 2)}, {"M": mouth_color})
+    first_mats, first_legend = variants["overworld"]
+    return build("mine_worm", [body], first_mats, legend=first_legend, shadow=0.35, seed=47, variants=variants)
+
+
 def main():
     dragon_knight()
     void_sorcerer()
@@ -501,6 +536,7 @@ def main():
     deep_crawler()
     echo_archer()
     sculk_mite()
+    mine_worm()
     print("Modelos generados en", os.path.abspath(RIG_DIR))
 
 

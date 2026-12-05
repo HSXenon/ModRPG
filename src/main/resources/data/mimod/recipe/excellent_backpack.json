@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "mimod:umbrite"
+  },
+  "base": {
+    "item": "mimod:backpack"
+  },
+  "addition": {
+    "item": "minecraft:diamond_block"
+  },
+  "result": {
+    "id": "mimod:excellent_backpack",
+    "count": 1
+  }
+}

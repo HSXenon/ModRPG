@@ -1,6 +1,9 @@
 package com.mimod.item;
 
 import com.mimod.artifact.ArtifactItem;
+import com.mimod.machine.Machines;
+import com.mimod.storage.Storage;
+import com.mimod.backpack.Backpacks;
 import com.mimod.artifact.ArtifactSlot;
 import com.mimod.DragonRealmMod;
 import com.mimod.ModBlocks;
@@ -52,6 +55,8 @@ public final class ModItems {
     public static final Item QUEST_BOOK = register("quest_book", new QuestBookItem(new Item.Settings().maxCount(1)));
     /** Sube un nivel la rareza de fabricación del objeto de la otra mano. */
     public static final Item REFINING_CRYSTAL = register("refining_crystal", new RefiningCrystalItem(new Item.Settings().rarity(Rarity.RARE)));
+
+    public static final Item EXPERIENCE_FLASK = register("experience_flask", new ExperienceFlaskItem(new Item.Settings().rarity(Rarity.UNCOMMON)));
 
     // Artefactos: van en las ranuras de artefactos (tecla K) y suben la vida máxima.
     public static final Item LIFE_RING = register("life_ring", new ArtifactItem(ArtifactSlot.RING, 2, new Item.Settings().rarity(Rarity.UNCOMMON)));
@@ -198,6 +203,12 @@ public final class ModItems {
                         entries.add(WARDEN_INGOT);
                         entries.add(QUEST_BOOK);
                         entries.add(REFINING_CRYSTAL);
+                        entries.add(EXPERIENCE_FLASK);
+                        Machines.FACTORIES.forEach(entries::add);
+                        entries.add(Storage.TERMINAL_ITEM);
+                        entries.add(Storage.WIRELESS_TERMINAL);
+                        entries.add(Backpacks.BACKPACK);
+                        entries.add(Backpacks.EXCELLENT_BACKPACK);
                         entries.add(UMBRITE);
                         entries.add(DRACONITE);
                         entries.add(RESONITE);

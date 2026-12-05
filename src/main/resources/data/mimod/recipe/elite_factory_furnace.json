@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DUD",
+    "UAU",
+    "DUD"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "U": {
+      "item": "mimod:umbrite"
+    },
+    "A": {
+      "item": "mimod:advanced_factory_furnace"
+    }
+  },
+  "result": {
+    "id": "mimod:elite_factory_furnace",
+    "count": 1
+  }
+}

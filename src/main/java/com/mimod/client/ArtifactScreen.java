@@ -28,15 +28,9 @@ public class ArtifactScreen extends HandledScreen<ArtifactScreenHandler> {
 
     @Override
     protected void drawBackground(DrawContext ctx, float delta, int mouseX, int mouseY) {
-        ctx.fill(x, y, x + backgroundWidth, y + backgroundHeight, 0xFF000000);
-        ctx.fill(x + 1, y + 1, x + backgroundWidth - 1, y + backgroundHeight - 1, 0xFFFFFFFF);
-        ctx.fill(x + 3, y + 3, x + backgroundWidth - 1, y + backgroundHeight - 1, 0xFF555555);
-        ctx.fill(x + 3, y + 3, x + backgroundWidth - 3, y + backgroundHeight - 3, 0xFFC6C6C6);
+        GuiDraw.container(ctx, handler, x, y, backgroundWidth, backgroundHeight);
         for (Slot slot : handler.slots) {
             int sx = x + slot.x - 1, sy = y + slot.y - 1;
-            ctx.fill(sx, sy, sx + 18, sy + 18, 0xFFFFFFFF);
-            ctx.fill(sx, sy, sx + 17, sy + 17, 0xFF373737);
-            ctx.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0xFF8B8B8B);
             if (slot.inventory instanceof ArtifactInventory && !slot.hasStack()) {
                 // Silueta del tipo de artefacto que admite la ranura.
                 ctx.drawItem(new ItemStack(GHOSTS.get(ArtifactSlot.LAYOUT[slot.getIndex()])), sx + 1, sy + 1);

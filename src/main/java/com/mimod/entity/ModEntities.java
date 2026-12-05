@@ -23,6 +23,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.potion.Potions;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.registry.tag.StructureTags;
@@ -129,6 +130,11 @@ public final class ModEntities {
             EntityType.Builder.create(CrystalHareEntity::new, SpawnGroup.CREATURE)
                     .dimensions(0.4F, 0.5F).maxTrackingRange(8), 0xC8EBF5, 0x78DCFF);
 
+    // ---------------------------------------------------------------- todas las dimensiones
+    public static final EntityType<MineWormEntity> MINE_WORM = register("mine_worm",
+            EntityType.Builder.create(MineWormEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 0.4F).eyeHeight(0.25F).maxTrackingRange(8), 0xAA645A, 0x3C1919);
+
     private static <T extends MobEntity> EntityType<T> register(String name, EntityType.Builder<T> builder, int eggPrimary, int eggSecondary) {
         Identifier id = Identifier.of(DragonRealmMod.MOD_ID, name);
         EntityType<T> type = Registry.register(Registries.ENTITY_TYPE, id, builder.build(id.toString()));
@@ -191,6 +197,15 @@ public final class ModEntities {
         for (EntityType<? extends HostileEntity> type : List.<EntityType<? extends HostileEntity>>of(SCULK_STALKER, SCULK_BRUTE, SCULK_MITE, DEEP_CRAWLER, ECHO_WRAITH, ECHO_ARCHER)) {
             monsterSpawn(type);
         }
+        // Gusano de mina: bajo techo y a oscuras, en cualquier dimensión.
+        FabricDefaultAttributeRegistry.register(MINE_WORM, MineWormEntity.createAttributes());
+        SpawnRestriction.register(MINE_WORM, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
+                (t, world, reason, pos, random) -> world.getDifficulty() != Difficulty.PEACEFUL && !world.isSkyVisible(pos)
+                        && HostileEntity.isSpawnDark(world, pos, random) && MobEntity.canMobSpawn(t, world, reason, pos, random));
+        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld().or(BiomeSelectors.foundInTheNether()).or(BiomeSelectors.foundInTheEnd())
+                .or(BiomeSelectors.includeByKey(List.of("void_forest", "crystal_fields", "ashen_wastes", "sculk_caverns", "echo_hollows", "silent_depths")
+                        .stream().map(b -> RegistryKey.of(RegistryKeys.BIOME, Identifier.of(DragonRealmMod.MOD_ID, b))).toList())),
+                SpawnGroup.MONSTER, MINE_WORM, 30, 1, 3);
         faunaSpawn(VOID_BISON);
         faunaSpawn(ASH_FOWL);
         faunaSpawn(CRYSTAL_HARE);

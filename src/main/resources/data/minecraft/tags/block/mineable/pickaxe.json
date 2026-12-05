@@ -9,6 +9,10 @@
     "mimod:sculk_obsidian",
     "mimod:umbrite_ore",
     "mimod:draconite_ore",
-    "mimod:resonite_ore"
+    "mimod:resonite_ore",
+    "mimod:basic_factory_furnace",
+    "mimod:advanced_factory_furnace",
+    "mimod:elite_factory_furnace",
+    "mimod:storage_terminal"
   ]
 }

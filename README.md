@@ -109,6 +109,9 @@ Todo objeto **no apilable** que fabricas (mesa de trabajo o herrería; armas, ar
 **Común 50 %**, Poco común 28 %, Rara 14 %, Épica 6 %, **Mítica 2 %** (la herrería conserva la rareza del objeto base).
 Se ve en la descripción y se sube con el **cristal de refinamiento**.
 
+Las espadas de rareza baja **no siempre traen habilidad**: Común 25 %, Poco común 45 %, Rara 70 %, Épica y Mítica 100 %.
+La descripción avisa «Sin habilidad»; al refinarla con el cristal se vuelve a tirar la probabilidad del nuevo nivel.
+
 **Clic derecho** con cualquier espada (vanilla o del mod) lanza su habilidad; más rareza = menos espera
 (enfriamiento ×1 / ×0.85 / ×0.7 / ×0.55 / ×0.4):
 
@@ -170,6 +173,51 @@ salvo con `keepInventory`. La rareza de fabricación suma un 15 % por nivel (mí
 | Cinturón del vacío | Cinturón | +3 ❤ | cuero arriba y abajo, fila central fragmento del vacío + diamante + fragmento |
 | Talismán del dragón | Talismán | +5 ❤ | 4 bloques de oro en cruz + corazón del dragón |
 
+### Encantamientos
+Salen en la mesa de encantamientos, en libros de cofres y con aldeanos.
+
+| Encantamiento | Objeto | Efecto | Nivel máx. |
+|---|---|---|---|
+| Robo de vida | Armas | 10 %/nivel de curarte al golpear | 3 |
+| Veneno | Espadas | Envenena 3 s (+2 s/nivel) | 3 |
+| Escarcha | Armas | Lentitud al golpear (incompatible con Veneno) | 3 |
+| Vitalidad | Pechera | +1 ❤ por nivel | 3 |
+| Celeridad | Grebas | +10 % de velocidad por nivel | 3 |
+| Sabiduría | Armas | +50 % de experiencia de criaturas (+50 %/nivel) | 3 |
+
+### Frasco de experiencia
+Clic derecho guarda **toda** tu experiencia en el frasco; Mayúsculas + clic derecho te la devuelve. Brilla si tiene
+experiencia y la descripción muestra cuánta. Receta: `_E_ / LBL / _L_` (esmeralda, lapislázuli, botella de vidrio).
+
+### Horno factoría
+Funde **varios objetos a la vez** y más rápido que un horno, con un solo combustible. Tres niveles:
+
+| Horno | Ranuras | Velocidad | Receta |
+|---|---|---|---|
+| Básico | 3 | ×2 | `III / FRF / III` (hierro, horno, bloque de redstone) |
+| Avanzado | 5 | ×3 | `DGD / GBG / DGD` (diamante, lingote de oro, horno básico) |
+| Élite | 7 | ×4 | `DUD / UAU / DUD` (diamante, umbrita, horno avanzado) |
+
+Tolvas: por arriba entran los objetos (se reparten entre ranuras), por los lados el combustible y por abajo salen los
+resultados. Al sacar resultados se suelta la experiencia acumulada.
+
+### Almacenamiento
+El **terminal de almacenamiento** ve todos los cofres, barriles, cajas de shulker y demás contenedores conectados
+a él (tocándose entre sí, hasta 256). Su pantalla agrupa todo, tiene buscador y deja sacar (clic: un stack; clic
+derecho: la mitad; Mayúsculas+clic: al inventario) y guardar objetos. El **terminal inalámbrico** se enlaza con
+Mayúsculas + clic derecho en un terminal y luego lo abre **desde cualquier distancia** en la misma dimensión.
+
+### Mochilas
+- **Mochila**: 27 ranuras, clic derecho para abrirla. Receta `SLS / LCL / LLL` (cuerda, cuero, cofre).
+- **Mochila excelente**: 54 ranuras, no se quema y **recoge sola** lo que no cabe en tu inventario. Se mejora en la
+  mesa de herrería: plantilla de umbrita + mochila + bloque de diamante (conserva el contenido).
+
+No admiten mochilas ni cajas de shulker dentro.
+
+### Gusano de mina
+Aparece en cuevas y minas oscuras de **todas las dimensiones**, en grupos de 1–3, con una textura distinta en cada una
+(mundo normal, Nether, End, Tierras del Vacío, Reino del Dragón, Abismo de Sculk) y botín propio de la dimensión.
+
 ### Misiones
 40 misiones en 6 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk) de tres tipos: **derrotar** criaturas (vanilla y del mod), **conseguir** objetos y **viajar** a dimensiones.
@@ -201,8 +249,8 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 33 GameTests en un servidor headless:
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 45 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
-rareza de fabricación y enfriamientos, habilidad sónica, pociones combinadas, misiones, corazón del dragón, botines y recetas.
+rareza de fabricación y enfriamientos, habilidad sónica, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, corazón del dragón, botines y recetas.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).

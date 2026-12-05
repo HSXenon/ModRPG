@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "mimod:block/basic_factory_top",
+    "front": "mimod:block/basic_factory_front_on",
+    "side": "mimod:block/basic_factory_side"
+  }
+}

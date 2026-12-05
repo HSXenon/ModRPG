@@ -22,6 +22,10 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.Identifier;
 import com.mimod.artifact.Artifacts;
+import com.mimod.entity.MineWormEntity;
+import com.mimod.machine.Machines;
+import com.mimod.storage.Storage;
+import com.mimod.backpack.Backpacks;
 import com.mimod.mixin.HandledScreenAccessor;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -63,11 +67,21 @@ public class DragonRealmClient implements ClientModInitializer {
 
     /** Modelo propio desde assets/mimod/rigs/<nombre>.json (ver tools/gen_rigs.py). */
     private static <T extends MobEntity> void registerRig(EntityType<T> type) {
+        registerRig(type, null);
+    }
+
+    /** {@code texture}: textura según la criatura (variantes); null = la del rig. */
+    private static <T extends MobEntity> void registerRig(EntityType<T> type, java.util.function.Function<T, Identifier> texture) {
         String name = Registries.ENTITY_TYPE.getId(type).getPath();
         RigDefinition definition = RigDefinition.load(name);
         EntityModelLayer layer = new EntityModelLayer(Identifier.of(DragonRealmMod.MOD_ID, name), "main");
         EntityModelLayerRegistry.registerModelLayer(layer, definition::texturedModelData);
-        EntityRendererRegistry.register(type, ctx -> new RigRenderer<>(ctx, definition, layer));
+        EntityRendererRegistry.register(type, ctx -> new RigRenderer<>(ctx, definition, layer) {
+            @Override
+            public Identifier getTexture(T entity) {
+                return texture == null ? super.getTexture(entity) : texture.apply(entity);
+            }
+        });
     }
 
     private static Identifier texture(String name) {
@@ -94,6 +108,7 @@ public class DragonRealmClient implements ClientModInitializer {
                 ModEntities.DEEP_CRAWLER, ModEntities.ECHO_WRAITH, ModEntities.ECHO_ARCHER)) {
             registerRig(type);
         }
+        registerRig(ModEntities.MINE_WORM, worm -> MineWormEntity.texture(worm.getVariant()));
         EntityModelLayerRegistry.registerModelLayer(ABYSSAL_DRAGON_LAYER, AbyssalDragonModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.ABYSSAL_DRAGON, ctx -> new MobEntityRenderer<AbyssalDragonEntity, AbyssalDragonModel>(
                 ctx, new AbyssalDragonModel(ctx.getPart(ABYSSAL_DRAGON_LAYER)), 1.6F) {
@@ -110,7 +125,9 @@ public class DragonRealmClient implements ClientModInitializer {
                 lines.add(1, Text.translatable("tooltip.mimod.rarity", CraftRarity.of(stack).label()));
             }
             SwordAbilities.Ability ability = SwordAbilities.of(stack.getItem());
-            if (ability != null) {
+            if (ability != null && !CraftRarity.hasAbility(stack)) {
+                lines.add(Text.translatable("tooltip.mimod.no_ability").formatted(Formatting.DARK_GRAY));
+            } else if (ability != null) {
                 lines.add(Text.translatable("tooltip.mimod.ability", ability.title(),
                         String.format("%.1f", SwordAbilities.cooldownTicks(stack) / 20.0F)).formatted(Formatting.GOLD));
                 lines.add(Text.translatable("ability.mimod." + ability.name().toLowerCase() + ".desc").formatted(Formatting.GRAY));
@@ -141,6 +158,10 @@ public class DragonRealmClient implements ClientModInitializer {
     /** Tecla K y botón ❤ en el inventario → pantalla de artefactos (la abre el servidor). */
     private static void registerArtifactUi() {
         HandledScreens.register(Artifacts.SCREEN_HANDLER, ArtifactScreen::new);
+        HandledScreens.register(Machines.FACTORY_SCREEN_HANDLER, FactoryScreen::new);
+        HandledScreens.register(Storage.SCREEN_HANDLER, StorageScreen::new);
+        HandledScreens.register(Backpacks.SCREEN_HANDLER, BackpackScreen::new);
+        ClientPlayNetworking.registerGlobalReceiver(Storage.ContentsPayload.ID, (payload, context) -> StorageScreen.contents = payload.entries());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (ARTIFACT_KEY.wasPressed()) {
                 if (client.currentScreen == null && client.player != null) ClientPlayNetworking.send(new Artifacts.OpenPayload());

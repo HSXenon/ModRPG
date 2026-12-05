@@ -959,6 +959,148 @@ def gen_portals():
     out("block/sculk_portal.png", portal_tex((2, 20, 26), (40, 230, 215)))
 
 
+# ------------------------------------------------------------------------------------------- horno factoría
+
+FACTORY_TIERS = {"basic": (150, 150, 158), "advanced": (220, 170, 60), "elite": (80, 210, 220)}
+
+
+def factory_casing(seed, accent):
+    """Chapa metálica gris con borde del color del nivel."""
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            c = jitter(rng, (92, 92, 100), 6)
+            if x in (0, 15) or y in (0, 15):
+                c = jitter(rng, accent, 8)
+            elif x in (1, 14) or y in (1, 14):
+                c = shade(c, 0.7)
+            img.putpixel((x, y), c)
+    for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
+        img.putpixel((x, y), shade(accent, 1.15) + (255,))
+    return img
+
+
+def factory_front(seed, accent, lit):
+    img = factory_casing(seed, accent)
+    for x in range(3, 13):
+        for y in range(7, 13):
+            if lit:
+                t = (y - 7) / 5
+                img.putpixel((x, y), mix((255, 230, 120), (220, 70, 10), t) if (x + y) % 3 else (255, 250, 200, 255))
+            else:
+                img.putpixel((x, y), (24, 22, 26, 255) if (x % 2) else (40, 38, 44, 255))
+    for x in range(3, 13):
+        img.putpixel((x, 6), (50, 50, 56, 255))
+    for i, x in enumerate((4, 7, 10)):
+        img.putpixel((x, 3), shade(accent, 1.2) + (255,))
+        img.putpixel((x + 1, 3), (40, 40, 44, 255))
+    return img
+
+
+def factory_top(seed, accent):
+    img = factory_casing(seed, accent)
+    for y in range(4, 12, 2):
+        for x in range(4, 12):
+            img.putpixel((x, y), (40, 40, 46, 255))
+    return img
+
+
+def gen_factories():
+    for i, (tier, accent) in enumerate(FACTORY_TIERS.items()):
+        seed = 1100 + i * 10
+        out(f"block/{tier}_factory_side.png", factory_casing(seed, accent))
+        out(f"block/{tier}_factory_top.png", factory_top(seed + 1, accent))
+        out(f"block/{tier}_factory_front.png", factory_front(seed + 2, accent, False))
+        out(f"block/{tier}_factory_front_on.png", factory_front(seed + 2, accent, True))
+
+
+# ------------------------------------------------------------------------------------------- utilidades (frasco, mochilas, almacenamiento)
+
+FLASK = [
+    "................",
+    "......OOOO......",
+    "......OCCO......",
+    ".......OO.......",
+    "......OGGO......",
+    ".....OGGGGO.....",
+    "....OGGLLGGO....",
+    "...OGLLLLLLGO...",
+    "...OLLALLLLLO...",
+    "...OLAALLLLDO...",
+    "...OLLLLLLLDO...",
+    "...OLLLLLLDDO...",
+    "....OLLLLDDO....",
+    ".....OOOOOO.....",
+    "................",
+    "................",
+]
+
+BACKPACK = [
+    "................",
+    "......OOOO......",
+    ".....O....O.....",
+    "....OOOOOOOO....",
+    "...OLLLLLLLLO...",
+    "...OLAAAAAALO...",
+    "...OLLLLLLLLO...",
+    "...OLLLGGLLLO...",
+    "...ODDDGGDDDO...",
+    "...OLLLLLLLLO...",
+    "...OLPPPPPPLO...",
+    "...OLPLLLLPLO...",
+    "...OLPPPPPPLO...",
+    "...ODLLLLLLDO...",
+    "....OOOOOOOO....",
+    "................",
+]
+
+REMOTE = [
+    "................",
+    "........O.......",
+    ".......OAO......",
+    "........O.......",
+    ".....OOOOOO.....",
+    "....OLLLLLLO....",
+    "....OLGGGGLO....",
+    "....OLGPPGLO....",
+    "....OLGGGGLO....",
+    "....OLLLLLLO....",
+    "....OLADALLO....",
+    "....OLLLLLLO....",
+    "....OLDADLLO....",
+    "....OLLLLLLO....",
+    ".....OOOOOO.....",
+    "................",
+]
+
+
+def terminal_front(seed):
+    img = factory_casing(seed, (150, 92, 232))
+    for y in range(3, 12):
+        for x in range(3, 13):
+            on = (x % 3 != 0) and (y % 3 != 0)
+            img.putpixel((x, y), (40, 230, 160, 255) if on and (x * 7 + y * 3) % 5 else (10, 30, 24, 255))
+    for x in range(5, 11):
+        img.putpixel((x, 13), (40, 40, 46, 255))
+    return img
+
+
+def gen_utilities():
+    i = "item/"
+    out(i + "experience_flask.png", item_from_art(FLASK, {"O": (30, 50, 30, 255), "C": (140, 90, 50, 255), "G": (200, 230, 220, 255),
+                                                          "L": (120, 230, 60, 255), "A": (230, 255, 160, 255), "D": (60, 150, 30, 255)}))
+    out(i + "backpack.png", item_from_art(BACKPACK, {"O": (50, 28, 14, 255), "L": (140, 86, 46, 255), "A": (175, 115, 70, 255),
+                                                     "D": (100, 58, 30, 255), "G": (200, 200, 205, 255), "P": (115, 70, 36, 255)}))
+    out(i + "excellent_backpack.png", item_from_art(BACKPACK, {"O": (30, 12, 40, 255), "L": (110, 60, 170, 255), "A": (190, 150, 255, 255),
+                                                               "D": (70, 35, 110, 255), "G": (240, 190, 60, 255), "P": (90, 220, 240, 255)}))
+    out(i + "wireless_terminal.png", item_from_art(REMOTE, {"O": (20, 20, 26, 255), "L": (90, 90, 100, 255), "G": (20, 60, 46, 255),
+                                                            "P": (40, 230, 160, 255), "A": (150, 92, 232, 255), "D": (60, 60, 68, 255)}))
+    out("block/storage_terminal_front.png", terminal_front(1200))
+    out("block/storage_terminal_side.png", factory_casing(1201, (150, 92, 232)))
+    out("block/storage_terminal_top.png", factory_top(1202, (150, 92, 232)))
+
+
 if __name__ == "__main__":
     gen_portals()
     gen_blocks()
@@ -967,6 +1109,8 @@ if __name__ == "__main__":
     gen_armor("warden", 870, metal=(14, 52, 60), trim=(60, 200, 190), gem=(90, 255, 240, 255), slit=(2, 10, 14, 255))
     gen_armor("wither", 930, metal=(30, 28, 34), trim=(150, 146, 160), gem=(220, 40, 40, 255), slit=(6, 4, 6, 255))
     gen_ores()
+    gen_factories()
+    gen_utilities()
     gen_armor("umbrite", 960, metal=(110, 30, 100), trim=(240, 150, 230), gem=(255, 190, 250, 255), slit=(30, 6, 28, 255))
     gen_armor("draconite", 990, metal=(150, 60, 20), trim=(255, 200, 120), gem=(255, 240, 180, 255), slit=(40, 12, 4, 255))
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))

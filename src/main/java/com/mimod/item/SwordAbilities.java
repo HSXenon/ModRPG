@@ -69,7 +69,9 @@ public final class SwordAbilities {
     static void register() {
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack stack = player.getStackInHand(hand);
-            if (hand != Hand.MAIN_HAND || player.isSpectator() || of(stack.getItem()) == null) return TypedActionResult.pass(stack);
+            if (hand != Hand.MAIN_HAND || player.isSpectator() || of(stack.getItem()) == null || !CraftRarity.hasAbility(stack)) {
+                return TypedActionResult.pass(stack);
+            }
             if (player.getItemCooldownManager().isCoolingDown(stack.getItem())) return TypedActionResult.fail(stack);
             if (world instanceof ServerWorld server) activate(server, player, stack);
             return TypedActionResult.success(stack, world.isClient);
