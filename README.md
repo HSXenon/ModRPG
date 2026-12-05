@@ -220,6 +220,18 @@ vida) y **completando misiones** (la misma que da la misión). Cada nivel da **1
 | 2 | Alcance | +0,5 bloques de alcance de ataque |
 | 2 | Vampirismo | te curas el 3 % del daño que haces |
 
+### Misiones diarias
+Capítulo **Diarias** en el libro de misiones: cada día del mundo salen **3 misiones** nuevas (las mismas para todos),
+elegidas de 12 (matar zombis, esqueletos, creepers, arañas, endermans, un cíclope o gusanos de mina; conseguir hierro,
+carbón, trigo, oro o diamantes). Dan esmeraldas o un cristal de refinamiento y experiencia de nivel. Al cambiar el día
+se borran las del día anterior.
+
+### Aldeanos nuevos
+| Aldeano | Mesa de trabajo | Vende |
+|---|---|---|
+| **Joyero** | Encantador rúnico | compra redstone y lapislázuli; vende rubí (aprendiz), zafiro y topacio, piedra de sangre y gema ígnea, cristales de refinamiento (experto y maestro) |
+| **Tallador de tótems** | **Altar de tótems** (4 tablas, 4 lingotes de oro y núcleo de tótem) | compra oro; vende núcleo de tótem, los 4 tótems pasivos y, desde experto, los 5 que salvan de morir |
+
 ### Gemas encajables
 Se fabrican con un **diamante rodeado de 8** del material. Clic derecho con la gema y el arma o armadura en la otra mano
 para encajarla. **Huecos según la rareza:** común y poco común 1, rara y épica 2, mítica 3.
@@ -357,7 +369,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-79 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+80 misiones en 8 capítulos, más 3 diarias que cambian cada día (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones y **explorar** estructuras (entrar en ellas).
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
@@ -388,10 +400,10 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 62 GameTests en un servidor headless:
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 64 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
-rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
+rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, misiones diarias, aldeanos nuevos, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
 Uno de ellos revisa lo visual sin abrir el juego: que cada objeto, bloque y criatura tenga modelo y texturas,
 que cada nombre tenga traducción y que cada receta y botín cargue.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).

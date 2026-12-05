@@ -410,5 +410,9 @@
   "talent.mimod.reach": "Alcance",
   "talent.mimod.reach.desc": "+0,5 bloques de alcance de ataque",
   "talent.mimod.vampire": "Vampirismo",
-  "talent.mimod.vampire.desc": "Te curas el 3 % del daño que haces"
+  "talent.mimod.vampire.desc": "Te curas el 3 % del daño que haces",
+  "block.mimod.totem_altar": "Altar de tótems",
+  "entity.minecraft.villager.jeweler": "Joyero",
+  "entity.minecraft.villager.totem_carver": "Tallador de tótems",
+  "quest.chapter.mimod.daily": "Diarias (cambian cada día)"
 }

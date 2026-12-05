@@ -1255,6 +1255,27 @@ def gen_gems_enchanter():
     out("item/sculk_heart.png", item_from_art(SOCKET_GEM, {"O": rgba((2, 20, 26)), "L": rgba((20, 90, 100)), "A": rgba((60, 240, 225)), "D": rgba((8, 45, 55))}))
     out("item/void_sigil.png", item_from_art(GEM, {"O": rgba((20, 6, 34)), "L": rgba((90, 40, 150)), "A": rgba((110, 235, 250)), "D": rgba((50, 20, 90))}))
     out("item/abyssal_egg.png", item_from_art(SOCKET_GEM, {"O": rgba((14, 6, 22)), "L": rgba((60, 30, 90)), "A": rgba((210, 60, 255)), "D": rgba((30, 14, 46))}))
+    # Altar de tótems y ropa de los aldeanos nuevos (capa sobre el aldeano: túnica con ribete).
+    wood = noise_tex(1410, (120, 82, 46), 12, (90, 60, 32), 0.2)
+    for y in range(16):
+        wood.putpixel((7, y), (60, 160, 80, 255))
+        wood.putpixel((8, y), (240, 200, 70, 255))
+    out("block/totem_altar_side.png", wood)
+    out("block/totem_altar_top.png", noise_tex(1411, (200, 160, 60), 10, (150, 110, 40), 0.2))
+    out("block/totem_altar_bottom.png", noise_tex(1412, (90, 60, 34), 10, (70, 46, 26), 0.2))
+    for prof, robe, trim in (("jeweler", (110, 40, 150), (240, 200, 70)), ("totem_carver", (40, 110, 60), (230, 170, 60))):
+        cloth = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        for x in range(28):
+            for y in range(38, 64):
+                if y < 44 and not 6 <= x < 22:
+                    continue
+                c = trim if y in (44, 45, 62, 63) or x in (6, 13, 20, 27) else robe
+                cloth.putpixel((x, y), rgba(c))
+        for x in range(16, 44):            # cuerpo: misma túnica bajo la capa
+            for y in range(20, 38):
+                cloth.putpixel((x, y), rgba(trim if y in (26, 27) else robe))
+        for d in ("villager", "zombie_villager"):
+            out(f"entity/{d}/profession/{prof}.png", cloth)
     out("block/runic_enchanter_side.png", side)
     out("block/runic_enchanter_top.png", top)
     out("block/runic_enchanter_bottom.png", bottom)

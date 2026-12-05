@@ -110,6 +110,52 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:umbrite_chestplate", 1, "mimod:refining_crystal", 1, 150);
         add(c, Type.OBTAIN, "mimod:ruby", 1, "minecraft:redstone_block", 4, 60);
         add(c, Type.OBTAIN, "mimod:runic_enchanter", 1, "minecraft:emerald", 12, 150);
+        add(c, Type.OBTAIN, "mimod:totem_altar", 1, "minecraft:emerald", 8, 80);
+    }
+
+    /** Plantillas de misiones diarias: cada día se eligen {@link #DAILY_COUNT} al azar (igual para todos los jugadores). */
+    private static final List<Quest> DAILY_POOL = List.of(
+            daily(Type.KILL, "minecraft:zombie", 15, "minecraft:emerald", 6, 60),
+            daily(Type.KILL, "minecraft:skeleton", 15, "minecraft:emerald", 6, 60),
+            daily(Type.KILL, "minecraft:creeper", 8, "minecraft:emerald", 6, 60),
+            daily(Type.KILL, "minecraft:spider", 10, "minecraft:emerald", 5, 50),
+            daily(Type.KILL, "minecraft:enderman", 5, "minecraft:emerald", 8, 80),
+            daily(Type.KILL, "mimod:cyclops", 1, "mimod:refining_crystal", 1, 100),
+            daily(Type.KILL, "mimod:mine_worm", 6, "minecraft:emerald", 6, 60),
+            daily(Type.OBTAIN, "minecraft:iron_ingot", 32, "minecraft:emerald", 8, 60),
+            daily(Type.OBTAIN, "minecraft:coal", 48, "minecraft:emerald", 5, 40),
+            daily(Type.OBTAIN, "minecraft:wheat", 32, "minecraft:emerald", 5, 40),
+            daily(Type.OBTAIN, "minecraft:gold_ingot", 16, "minecraft:emerald", 8, 60),
+            daily(Type.OBTAIN, "minecraft:diamond", 3, "mimod:refining_crystal", 1, 100));
+    public static final int DAILY_COUNT = 3;
+
+    private static Quest daily(Type type, String target, int count, String reward, int rewardCount, int xp) {
+        Identifier id = Identifier.of(target);
+        return new Quest(type.name().toLowerCase() + "_" + id.getNamespace() + "_" + id.getPath(), Chapter.DAILY, type, id, count,
+                Identifier.of(reward), rewardCount, xp);
+    }
+
+    /** Las misiones diarias del día dado (su id lleva el día, así el progreso empieza de cero cada día). */
+    public static List<Quest> daily(long day) {
+        List<Quest> pool = new ArrayList<>(DAILY_POOL);
+        Collections.shuffle(pool, new java.util.Random(day * 31 + 7));
+        return pool.subList(0, DAILY_COUNT).stream().map(q -> new Quest("daily_" + day + "_" + q.id(), q.chapter(), q.type(),
+                q.target(), q.count(), q.reward(), q.rewardCount(), q.xp())).toList();
+    }
+
+    public static List<Quest> dailyPool() {
+        return DAILY_POOL;
+    }
+
+    /** Fijas + diarias de hoy. */
+    public static List<Quest> active(long day) {
+        List<Quest> all = new ArrayList<>(ALL);
+        all.addAll(daily(day));
+        return all;
+    }
+
+    public static long day(net.minecraft.world.World world) {
+        return world.getTimeOfDay() / 24000L;
     }
 
     private static void add(Chapter chapter, Type type, String target, int count, String reward, int rewardCount, int xp) {

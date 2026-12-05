@@ -19,7 +19,7 @@ public record Quest(String id, Chapter chapter, Type type, Identifier target, in
     public enum Chapter {
         SURVIVAL(Items.IRON_SWORD), NETHER_END(Items.ENDER_EYE), DEPTHS(Items.IRON_PICKAXE),
         VOID_LANDS(ModItems.VOID_SHARD), DRAGON_REALM(ModItems.DRAGON_HEART), SCULK_ABYSS(Items.ECHO_SHARD),
-        EXPLORATION(Items.FILLED_MAP), INVENTIONS(Items.PISTON);
+        EXPLORATION(Items.FILLED_MAP), INVENTIONS(Items.PISTON), DAILY(Items.CLOCK);
 
         private final Item icon;
 

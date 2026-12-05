@@ -894,6 +894,53 @@ public class ModGameTests implements FabricGameTest {
         ctx.complete();
     }
 
+
+    // ------------------------------------------------------------------ misiones diarias y aldeanos
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void dailyQuestsChangeEachDayAndAdvance(TestContext ctx) {
+        ctx.assertTrue(Quests.daily(5).size() == Quests.DAILY_COUNT && Quests.daily(5).equals(Quests.daily(5)), "Mismas diarias en el mismo día");
+        boolean changes = false;
+        for (long day = 6; day < 12; day++) changes |= !Quests.daily(day).stream().map(Quest::target).toList()
+                .equals(Quests.daily(5).stream().map(Quest::target).toList());
+        ctx.assertTrue(changes, "Las diarias no cambian de un día a otro");
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        Quest quest = Quests.daily(Quests.day(ctx.getWorld())).get(0);
+        if (quest.type() == Quest.Type.KILL) {
+            QuestManager.onKill(player, Registries.ENTITY_TYPE.get(quest.target()).create(ctx.getWorld()));
+        } else {
+            player.getInventory().insertStack(new ItemStack(Registries.ITEM.get(quest.target())));
+            QuestManager.checkPlayer(player);
+        }
+        ctx.assertTrue(QuestManager.progress(player).get(quest) == 1, "La diaria de hoy no avanzó: " + quest.id());
+        for (Quest q : Quests.dailyPool()) {
+            ctx.assertTrue(Registries.ITEM.containsId(q.reward()) && (q.type() == Quest.Type.KILL
+                    ? Registries.ENTITY_TYPE.containsId(q.target()) : Registries.ITEM.containsId(q.target())), "Diaria mal escrita: " + q.id());
+        }
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void newVillagersWorkAtTheirStationAndTrade(TestContext ctx) {
+        var poi = net.minecraft.world.poi.PointOfInterestTypes.getTypeForState(com.mimod.gem.Gems.RUNIC_ENCHANTER.getDefaultState());
+        ctx.assertTrue(poi.isPresent() && poi.get().matchesKey(com.mimod.village.ModVillagers.JEWELER_POI), "El encantador rúnico no es la mesa del joyero");
+        var altar = net.minecraft.world.poi.PointOfInterestTypes.getTypeForState(com.mimod.village.ModVillagers.TOTEM_ALTAR.getDefaultState());
+        ctx.assertTrue(altar.isPresent() && altar.get().matchesKey(com.mimod.village.ModVillagers.TOTEM_CARVER_POI), "El altar no es la mesa del tallador");
+        var villager = EntityType.VILLAGER.create(ctx.getWorld());
+        for (var profession : List.of(com.mimod.village.ModVillagers.JEWELER, com.mimod.village.ModVillagers.TOTEM_CARVER)) {
+            var levels = net.minecraft.village.TradeOffers.PROFESSION_TO_LEVELED_TRADE.get(profession);
+            ctx.assertTrue(levels != null && levels.size() == 5, "Faltan niveles de trueque");
+            for (var factories : levels.values()) {
+                for (var factory : factories) ctx.assertTrue(factory.create(villager, ctx.getWorld().random) != null, "Trueque vacío");
+            }
+        }
+        var first = net.minecraft.village.TradeOffers.PROFESSION_TO_LEVELED_TRADE.get(com.mimod.village.ModVillagers.TOTEM_CARVER).get(5)[0]
+                .create(villager, ctx.getWorld().random);
+        ctx.assertTrue(Totems.DEATH.contains(first.getSellItem().getItem()), "El tallador maestro debe vender tótems que salvan de morir");
+        ctx.complete();
+    }
+
     // ------------------------------------------------------------------ pociones
 
     @GameTest(templateName = EMPTY_STRUCTURE)

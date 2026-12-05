@@ -70,14 +70,15 @@ public final class QuestManager {
     /** Muerte de cualquier entidad a manos del jugador (la Ender Dragon se acredita desde DragonRealmMod). */
     public static void onKill(ServerPlayerEntity player, Entity killed) {
         Identifier id = Registries.ENTITY_TYPE.getId(killed.getType());
-        for (Quest quest : Quests.ALL) {
+        for (Quest quest : Quests.active(Quests.day(player.getWorld()))) {
             if (quest.type() == Quest.Type.KILL && quest.target().equals(id)) advance(player, quest, progress(player).get(quest) + 1);
         }
     }
 
     public static void checkPlayer(ServerPlayerEntity player) {
         Identifier dimension = player.getWorld().getRegistryKey().getValue();
-        for (Quest quest : Quests.ALL) {
+        pruneOldDailies(player);
+        for (Quest quest : Quests.active(Quests.day(player.getWorld()))) {
             if (progress(player).isDone(quest)) continue;
             switch (quest.type()) {
                 case OBTAIN -> {
@@ -89,6 +90,19 @@ public final class QuestManager {
                 case KILL -> {}
             }
         }
+    }
+
+    /** Borra el progreso de las diarias de otros días. */
+    private static void pruneOldDailies(ServerPlayerEntity player) {
+        QuestProgress p = progress(player);
+        String today = "daily_" + Quests.day(player.getWorld()) + "_";
+        java.util.function.Predicate<String> stale = id -> id.startsWith("daily_") && !id.startsWith(today);
+        if (p.progress().keySet().stream().noneMatch(stale) && p.completed().stream().noneMatch(stale)) return;
+        var progress = new java.util.HashMap<>(p.progress());
+        var completed = new java.util.HashSet<>(p.completed());
+        progress.keySet().removeIf(stale);
+        completed.removeIf(stale);
+        player.setAttached(PROGRESS, new QuestProgress(java.util.Map.copyOf(progress), java.util.Set.copyOf(completed)));
     }
 
     /** Dentro de la caja de una estructura (cualquiera de sus piezas). */
@@ -118,7 +132,7 @@ public final class QuestManager {
         long total = Quests.ALL.stream().filter(p::isDone).count();
         player.sendMessage(Text.translatable("quest.mimod.header", total, Quests.ALL.size()).formatted(Formatting.GOLD, Formatting.BOLD), false);
         for (Quest.Chapter chapter : Quest.Chapter.values()) {
-            var quests = Quests.ALL.stream().filter(q -> q.chapter() == chapter).toList();
+            var quests = Quests.active(Quests.day(player.getWorld())).stream().filter(q -> q.chapter() == chapter).toList();
             long done = quests.stream().filter(p::isDone).count();
             String command = "/misiones " + chapter.name().toLowerCase(Locale.ROOT);
             player.sendMessage(Text.literal(" ▶ ").formatted(Formatting.DARK_GRAY)
@@ -136,7 +150,7 @@ public final class QuestManager {
         if (chapter == null) return showSummary(player);
         QuestProgress p = progress(player);
         player.sendMessage(chapter.title().copy().formatted(Formatting.GOLD, Formatting.BOLD), false);
-        for (Quest quest : Quests.ALL) {
+        for (Quest quest : Quests.active(Quests.day(player.getWorld()))) {
             if (quest.chapter() != chapter) continue;
             boolean done = p.isDone(quest);
             MutableText line = Text.literal(done ? " ✔ " : " ☐ ").formatted(done ? Formatting.GREEN : Formatting.GRAY)

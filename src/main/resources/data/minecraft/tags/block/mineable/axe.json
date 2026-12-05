@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "mimod:void_log",
-    "mimod:void_planks"
+    "mimod:void_planks",
+    "mimod:totem_altar"
   ]
 }
