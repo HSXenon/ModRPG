@@ -257,6 +257,7 @@ public final class ModItems {
         CraftRarity.init();
         ModPotions.init();
         SwordAbilities.register();
+        ArmorSets.init();
         // El Wither suelta 1-2 esencias; el Warden, exactamente 1 lingote (sin bonus de botín).
         LootTableEvents.MODIFY.register((key, builder, source, registries) -> {
             if (!source.isBuiltin()) return;

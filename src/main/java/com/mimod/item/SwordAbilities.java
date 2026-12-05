@@ -21,7 +21,11 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.AxeItem;
+import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.item.SwordItem;
+import net.minecraft.item.ToolItem;
+import net.minecraft.item.TridentItem;
 import net.minecraft.item.ToolMaterial;
 import net.minecraft.item.ToolMaterials;
 import net.minecraft.particle.ParticleEffect;
@@ -43,7 +47,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Habilidad de clic derecho de las espadas, con categoría de E a SS. Al fabricar se tira una al azar (mejor material y más
+ * Habilidad de clic derecho de las espadas y hachas (Mayúsculas + clic derecho en tridentes, arcos y ballestas), con categoría de E a SS. Al fabricar se tira una al azar (mejor material y más
  * rareza = categorías más altas); sin tirada vale la del material. El enfriamiento baja con la rareza.
  */
 public final class SwordAbilities {
@@ -106,9 +110,19 @@ public final class SwordAbilities {
             ModToolMaterials.VOID, Ability.VOID_STEP, ModToolMaterials.WITHER, Ability.WITHER_WAVE,
             ModToolMaterials.DRAGON, Ability.DRAGON_BREATH, ModToolMaterials.WARDEN, Ability.SONIC_BOOM);
 
-    /** Habilidad por defecto del material; null si no es una espada. */
+    /** Habilidad por defecto del arma; null si no admite habilidad (espadas, hachas, tridentes, arcos y ballestas). */
     public static Ability of(Item item) {
-        return item instanceof SwordItem sword ? BY_MATERIAL.getOrDefault(sword.getMaterial(), Ability.DASH) : null;
+        if (item instanceof SwordItem || item instanceof AxeItem) {
+            return BY_MATERIAL.getOrDefault(((ToolItem) item).getMaterial(), Ability.DASH);
+        }
+        if (item instanceof TridentItem) return Ability.THUNDER;
+        if (item instanceof RangedWeaponItem) return Ability.FROST;
+        return null;
+    }
+
+    /** Tridentes, arcos y ballestas ya usan el clic derecho: su habilidad va con Mayúsculas + clic derecho. */
+    public static boolean needsSneak(Item item) {
+        return item instanceof TridentItem || item instanceof RangedWeaponItem;
     }
 
     /** La habilidad tirada al fabricar o, si no hay, la del material. */
@@ -134,8 +148,9 @@ public final class SwordAbilities {
 
     /** 0 madera/piedra, 1 hierro/oro, 2 diamante, 3 netherita, 4 materiales del mod. */
     private static int materialTier(Item item) {
-        if (!(item instanceof SwordItem sword)) return 0;
-        ToolMaterial m = sword.getMaterial();
+        if (item instanceof TridentItem) return 3;
+        if (!(item instanceof ToolItem tool)) return 1;
+        ToolMaterial m = tool.getMaterial();
         if (m == ToolMaterials.WOOD || m == ToolMaterials.STONE) return 0;
         if (m == ToolMaterials.IRON || m == ToolMaterials.GOLD) return 1;
         if (m == ToolMaterials.DIAMOND) return 2;
@@ -172,7 +187,8 @@ public final class SwordAbilities {
     static void register() {
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack stack = player.getStackInHand(hand);
-            if (hand != Hand.MAIN_HAND || player.isSpectator() || of(stack) == null || !CraftRarity.hasAbility(stack)) {
+            if (hand != Hand.MAIN_HAND || player.isSpectator() || of(stack) == null || !CraftRarity.hasAbility(stack)
+                    || needsSneak(stack.getItem()) && !player.isSneaking()) {
                 return TypedActionResult.pass(stack);
             }
             if (player.getItemCooldownManager().isCoolingDown(stack.getItem())) return TypedActionResult.fail(stack);

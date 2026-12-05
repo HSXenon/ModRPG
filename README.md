@@ -118,17 +118,18 @@ Todo objeto **no apilable** que fabricas (mesa de trabajo o herrería; armas, ar
 **Común 50 %**, Poco común 28 %, Rara 14 %, Épica 6 %, **Mítica 2 %** (la herrería conserva la rareza del objeto base).
 Se ve en la descripción y se sube con el **cristal de refinamiento**.
 
-Las espadas de rareza baja **no siempre traen habilidad**: Común 25 %, Poco común 45 %, Rara 70 %, Épica y Mítica 100 %.
+Las espadas, hachas, tridentes, arcos y ballestas de rareza baja **no siempre traen habilidad**: Común 25 %, Poco común 45 %, Rara 70 %, Épica y Mítica 100 %.
 La descripción avisa «Sin habilidad»; al refinarla con el cristal se vuelve a tirar la probabilidad del nuevo nivel.
 
-**Clic derecho** con cualquier espada (vanilla o del mod) lanza su habilidad; más rareza = menos espera
+**Clic derecho** con cualquier espada o hacha (vanilla o del mod) lanza su habilidad; tridentes, arcos y ballestas
+la lanzan con **Mayúsculas + clic derecho**; más rareza = menos espera
 (enfriamiento ×1 / ×0.85 / ×0.7 / ×0.55 / ×0.4).
 
 Cada habilidad tiene una **categoría: E, D, C, B, A, S o SS** (de más floja a más fuerte). Al **fabricar** una espada
 con habilidad se tira una al azar: **mejor material y más rareza = más probabilidad de categorías altas**
 (madera común: casi siempre E–C; espada del mod mítica: A, S y SS son frecuentes). Al **refinarla** con el cristal se
-tira otra y solo se cambia si no es de categoría más baja. Las espadas de botín o creativo usan la habilidad de su
-material (madera/piedra Embestida, hierro Torbellino, oro Frenesí, diamante Corte cruzado, netherita Infierno,
+tira otra y solo se cambia si no es de categoría más baja. Las armas de botín o creativo usan la habilidad de su
+material (hachas igual que la espada del mismo material; tridente Trueno; arco y ballesta Escarcha; madera/piedra Embestida, hierro Torbellino, oro Frenesí, diamante Corte cruzado, netherita Infierno,
 vacío Paso del vacío, Wither Ola marchita, dragón Aliento de dragón, Warden Rugido sónico).
 
 | Cat. | Habilidad | Efecto | Espera (común) |
@@ -172,6 +173,18 @@ vanilla, la de nivel II dura menos: 2/3 de la normal). Funcionan también como a
 | de la decadencia | debilidad + rosa del Wither | Marchitamiento, Debilidad, Lentitud |
 
 Todas admiten pólvora (arrojadiza), aliento de dragón (persistente) y flechas con efecto.
+
+### Bonus de set completo
+Con las **4 piezas** del mismo material del mod (se ve en la descripción de cada pieza):
+
+| Set | Bonus |
+|---|---|
+| Vacío | Velocidad I y Salto I |
+| Warden | Visión nocturna |
+| Wither | Fuerza I |
+| Umbrita | Prisa minera II |
+| Draconita | Resistencia al fuego; con **Mayúsculas al caer, planeas** |
+| Resonita | Resistencia I |
 
 ### Menas y armaduras de gema
 Cada dimensión del mod tiene su mena: **un solo bloque por chunk, y solo en más o menos la mitad de los chunks**.
@@ -293,7 +306,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-69 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+71 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones y **explorar** estructuras (entrar en ellas).
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
@@ -324,10 +337,10 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 54 GameTests en un servidor headless:
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 57 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
-rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
+rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
 Uno de ellos revisa lo visual sin abrir el juego: que cada objeto, bloque y criatura tenga modelo y texturas,
 que cada nombre tenga traducción y que cada receta y botín cargue.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).

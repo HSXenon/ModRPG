@@ -25,6 +25,7 @@ public final class Quests {
         add(c, Type.OBTAIN, "minecraft:diamond", 5, "minecraft:golden_apple", 2, 80);
         add(c, Type.OBTAIN, "minecraft:diamond_pickaxe", 1, "mimod:refining_crystal", 1, 60);
         add(c, Type.OBTAIN, "minecraft:iron_sword", 1, "mimod:refining_crystal", 1, 40);
+        add(c, Type.OBTAIN, "minecraft:iron_axe", 1, "mimod:refining_crystal", 1, 40);
         add(c, Type.KILL, "minecraft:enderman", 5, "minecraft:ender_pearl", 4, 60);
         add(c, Type.KILL, "mimod:mini_skeleton", 5, "minecraft:arrow", 24, 40);
         add(c, Type.KILL, "mimod:mini_creeper", 5, "minecraft:gunpowder", 8, 40);
@@ -67,6 +68,7 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:dragon_heart", 1, "minecraft:enchanted_golden_apple", 1, 300);
         add(c, Type.OBTAIN, "mimod:dragon_sword", 1, "mimod:refining_crystal", 3, 300);
         add(c, Type.OBTAIN, "mimod:draconite", 6, "mimod:refining_crystal", 2, 200);
+        add(c, Type.OBTAIN, "mimod:draconite_chestplate", 1, "mimod:refining_crystal", 2, 250);
         add(c, Type.EXPLORE, "mimod:dragon_citadel", 1, "minecraft:enchanted_golden_apple", 1, 300);
 
         c = Chapter.SCULK_ABYSS;

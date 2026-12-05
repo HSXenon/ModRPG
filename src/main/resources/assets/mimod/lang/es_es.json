@@ -348,5 +348,13 @@
   "ability.mimod.judgment": "Juicio",
   "ability.mimod.judgment.desc": "Rayos sobre hasta 5 enemigos en 14 bloques: daño doble",
   "ability.mimod.time_stop": "Tiempo detenido",
-  "ability.mimod.time_stop.desc": "Casi paraliza y debilita a los enemigos en 12 bloques durante 5 s"
+  "ability.mimod.time_stop.desc": "Casi paraliza y debilita a los enemigos en 12 bloques durante 5 s",
+  "tooltip.mimod.ability_sneak": "Mayús + clic derecho: %s (%s s)",
+  "tooltip.mimod.set_bonus": "Set completo: %s",
+  "set.mimod.void": "Velocidad I y Salto I",
+  "set.mimod.warden": "Visión nocturna",
+  "set.mimod.wither": "Fuerza I",
+  "set.mimod.umbrite": "Prisa minera II",
+  "set.mimod.draconite": "Resistencia al fuego; con Mayúsculas al caer, planeas",
+  "set.mimod.resonite": "Resistencia I"
 }

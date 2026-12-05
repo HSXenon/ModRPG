@@ -714,6 +714,34 @@ public class ModGameTests implements FabricGameTest {
         });
     }
 
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 100)
+    public void otherWeaponsHaveAbilitiesAndFullSetsGiveBonuses(TestContext ctx) {
+        ctx.assertTrue(SwordAbilities.of(net.minecraft.item.Items.IRON_AXE) == SwordAbilities.Ability.WHIRL
+                && SwordAbilities.of(net.minecraft.item.Items.TRIDENT) != null && SwordAbilities.of(net.minecraft.item.Items.BOW) != null
+                && SwordAbilities.of(net.minecraft.item.Items.CROSSBOW) != null && SwordAbilities.of(net.minecraft.item.Items.IRON_PICKAXE) == null,
+                "Hachas, tridentes, arcos y ballestas tienen habilidad; los picos no");
+        ctx.assertTrue(SwordAbilities.needsSneak(net.minecraft.item.Items.BOW) && !SwordAbilities.needsSneak(net.minecraft.item.Items.IRON_AXE),
+                "Arcos con Mayúsculas, hachas con clic normal");
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        for (int i = 0; i < 30; i++) {
+            ItemStack axe = new ItemStack(net.minecraft.item.Items.DIAMOND_AXE);
+            axe.onCraftByPlayer(ctx.getWorld(), player, 1);
+            ctx.assertTrue(axe.contains(SwordAbilities.COMPONENT) == CraftRarity.hasAbility(axe), "El hacha fabricada no tiró habilidad");
+        }
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        for (int i = 0; i < 4; i++) player.equipStack(slots[i], new ItemStack(ModItems.DRACONITE_ARMOR.get(i)));
+        ctx.assertTrue(com.mimod.item.ArmorSets.bonusKey(ModItems.DRACONITE_ARMOR.get(0)) != null, "Sin texto de bonus");
+        com.mimod.item.ArmorSets.tick(player, true);
+        ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.FIRE_RESISTANCE), "El set de draconita no da resistencia al fuego");
+        player.clearStatusEffects();
+        player.equipStack(EquipmentSlot.HEAD, new ItemStack(net.minecraft.item.Items.DIAMOND_HELMET));
+        com.mimod.item.ArmorSets.tick(player, true);
+        ctx.assertTrue(!player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.FIRE_RESISTANCE), "Con 3 piezas no hay bonus");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
     // ------------------------------------------------------------------ pociones
 
     @GameTest(templateName = EMPTY_STRUCTURE)
