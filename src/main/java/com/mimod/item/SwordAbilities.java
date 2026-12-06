@@ -201,6 +201,9 @@ public final class SwordAbilities {
     public static void activate(ServerWorld world, PlayerEntity player, ItemStack stack) {
         Ability ability = of(stack);
         if (ability == null) return;
+        if (player instanceof net.minecraft.server.network.ServerPlayerEntity sp) {
+            com.mimod.rpg.Skills.add(sp, com.mimod.rpg.Skills.Skill.MAGIA, 2);
+        }
         float damage = (float) player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE);
         Vec3d look = player.getRotationVec(1.0F);
         switch (ability) {

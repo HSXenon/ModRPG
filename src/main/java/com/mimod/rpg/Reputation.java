@@ -79,6 +79,7 @@ public final class Reputation {
     public static void add(ServerPlayerEntity player, int amount) {
         Standing before = standing(player);
         player.setAttached(POINTS, Math.max(-MAX, Math.min(MAX, get(player) + amount)));
+        if (amount > 0) Skills.add(player, Skills.Skill.RELACIONES, amount);
         Standing after = standing(player);
         if (after != before) {
             player.sendMessage(Text.translatable("message.mimod.reputation", after.label()).formatted(Formatting.YELLOW), false);

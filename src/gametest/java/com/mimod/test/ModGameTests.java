@@ -1500,6 +1500,19 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void skillsLevelUpFromEverydayActions(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        int before = com.mimod.rpg.Skills.xp(player, com.mimod.rpg.Skills.Skill.COMBATE);
+        var zombie = ctx.spawnEntity(EntityType.ZOMBIE, 1, 2, 1);
+        zombie.damage(player.getDamageSources().playerAttack(player), 1000f);
+        ctx.assertTrue(com.mimod.rpg.Skills.xp(player, com.mimod.rpg.Skills.Skill.COMBATE) > before, "El combate no da experiencia de habilidad");
+        int level0 = com.mimod.rpg.Skills.level(0);
+        ctx.assertTrue(level0 == 0, "El nivel inicial debería ser 0");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void corruptedGolemWithersAndDropsOreBlocks(TestContext ctx) {
         var golem = ctx.spawnEntity(com.mimod.ore.OreGolems.CORRUPTED, 2, 2, 2);
         golem.setOre(com.mimod.ore.OreKind.DIAMOND);

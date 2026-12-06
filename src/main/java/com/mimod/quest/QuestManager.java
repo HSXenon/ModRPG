@@ -123,6 +123,7 @@ public final class QuestManager {
         player.addExperience(quest.xp());
         com.mimod.rpg.PlayerLevels.addXp(player, quest.xp());
         com.mimod.rpg.Reputation.add(player, 5);
+        if (quest.type() == Quest.Type.EXPLORE) com.mimod.rpg.Skills.add(player, com.mimod.rpg.Skills.Skill.EXPLORACION, quest.xp() / 10);
         player.sendMessage(Text.translatable("quest.mimod.completed", quest.description().copy().formatted(Formatting.WHITE))
                 .formatted(Formatting.GOLD), false);
         player.sendMessage(Text.translatable("quest.mimod.reward", quest.rewardStack().toHoverableText(), quest.xp())

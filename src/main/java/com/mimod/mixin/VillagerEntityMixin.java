@@ -26,6 +26,9 @@ public abstract class VillagerEntityMixin {
 
     @Inject(method = "afterUsing", at = @At("HEAD"))
     private void mimod$tradeReputation(TradeOffer offer, CallbackInfo ci) {
-        if (((VillagerEntity) (Object) this).getCustomer() instanceof ServerPlayerEntity player) Reputation.add(player, 1);
+        if (((VillagerEntity) (Object) this).getCustomer() instanceof ServerPlayerEntity player) {
+            Reputation.add(player, 1);
+            com.mimod.rpg.Skills.add(player, com.mimod.rpg.Skills.Skill.COMERCIO, 3);
+        }
     }
 }

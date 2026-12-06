@@ -120,7 +120,10 @@ public final class WeaponUpgrade {
         }
         if (roll < CHANCE[level] + bonus) {
             setLevel(stack, level + 1);
-            if (level + 1 == MAX && player instanceof ServerPlayerEntity sp) Titles.unlock(sp, Titles.Title.MASTER_SMITH);
+            if (player instanceof ServerPlayerEntity sp) {
+                Skills.add(sp, Skills.Skill.ARTESANIA, 5 + level);
+                if (level + 1 == MAX) Titles.unlock(sp, Titles.Title.MASTER_SMITH);
+            }
             return Result.SUCCESS;
         }
         if (downgrade && level >= 3) {
