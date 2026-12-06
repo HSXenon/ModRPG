@@ -1377,6 +1377,40 @@ public class ModGameTests implements FabricGameTest {
         ctx.complete();
     }
 
+    // ------------------------------------------------------------------ pueblo medieval y vida de los aldeanos
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void blacksmithRepairsForIronIngots(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var smith = ctx.spawnMob(com.mimod.village.VillageWorkers.BLACKSMITH, new BlockPos(1, 2, 1));
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        sword.setDamage(100);
+        player.getInventory().insertStack(new ItemStack(Items.IRON_INGOT, 30));
+        smith.repair(player, sword);
+        ctx.assertTrue(sword.getDamage() < 100, "El herrero no reparó la espada");
+        ctx.assertTrue(player.getInventory().count(Items.IRON_INGOT) < 30, "El herrero no cobró lingotes de hierro");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 650)
+    public void hiredWorkerIsTamedAndGivesPeriodicGifts(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var worker = ctx.spawnMob(com.mimod.village.VillageWorkers.HIRED_WORKER, new BlockPos(1, 2, 1));
+        worker.setRole(com.mimod.village.VillageWorkers.Role.FARMER);
+        player.getInventory().insertStack(new ItemStack(Items.EMERALD, 32));
+        ctx.assertTrue(worker.hire(player), "No se pudo contratar al trabajador");
+        ctx.assertTrue(worker.isTamed() && worker.isOwner(player), "El trabajador no quedó contratado por el jugador");
+        ctx.assertTrue(player.getInventory().count(Items.EMERALD) == 32 - com.mimod.village.VillageWorkers.Role.FARMER.cost,
+                "No cobró las esmeraldas del trabajador");
+        ctx.runAtEveryTick(() -> {
+            if (player.getInventory().count(Items.WHEAT) > 0) {
+                removePlayer(ctx, player);
+                ctx.complete();
+            }
+        });
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void eclipseSummonsEveryBossWeakened(TestContext ctx) {
         var bosses = com.mimod.world.WorldEvents.eclipse(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(2, 2, 2)));
@@ -2341,6 +2375,10 @@ public class ModGameTests implements FabricGameTest {
         }
         for (var ore : com.mimod.ore.CorruptedGolemEntity.ORES) {
             if (!exists(a + "textures/entity/corrupted_golem_" + ore.id + ".png")) errors.add("falta variante del gólem corrupto: " + ore.id);
+        }
+        for (var role : com.mimod.village.VillageWorkers.Role.values()) {
+            String tex = "textures/entity/hired_worker_" + role.name().toLowerCase(java.util.Locale.ROOT) + ".png";
+            if (!exists(a + tex)) errors.add("falta variante de trabajador: " + tex);
         }
         for (var material : Registries.ARMOR_MATERIAL) {
             for (var layer : material.layers()) {

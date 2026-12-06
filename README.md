@@ -334,6 +334,15 @@ se borran las del día anterior.
 | **Joyero** | Encantador rúnico | compra redstone y lapislázuli; vende rubí (aprendiz), zafiro y topacio, piedra de sangre y gema ígnea, cristales de refinamiento (experto y maestro) |
 | **Tallador de tótems** | **Altar de tótems** (4 tablas, 4 lingotes de oro y núcleo de tótem) | compra oro; vende núcleo de tótem, los 4 tótems pasivos y, desde experto, los 5 que salvan de morir |
 
+### Herrero del pueblo y trabajadores a sueldo
+El **herrero** (aparece en las aldeas) repara armas y herramientas dañadas con clic derecho: cuesta lingotes de hierro
+según el daño (1 cada 4 puntos reparados).
+
+Los **trabajadores a sueldo** aparecen por el mundo; dales una esmeralda con clic derecho para contratarlos (se vuelven
+tuyos y te siguen). Cinco oficios con su propio aspecto: Granjero, Minero, Guardia (más vida y daño, pelea por ti),
+Leñador y Mercader. Cada rato, si estás cerca, te dan un pequeño regalo de su oficio (el Guardia en vez de eso se cura).
+Clic derecho con las manos vacías los sienta o levanta.
+
 ### Gemas encajables
 Se fabrican con un **diamante rodeado de 8** del material. Clic derecho con la gema y el arma o armadura en la otra mano
 para encajarla. **Huecos según la rareza:** común y poco común 1, rara y épica 2, mítica 3.

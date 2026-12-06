@@ -767,6 +767,35 @@ def frost_warden():
           [(160, 230, 255, 255)], {"E": (160, 230, 255, 255)}, scale=1.35, shadow=0.85, seed=143)
 
 
+def blacksmith():
+    """Herrero del pueblo: repara armas y armaduras con hierro a cambio de lingotes."""
+    face = ["........", "........", ".EE..EE.", "........", "........"]
+    head = part("head", (0, 0, 0), [box(-4, -9, -4, 8, 9, 8, "skin", face=face)], anim="head")
+    body = part("body", (0, 0, 0), [box(-4.5, 0, -3, 9, 12, 6, "apron")])
+    build("blacksmith", [head, body] + arms(5, 2, 12, "shirt") + legs(12, 12, mat="pants"),
+          {"skin": solid((210, 170, 130)), "apron": solid((90, 60, 40)), "shirt": solid((120, 120, 130)), "pants": solid((60, 55, 60))},
+          legend={"E": (40, 30, 20, 255)}, scale=1.0, shadow=0.6, seed=150)
+
+
+def hired_worker():
+    """Trabajador contratable: granjero, minero, guardia, leñador o comerciante (misma forma, distinta ropa)."""
+    face = ["........", "........", ".EE..EE.", "........", "........"]
+    head = part("head", (0, 0, 0), [box(-4, -9, -4, 8, 9, 8, "skin", face=face)], anim="head")
+    body = part("body", (0, 0, 0), [box(-4.5, 0, -3, 9, 12, 6, "shirt")])
+    rig = [head, body] + arms(5, 2, 12, "shirt") + legs(12, 12, mat="pants")
+    colors = {
+        "farmer": ((210, 170, 130), (190, 160, 60), (90, 70, 40)),
+        "miner": ((200, 160, 120), (80, 80, 90), (40, 40, 48)),
+        "guard": ((210, 170, 130), (120, 30, 30), (60, 55, 60)),
+        "lumberjack": ((210, 170, 130), (150, 80, 40), (70, 50, 30)),
+        "merchant": ((210, 170, 130), (120, 90, 160), (90, 70, 110)),
+    }
+    variants = {role: ({"skin": solid(skin), "shirt": solid(shirt), "pants": solid(pants)}, {"E": (40, 30, 20, 255)})
+                for role, (skin, shirt, pants) in colors.items()}
+    base_mats, base_legend = variants["farmer"]
+    build("hired_worker", rig, base_mats, legend=base_legend, scale=1.0, shadow=0.6, seed=151, variants=variants)
+
+
 def giant_wolf():
     """Lobo gigante: montura rápida de las taigas, con melena clara."""
     face = ["......", ".E..E.", "......"]
@@ -857,6 +886,8 @@ def main():
     jungle_fang()
     bog_hag()
     frost_warden()
+    blacksmith()
+    hired_worker()
     print("Modelos generados en", os.path.abspath(RIG_DIR))
 
 

@@ -129,6 +129,8 @@ public class DragonRealmClient implements ClientModInitializer {
                 com.mimod.biome.BiomeBosses.BOG_HAG, com.mimod.biome.BiomeBosses.FROST_WARDEN).forEach(DragonRealmClient::registerRig);
         registerRig(ModEntities.MINE_WORM, com.mimod.entity.DimensionalMonster::texture);
         registerRig(ModEntities.CYCLOPS, com.mimod.entity.DimensionalMonster::texture);
+        registerRig(com.mimod.village.VillageWorkers.BLACKSMITH);
+        registerRig(com.mimod.village.VillageWorkers.HIRED_WORKER, com.mimod.village.VillageWorkers.HiredWorkerEntity::texture);
         EntityRendererRegistry.register(ModEntities.VOID_GUARDIAN, ctx -> new net.minecraft.client.render.entity.GuardianEntityRenderer(ctx) {
             @Override public Identifier getTexture(net.minecraft.entity.mob.GuardianEntity e) { return texture("void_guardian"); }
         });
