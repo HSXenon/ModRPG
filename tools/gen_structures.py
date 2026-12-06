@@ -414,6 +414,48 @@ def frost_tower():
     t.save("frost_tower")
 
 
+def lost_city():
+    """Ciudad perdida: ruinas subterráneas grandes y saqueadas, guarida de mineros y tejedores perdidos."""
+    rng = random.Random(205)
+    w = 21
+    t = Template((w, 9, w))
+    for x in range(w):
+        for z in range(w):
+            if rng.random() < 0.9:
+                t.set((x, 0, z), "minecraft:cracked_stone_bricks" if rng.random() < 0.6 else "minecraft:mossy_stone_bricks")
+    for i in range(3, w - 3, 5):
+        for x, z in ((i, 2), (i, w - 3)):
+            height = rng.randint(4, 7)
+            wall = "minecraft:mossy_stone_brick_wall" if rng.random() < 0.5 else "minecraft:stone_brick_wall"
+            for y in range(1, height + 1):
+                if rng.random() < 0.9:
+                    t.set((x, y, z), wall)
+    c = w // 2
+    put(t, (c, 1, c), chest("mimod:chests/lost_city", "north"))
+    for x, z in ((3, 3), (w - 4, 3), (3, w - 4), (w - 4, w - 4)):
+        put(t, (x, 1, z), chest("mimod:chests/lost_city", "south"))
+        put(t, (x, 6, z), lantern(hanging=True))
+    t.save("lost_city")
+
+
+def buried_crypt():
+    """Cripta enterrada: cámara funeraria pequeña con sarcófagos y un cofre custodiado."""
+    rng = random.Random(206)
+    t = Template((9, 6, 9))
+    for x in range(9):
+        for z in range(9):
+            t.set((x, 0, z), "minecraft:deepslate_bricks" if rng.random() < 0.85 else "minecraft:cracked_deepslate_bricks")
+            edge = x in (0, 8) or z in (0, 8)
+            if edge:
+                for y in range(1, 4):
+                    t.set((x, y, z), "minecraft:deepslate_bricks")
+    for x, z in ((2, 2), (6, 2), (2, 6), (6, 6)):
+        t.set((x, 1, z), "minecraft:chiseled_deepslate")
+        t.set((x, 2, z), "minecraft:soul_lantern")
+    put(t, (4, 1, 4), chest("mimod:chests/buried_crypt", "north"))
+    t.save("buried_crypt")
+
+
 # ------------------------------------------------------------------------------------------- dimensiones (complejas)
 def void_fortress():
     """Fortaleza del Vacío: muralla con 4 torres, patio y torre del homenaje de 3 pisos (armería, biblioteca, trono)."""
@@ -1078,6 +1120,13 @@ def write_loot():
                                                  ("mimod:echo_totem", 2, 1, 1)])
     loot("treasure_sky_realm", (5, 8), gems + [("mimod:roc_feather", 14, 1, 4), ("minecraft:phantom_membrane", 10, 2, 5),
                                                ("minecraft:elytra", 1, 1, 1), ("mimod:wind_totem", 3, 1, 1)])
+    # ruinas subterráneas
+    loot("lost_city", (4, 8), [("minecraft:iron_ingot", 16, 3, 9), ("minecraft:gold_ingot", 10, 2, 6), ("minecraft:diamond", 6, 1, 3),
+                               ("mimod:refining_crystal", 5, 1, 2), ("minecraft:emerald", 10, 2, 6), ("mimod:ore_bag", 2, 1, 1),
+                               ("minecraft:iron_pickaxe", 4, 1, 1, True), ("mimod:treasure_map", 4, 1, 1), ("minecraft:coal", 14, 4, 12)])
+    loot("buried_crypt", (3, 6), [("minecraft:bone", 16, 4, 10), ("minecraft:gold_ingot", 10, 1, 4), ("minecraft:diamond", 4, 1, 2),
+                                  ("mimod:refining_crystal", 4, 1, 1), ("minecraft:experience_bottle", 10, 3, 8), ("minecraft:iron_sword", 4, 1, 1, True),
+                                  ("mimod:totem_core", 3, 1, 1)])
 
 
 if __name__ == "__main__":
@@ -1135,5 +1184,12 @@ if __name__ == "__main__":
     register("crystal_geode", "none", 32, 12, 73045164, [], ["#minecraft:is_overworld"], height=-40, step="underground_structures")
     register("piglin_fortress", "beard_box", 30, 12, 73045165, [("minecraft:piglin", 60, 2, 4), ("magma_hound", 40, 1, 2)],
              ["#minecraft:is_nether"], height=40)
+    # ruinas subterráneas
+    lost_city()
+    buried_crypt()
+    register("lost_city", "beard_box", 46, 18, 91234561, [("lost_miner", 50, 2, 4), ("mine_weaver", 40, 1, 2)],
+              ["#minecraft:is_overworld"], height=-32, step="underground_structures")
+    register("buried_crypt", "beard_thin", 30, 12, 91234562, [("shaft_wraith", 60, 1, 2), ("ore_slime", 30, 1, 2)],
+              ["#minecraft:is_overworld"], height=-20, step="underground_structures")
     write_loot()
     print("Estructuras generadas en", os.path.normpath(DATA))

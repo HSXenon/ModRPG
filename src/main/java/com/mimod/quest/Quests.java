@@ -131,6 +131,9 @@ public final class Quests {
         add(c, Type.KILL, "mimod:bog_hag", 1, "mimod:refining_crystal", 2, 400);
         add(c, Type.EXPLORE, "mimod:frost_tower", 1, "minecraft:amethyst_shard", 8, 120);
         add(c, Type.KILL, "mimod:frost_warden", 1, "mimod:refining_crystal", 2, 400);
+        add(c, Type.EXPLORE, "mimod:lost_city", 1, "minecraft:iron_ingot", 10, 120);
+        add(c, Type.EXPLORE, "mimod:buried_crypt", 1, "minecraft:gold_ingot", 6, 100);
+        add(c, Type.KILL, "mimod:crocodile", 3, "minecraft:leather", 6, 80);
 
         c = Chapter.VILLAGE;
         add(c, Type.OBTAIN, "mimod:wedding_ring", 1, "minecraft:diamond", 2, 150);

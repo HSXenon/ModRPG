@@ -707,6 +707,8 @@
   "structure.mimod.jungle_shrine": "Santuario de la Selva",
   "structure.mimod.bog_sanctuary": "Santuario de la Ciénaga",
   "structure.mimod.frost_tower": "Torre Helada",
+  "structure.mimod.lost_city": "Ciudad Perdida",
+  "structure.mimod.buried_crypt": "Cripta Enterrada",
   "entity.mimod.blacksmith": "Herrero",
   "entity.mimod.hired_worker": "Trabajador contratado",
   "item.mimod.blacksmith_spawn_egg": "Huevo de Herrero",

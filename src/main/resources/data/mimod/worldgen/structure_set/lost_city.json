@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "mimod:lost_city",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 46,
+    "separation": 18,
+    "salt": 91234561
+  }
+}

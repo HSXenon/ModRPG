@@ -17,6 +17,12 @@
     "mimod:dwarf_city",
     "mimod:wishing_well",
     "mimod:crystal_geode",
-    "mimod:piglin_fortress"
+    "mimod:piglin_fortress",
+    "mimod:desert_tomb",
+    "mimod:jungle_shrine",
+    "mimod:bog_sanctuary",
+    "mimod:frost_tower",
+    "mimod:lost_city",
+    "mimod:buried_crypt"
   ]
 }

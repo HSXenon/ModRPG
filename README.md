@@ -84,6 +84,8 @@ geodas de amatista y menas. Biomas: **Cavernas de Sculk**, **Huecos del Eco** (s
 | **Ciudad enana** | bajo tierra (altura −24) | gran sala de pizarra con canal de lava, 3 casas con cofre y 3 forjas, cada una con un **herrero enano** |
 | **Pozo de los deseos** | llanuras, bosques, taigas, desierto | pozo de piedra con techo y el bloque **pozo de los deseos** en el centro |
 | **Geoda de cristal** | bajo tierra (altura −40) | geoda gigante de basalto, calcita y amatista con **cristales luminosos**; en el fondo, el **corazón de cristal** invoca al **gólem de cristal** |
+| **Ciudad perdida** | bajo tierra, todo el mundo | ruinas de piedra musgosa y agrietada con muros rotos, 5 cofres y farolillos; aparecen mineros perdidos y tejedoras de mina |
+| **Cripta enterrada** | bajo tierra, todo el mundo | cripta de piedra lisa con 4 sarcófagos de piedra lisa cincelada y faroles de alma, y 1 cofre; aparecen aparecidos de fosa y limos de mena |
 | **Bastión del Rey Piglin** | todo el Nether (altura 40) | torre de piedra negra con oro, 6 cofres, piglins y sabuesos de magma; en la azotea, el **trono** invoca al **Rey Piglin** |
 | **Templo submarino** | océanos profundos | pirámide de prismarina oscura con conducto, 4 cofres (corazón del mar, tridente…) y **guardianes del vacío** (50 de vida, su rayo marchita y oscurece) |
 | **Tumba del Desierto** | desierto | ruina de arenisca con cofre y el altar que invoca al **Faraón de Arena** (jefe, 260 de vida): ciega al golpear y levanta tormentas de arena |
@@ -117,7 +119,7 @@ Cofres: armadura de cuero > cota de malla > hierro > oro > diamante > vacío > n
 30 % encantada), además de fragmentos, lingotes, diamantes, etc. Se regeneran con `python3 tools/gen_structures.py`.
 
 ### Minas abandonadas (mundo normal)
-Solo aparecen dentro de las minas abandonadas, bajo tierra y a oscuras.
+Aparecen dentro de las minas abandonadas y también de la **Ciudad perdida** y la **Cripta enterrada**, bajo tierra y a oscuras.
 
 | Entidad | Habilidad | Botín |
 |---|---|---|
