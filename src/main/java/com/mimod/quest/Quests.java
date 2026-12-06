@@ -98,6 +98,7 @@ public final class Quests {
         add(c, Type.EXPLORE, "mimod:dungeon", 1, "minecraft:golden_apple", 2, 150);
         add(c, Type.VISIT, "mimod:crystal_forest", 1, "minecraft:amethyst_shard", 8, 60);
         add(c, Type.KILL, "minecraft:pillager", 10, "minecraft:emerald", 8, 100);
+        add(c, Type.KILL, "minecraft:vindicator", 5, "minecraft:emerald", 10, 120);
         add(c, Type.KILL, "minecraft:ravager", 1, "mimod:enchanted_emerald_apple", 1, 200);
         add(c, Type.KILL, "mimod:cyclops", 1, "mimod:totem_core", 1, 120);
         add(c, Type.OBTAIN, "mimod:cyclops_eye", 5, "mimod:refining_crystal", 2, 300);
@@ -129,6 +130,8 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:diamond_scythe", 1, "minecraft:diamond", 3, 120);
         add(c, Type.OBTAIN, "mimod:resonite_pickaxe", 1, "mimod:resonite_magnet", 1, 300);
         add(c, Type.OBTAIN, "mimod:ore_bag", 1, "minecraft:iron_ingot", 16, 60);
+        add(c, Type.OBTAIN, "mimod:explorer_journal", 1, "minecraft:book", 4, 40);
+        add(c, Type.OBTAIN, "mimod:upgrade_forge", 1, "mimod:refining_crystal", 2, 150);
     }
 
     /** Plantillas de misiones diarias: cada día se eligen {@link #DAILY_COUNT} al azar (igual para todos los jugadores). */

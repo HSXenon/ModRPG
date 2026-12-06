@@ -101,6 +101,7 @@ public final class VillageSiege {
         for (ServerPlayerEntity player : near) {
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.HERO_OF_THE_VILLAGE, 24000, 1));
             player.giveItemStack(new ItemStack(Items.EMERALD, 16));
+            com.mimod.rpg.Reputation.add(player, 100);
         }
         world.playSound(null, center, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 1F, 1F);
         tell(Text.translatable("siege.mimod.won").formatted(Formatting.GOLD));

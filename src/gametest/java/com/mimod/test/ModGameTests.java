@@ -1075,6 +1075,111 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void classesOpenTheirOwnTalents(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        ctx.assertTrue(!com.mimod.rpg.PlayerLevels.chooseClass(player, com.mimod.rpg.PlayerLevels.PlayerClass.WARRIOR), "Clase antes del nivel 5");
+        com.mimod.rpg.PlayerLevels.addXp(player, 5000);
+        int points = com.mimod.rpg.PlayerLevels.stats(player).points();
+        ctx.assertTrue(com.mimod.rpg.PlayerLevels.chooseClass(player, com.mimod.rpg.PlayerLevels.PlayerClass.WARRIOR), "No se pudo elegir guerrero");
+        var stats = com.mimod.rpg.PlayerLevels.stats(player);
+        ctx.assertTrue(stats.canRaise(com.mimod.rpg.PlayerLevels.Talent.BRAWLER) && !stats.canRaise(com.mimod.rpg.PlayerLevels.Talent.SHARPSHOOTER),
+                "El guerrero debía abrir solo sus talentos");
+        float before = (float) player.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ARMOR_TOUGHNESS);
+        ctx.assertTrue(com.mimod.rpg.PlayerLevels.raise(player, com.mimod.rpg.PlayerLevels.Talent.TOUGHNESS)
+                && player.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ARMOR_TOUGHNESS) == before + 1, "Coraza no da dureza");
+        ctx.assertTrue(com.mimod.rpg.PlayerLevels.chooseClass(player, com.mimod.rpg.PlayerLevels.PlayerClass.MAGE)
+                && com.mimod.rpg.PlayerLevels.stats(player).rank(com.mimod.rpg.PlayerLevels.Talent.TOUGHNESS) == 0
+                && com.mimod.rpg.PlayerLevels.stats(player).points() == points
+                && player.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ARMOR_TOUGHNESS) == before, "Cambiar de clase debía devolver los puntos");
+        com.mimod.rpg.PlayerLevels.raise(player, com.mimod.rpg.PlayerLevels.Talent.ARCANE);
+        com.mimod.rpg.PlayerLevels.raise(player, com.mimod.rpg.PlayerLevels.Talent.ARCANE);
+        ctx.assertTrue(Math.abs(com.mimod.rpg.PlayerLevels.cooldownMultiplier(player) - 0.88F) < 0.001F, "Arcano debía bajar el enfriamiento un 12 %");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void villageReputationChangesPricesAndRareTrades(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var offers = new net.minecraft.village.TradeOfferList();
+        offers.add(new net.minecraft.village.TradeOffer(new net.minecraft.village.TradedItem(net.minecraft.item.Items.EMERALD, 10),
+                new ItemStack(net.minecraft.item.Items.BREAD), 12, 1, 0.05F));
+        com.mimod.rpg.Reputation.prepare(offers, player);
+        ctx.assertTrue(offers.size() == 1 && offers.get(0).getDisplayedFirstBuyItem().getCount() == 10, "Sin reputación no cambia nada");
+        com.mimod.rpg.Reputation.add(player, 350);
+        ctx.assertTrue(com.mimod.rpg.Reputation.standing(player) == com.mimod.rpg.Reputation.Standing.ALLY, "350 puntos = aliado");
+        offers.get(0).clearSpecialPrice();
+        com.mimod.rpg.Reputation.prepare(offers, player);
+        ctx.assertTrue(offers.get(0).getDisplayedFirstBuyItem().getCount() == 8 && offers.size() == 3, "Aliado: -20 % y 2 tratos raros; hay " + offers.size());
+        com.mimod.rpg.Reputation.cleanup(offers, player);
+        ctx.assertTrue(offers.size() == 1, "Los tratos raros debían quitarse al cerrar");
+        var villager = ctx.spawnEntity(EntityType.VILLAGER, 2, 2, 2);
+        villager.damage(ctx.getWorld().getDamageSources().playerAttack(player), 1);
+        ctx.assertTrue(com.mimod.rpg.Reputation.get(player) == 345, "Herir a un aldeano debía bajar 5: " + com.mimod.rpg.Reputation.get(player));
+        com.mimod.rpg.Reputation.add(player, 300);
+        ctx.assertTrue(com.mimod.rpg.Titles.has(player, com.mimod.rpg.Titles.Title.VILLAGE_HERO), "Héroe debía dar su título");
+        villager.discard();
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void weaponUpgradeReachesTenAndCanFail(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        player.getInventory().setStack(5, new ItemStack(ModItems.REFINING_CRYSTAL, 64));
+        ItemStack sword = new ItemStack(net.minecraft.item.Items.DIAMOND_SWORD);
+        for (int i = 0; i < 10; i++) {
+            ctx.assertTrue(com.mimod.rpg.WeaponUpgrade.upgrade(player, sword, 0F) == com.mimod.rpg.WeaponUpgrade.Result.SUCCESS, "Falló la mejora " + i);
+        }
+        double bonus = sword.get(net.minecraft.component.DataComponentTypes.ATTRIBUTE_MODIFIERS).modifiers().stream()
+                .filter(m -> m.modifier().id().getPath().equals("weapon_upgrade")).mapToDouble(m -> m.modifier().value()).sum();
+        ctx.assertTrue(com.mimod.rpg.WeaponUpgrade.level(sword) == 10 && Math.abs(bonus - 6.0) < 0.001
+                && player.getInventory().count(ModItems.REFINING_CRYSTAL) == 42, "+10 debía dar +6 de daño y costar 22 cristales: " + bonus);
+        ctx.assertTrue(sword.get(net.minecraft.component.DataComponentTypes.ATTRIBUTE_MODIFIERS).modifiers().size() == 3, "Se perdió el daño base");
+        ctx.assertTrue(com.mimod.rpg.Titles.has(player, com.mimod.rpg.Titles.Title.MASTER_SMITH), "+10 debía dar el título de maestro herrero");
+        ctx.assertTrue(com.mimod.rpg.WeaponUpgrade.upgrade(player, sword, 0F) == com.mimod.rpg.WeaponUpgrade.Result.MAXED, "Pasó de +10");
+        com.mimod.rpg.WeaponUpgrade.setLevel(sword, 5);
+        ctx.assertTrue(com.mimod.rpg.WeaponUpgrade.upgrade(player, sword, 0.99F) == com.mimod.rpg.WeaponUpgrade.Result.DOWNGRADE
+                && com.mimod.rpg.WeaponUpgrade.level(sword) == 4, "Fallar desde +5 debía bajar a +4");
+        com.mimod.rpg.WeaponUpgrade.setLevel(sword, 2);
+        ctx.assertTrue(com.mimod.rpg.WeaponUpgrade.upgrade(player, sword, 0.95F) == com.mimod.rpg.WeaponUpgrade.Result.FAIL
+                && com.mimod.rpg.WeaponUpgrade.level(sword) == 2, "Fallar desde +2 no baja");
+        ctx.assertTrue(com.mimod.rpg.WeaponUpgrade.upgrade(player, new ItemStack(net.minecraft.item.Items.STICK), 0F)
+                == com.mimod.rpg.WeaponUpgrade.Result.NOT_A_WEAPON, "Un palo no se mejora");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void titlesAreShownAsTeamPrefix(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        ctx.assertTrue(com.mimod.rpg.Titles.cycle(player) == null, "Sin méritos no hay títulos");
+        com.mimod.rpg.PlayerLevels.addXp(player, 5000);
+        ctx.assertTrue(com.mimod.rpg.Titles.cycle(player) == com.mimod.rpg.Titles.Title.ADVENTURER, "Nivel 10 debía dar Aventurero");
+        var team = ctx.getWorld().getScoreboard().getScoreHolderTeam(player.getNameForScoreboard());
+        ctx.assertTrue(team != null && team.getName().equals("mimod_title_adventurer"), "El título no está sobre el nombre");
+        ctx.assertTrue(!com.mimod.rpg.Titles.has(player, com.mimod.rpg.Titles.Title.BOSS_HUNTER), "Cazajefes sin el logro");
+        com.mimod.rpg.Titles.select(player, null);
+        ctx.assertTrue(ctx.getWorld().getScoreboard().getScoreHolderTeam(player.getNameForScoreboard()) == null, "Quitar el título");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void explorerJournalRecordsKills(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var pig = ctx.spawnEntity(EntityType.PIG, 2, 2, 2);
+        pig.damage(ctx.getWorld().getDamageSources().playerAttack(player), 100);
+        var entry = com.mimod.rpg.Bestiary.entries(player).get("minecraft:pig");
+        ctx.assertTrue(entry != null && entry.kills() == 1 && entry.health() == 10 && !entry.biomes().isEmpty(), "El diario no anotó al cerdo: " + entry);
+        ctx.assertTrue(entry.drops().contains("minecraft:porkchop"), "No anotó el botín: " + entry.drops());
+        ctx.getWorld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new Box(ctx.getAbsolutePos(BlockPos.ORIGIN)).expand(8), e -> true)
+                .forEach(net.minecraft.entity.Entity::discard);
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void playerLevelsGivePointsForTalents(TestContext ctx) {
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!com.mimod.rpg.PlayerLevels.raise(player, com.mimod.rpg.PlayerLevels.Talent.VITALITY), "Sin puntos no se sube");

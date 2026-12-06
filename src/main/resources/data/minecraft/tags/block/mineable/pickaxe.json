@@ -18,6 +18,7 @@
     "mimod:runic_enchanter",
     "mimod:umbrite_block",
     "mimod:draconite_block",
-    "mimod:resonite_block"
+    "mimod:resonite_block",
+    "mimod:upgrade_forge"
   ]
 }

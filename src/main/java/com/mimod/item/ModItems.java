@@ -45,6 +45,7 @@ public final class ModItems {
     // ---------------------------------------------------------------- materiales
     /** Lo suelta el Hechicero del Vacío. */
     public static final Item MAGNET = register("magnet", new MagnetItem(8, new Item.Settings().maxCount(1)));
+    public static final Item EXPLORER_JOURNAL = register("explorer_journal", new com.mimod.rpg.Bestiary.JournalItem(new Item.Settings().maxCount(1)));
     public static final Item ORE_BAG = register("ore_bag", new OreBagItem(new Item.Settings().maxCount(1)));
     public static final Item RESONITE_MAGNET = register("resonite_magnet", new MagnetItem(16, new Item.Settings().maxCount(1).rarity(Rarity.EPIC).fireproof()));
     public static final Item VOID_SHARD = register("void_shard", new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
@@ -207,6 +208,8 @@ public final class ModItems {
                         entries.add(DRAGON_HEART);
                         entries.add(WARDEN_INGOT);
                         entries.add(QUEST_BOOK);
+                        entries.add(EXPLORER_JOURNAL);
+                        entries.add(com.mimod.rpg.WeaponUpgrade.FORGE_ITEM);
                         entries.add(REFINING_CRYSTAL);
                         entries.add(EXPERIENCE_FLASK);
                         Machines.FACTORIES.forEach(entries::add);

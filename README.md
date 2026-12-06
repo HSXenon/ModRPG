@@ -261,6 +261,51 @@ vida) y **completando misiones** (la misma que da la misión). Cada nivel da **1
 | 2 | Alcance | +0,5 bloques de alcance de ataque |
 | 2 | Vampirismo | te curas el 3 % del daño que haces |
 
+**Clases** (desde el nivel 5, botones en la misma pantalla): cada una abre una tercera fila con **3 talentos propios**
+(los puntos son los mismos). Cambiar de clase devuelve los puntos gastados en la anterior.
+
+| Clase | Talentos (por rango) |
+|---|---|
+| **Guerrero** | Furia +5 % de daño · Coraza +1 de dureza · Piel de hierro +6 % de resistencia al empuje |
+| **Arquero** | Puntería +8 % de daño de flecha · Pies ligeros +2 % de velocidad · Caída suave +1 bloque sin daño por caída |
+| **Mago** | Arcano −6 % de enfriamiento de las habilidades de espada · Sabiduría +10 % de experiencia de nivel · Meditación cura ½ corazón cada 5 s |
+| **Minero** | Buscador 6 % de doble botín de mena · Excavador +1 de eficiencia al picar · Suertudo +0,5 de suerte |
+
+### Reputación con las aldeas
+Se ve en la pantalla de talentos. **Sube**: vencer un asedio (+100), completar misiones (+5), comerciar (+1 por trato) y
+matar saqueadores (+3). **Baja**: herir aldeanos (−5), matar aldeanos (−50) o gólems de hierro (−25).
+
+| Nivel | Puntos | Efecto al comerciar |
+|---|---|---|
+| Odiado | menos de −100 | precios +25 % |
+| Neutral | −99 a 99 | — |
+| Amigo | 100 | precios −10 % |
+| Aliado | 300 | −20 % y **tratos raros**: cristal de refinamiento (20 esmeraldas) y núcleo de tótem (12) |
+| Héroe | 600 | −30 %, además manzana de oro encantada (32 esmeraldas + diamante) y libro de Reparación (24); título **Héroe de las Aldeas** |
+
+### Mejora de armas (+1 a +10)
+**Forja de mejora** (cristal de refinamiento, yunque y 5 lingotes de hierro): clic derecho con un arma (espadas, hachas,
+dagas, lanzas, guadañas, tridente, maza, arco o ballesta). Cuesta 1-4 **cristales de refinamiento** (más cuanto más alta)
+y cada nivel da **+0,6 de daño** (o **+6 % de daño de flecha** en arcos y ballestas); la descripción muestra «Mejora +N».
+
+| Hacia | +1 | +2 | +3 | +4 | +5 | +6 | +7 | +8 | +9 | +10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Éxito | 100 % | 100 % | 90 % | 80 % | 70 % | 60 % | 50 % | 40 % | 30 % | 20 % |
+
+Si falla desde +3 o más, el arma **baja un nivel** (los cristales se gastan igual). Llegar a +10 da el título **Maestro Herrero**.
+
+### Títulos
+Salen **delante del nombre** (sobre la cabeza, en la lista de jugadores y en el chat). Se cambian con el botón
+**Cambiar** de la pantalla de talentos (pasa al siguiente que tengas; tras el último, ninguno).
+Aventurero (nivel 10), Veterano (25), Leyenda (50), Cazajefes (los 5 jefes), Azote del Vacío (Señor del Vacío),
+Matamagos (archimago), Señor de las Bestias (las 5 monturas y mascotas), Explorador (mazmorra, torre del mago y templo
+submarino), Héroe de las Aldeas (reputación de héroe) y Maestro Herrero (arma a +10).
+
+### Diario del explorador
+Libro, brújula y pluma. Cada criatura que matas queda anotada (aunque no lleves el diario y aunque mueras): clic derecho
+abre una página por criatura con cuántas has matado, su **vida**, el **botín** que le has visto soltar y los **biomas**
+donde la encontraste.
+
 ### Misiones diarias
 Capítulo **Diarias** en el libro de misiones: cada día del mundo salen **3 misiones** nuevas (las mismas para todos),
 elegidas de 12 (matar zombis, esqueletos, creepers, arañas, endermans, un cíclope o gusanos de mina; conseguir hierro,
@@ -490,7 +535,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-98 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+101 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones (o biomas) y **explorar** estructuras (entrar en ellas). Además, un capítulo de **3 misiones diarias** que cambian cada día.
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
@@ -521,10 +566,10 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 83 GameTests en un servidor headless:
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 88 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
-rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, misiones diarias, aldeanos nuevos, armas nuevas, herramientas de gema, imán, barra de vida, bosque de cristal, monturas, asedio a la aldea, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, torre del mago y archimago, eclipse, mascotas que pelean, gólem corrupto, guardián del vacío, bolsa de minerales, logros, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
+rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, clases, reputación con aldeas, mejora de armas, títulos, diario del explorador, misiones diarias, aldeanos nuevos, armas nuevas, herramientas de gema, imán, barra de vida, bosque de cristal, monturas, asedio a la aldea, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, torre del mago y archimago, eclipse, mascotas que pelean, gólem corrupto, guardián del vacío, bolsa de minerales, logros, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
 Uno de ellos revisa lo visual sin abrir el juego: que cada objeto, bloque y criatura tenga modelo y texturas,
 que cada nombre tenga traducción y que cada receta y botín cargue.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).

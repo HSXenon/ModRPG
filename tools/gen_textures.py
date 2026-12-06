@@ -1112,6 +1112,27 @@ def gen_utilities():
         "................",
         "................",
     ]
+    journal = [
+        "................",
+        "..OOOOOOOOOOO...",
+        "..OLLLLLLLLLLO..",
+        "..OLAAAAAAAALO..",
+        "..OLLLLLLLLLLO..",
+        "..OLLLGGGGLLLO..",
+        "..OLLGRRBBGLLO..",
+        "..OLLGRRBBGLLO..",
+        "..OLLLGGGGLLLO..",
+        "..OLLLLLLLLLLO..",
+        "..OLLLLLLLLLLO..",
+        "..OPPPPPPPPPPO..",
+        "..OWWWWWWWWWWO..",
+        "...OOOOOOOOOOO..",
+        "................",
+        "................",
+    ]
+    out(i + "explorer_journal.png", item_from_art(journal, {"O": (40, 24, 12, 255), "L": (110, 62, 30, 255), "A": (200, 160, 60, 255),
+                                                            "G": (220, 190, 80, 255), "R": (220, 40, 40, 255), "B": (230, 230, 230, 255),
+                                                            "P": (80, 44, 20, 255), "W": (235, 225, 200, 255)}))
     out(i + "ore_bag.png", item_from_art(ore_bag, {"O": (40, 26, 14, 255), "L": (120, 82, 46, 255), "A": (160, 112, 66, 255),
                                                     "D": (88, 58, 30, 255), "G": (230, 190, 60, 255), "R": (230, 40, 30, 255),
                                                     "B": (80, 230, 220, 255), "E": (60, 220, 90, 255)}))
@@ -1310,6 +1331,22 @@ def gen_gems_enchanter():
         altar_top.putpixel((i, 7), (120, 200, 255, 255))
         altar_top.putpixel((7, i), (120, 200, 255, 255))
     out("block/mage_altar_top.png", altar_top)
+    # Forja de mejora: hierro oscuro con remaches y un cristal de refinamiento encastrado arriba.
+    forge = noise_tex(1440, (70, 72, 80), 10, (48, 50, 56), 0.25)
+    for i in range(16):
+        forge.putpixel((i, 0), (120, 122, 130, 255))
+        forge.putpixel((i, 15), (30, 30, 36, 255))
+        forge.putpixel((i, 4), (40, 40, 46, 255))
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        forge.putpixel((x, y), (190, 190, 200, 255))
+    out("block/upgrade_forge_side.png", forge)
+    forge_top = noise_tex(1441, (90, 92, 100), 10, (60, 62, 70), 0.2)
+    for x in range(5, 11):
+        for y in range(5, 11):
+            d = abs(x - 7.5) + abs(y - 7.5)
+            if d < 3.5:
+                forge_top.putpixel((x, y), (120, 230, 255, 255) if d < 2 else (60, 150, 220, 255))
+    out("block/upgrade_forge_top.png", forge_top)
     for prof, robe, trim in (("jeweler", (110, 40, 150), (240, 200, 70)), ("totem_carver", (40, 110, 60), (230, 170, 60))):
         cloth = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
         for x in range(28):

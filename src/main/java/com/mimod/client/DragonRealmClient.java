@@ -151,6 +151,11 @@ public class DragonRealmClient implements ClientModInitializer {
             if (stack.contains(CraftRarity.COMPONENT)) {
                 lines.add(1, Text.translatable("tooltip.mimod.rarity", CraftRarity.of(stack).label()));
             }
+            int upgrade = com.mimod.rpg.WeaponUpgrade.level(stack);
+            if (upgrade > 0) {
+                lines.add(1, Text.translatable("tooltip.mimod.upgrade", upgrade).formatted(upgrade >= com.mimod.rpg.WeaponUpgrade.MAX
+                        ? net.minecraft.util.Formatting.GOLD : net.minecraft.util.Formatting.YELLOW));
+            }
             int sockets = com.mimod.gem.Gems.sockets(stack);
             if (sockets > 0) {
                 var gems = com.mimod.gem.Gems.gems(stack);
@@ -176,6 +181,7 @@ public class DragonRealmClient implements ClientModInitializer {
     /** Tecla y libro → pantalla de misiones; aviso emergente al completar una (sin avisos de lo ya hecho al entrar). */
     private static void registerQuestUi() {
         QuestBookItem.openScreen = () -> MinecraftClient.getInstance().setScreen(new QuestScreen());
+        com.mimod.rpg.Bestiary.JournalItem.openScreen = () -> MinecraftClient.getInstance().setScreen(new JournalScreen());
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> toastCooldown = 40);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (QUEST_KEY.wasPressed()) {

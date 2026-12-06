@@ -360,7 +360,7 @@ public final class SwordAbilities {
                 world.playSound(null, player.getBlockPos(), SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.PLAYERS, 1.0F, 1.0F);
             }
         }
-        player.getItemCooldownManager().set(stack.getItem(), cooldownTicks(stack));
+        player.getItemCooldownManager().set(stack.getItem(), Math.round(cooldownTicks(stack) * com.mimod.rpg.PlayerLevels.cooldownMultiplier(player)));
         player.sendMessage(ability.label(), true);
     }
 

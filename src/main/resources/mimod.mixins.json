@@ -9,7 +9,8 @@
     "EntityMixin",
     "ItemMixin",
     "LivingEntityMixin",
-    "PlayerInventoryMixin"
+    "PlayerInventoryMixin",
+    "VillagerEntityMixin"
   ],
   "client": [
     "EntityRendererMixin",
