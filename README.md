@@ -262,7 +262,7 @@ vida) y **completando misiones** (la misma que da la misión). Cada nivel da **1
 | 2 | Vampirismo | te curas el 3 % del daño que haces |
 
 **Clases** (desde el nivel 5, botones en la misma pantalla): cada una abre una tercera fila con **3 talentos propios**
-(los puntos son los mismos). Cambiar de clase devuelve los puntos gastados en la anterior.
+(los puntos son los mismos). Cambiar de clase devuelve solo el **70 %** de los puntos gastados en la anterior: el **30 %** (redondeando hacia arriba) se pierde para siempre.
 
 | Clase | Talentos (por rango) |
 |---|---|
@@ -566,7 +566,7 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 88 GameTests en un servidor headless:
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 89 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
 rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, clases, reputación con aldeas, mejora de armas, títulos, diario del explorador, misiones diarias, aldeanos nuevos, armas nuevas, herramientas de gema, imán, barra de vida, bosque de cristal, monturas, asedio a la aldea, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, torre del mago y archimago, eclipse, mascotas que pelean, gólem corrupto, guardián del vacío, bolsa de minerales, logros, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.

@@ -629,7 +629,7 @@
   "talent.mimod.lucky": "Suertudo",
   "talent.mimod.lucky.desc": "+0,5 de suerte (mejor botín)",
   "screen.mimod.class": "Clase:",
-  "screen.mimod.class_hint": "Elige una clase desde el nivel %s (cambiarla devuelve sus puntos)",
+  "screen.mimod.class_hint": "Elige una clase desde el nivel %s (cambiarla después pierde el 30 % de sus puntos)",
   "screen.mimod.reputation": "Reputación con aldeas: %s (%s)",
   "screen.mimod.title": "Título: %s",
   "screen.mimod.title_button": "Cambiar",
@@ -669,5 +669,6 @@
   "screen.mimod.journal_drops": "Botín visto:",
   "screen.mimod.journal_nothing": "nada todavía",
   "screen.mimod.journal_biomes": "Dónde vive:",
-  "message.mimod.bestiary_new": "Nueva entrada en el diario: %s"
+  "message.mimod.bestiary_new": "Nueva entrada en el diario: %s",
+  "message.mimod.class_lost": "Al cambiar de clase pierdes %s punto(s) de talento (el 30 % de los de tu clase anterior)."
 }

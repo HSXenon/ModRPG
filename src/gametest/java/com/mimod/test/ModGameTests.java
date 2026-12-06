@@ -1085,12 +1085,13 @@ public class ModGameTests implements FabricGameTest {
         ctx.assertTrue(stats.canRaise(com.mimod.rpg.PlayerLevels.Talent.BRAWLER) && !stats.canRaise(com.mimod.rpg.PlayerLevels.Talent.SHARPSHOOTER),
                 "El guerrero debía abrir solo sus talentos");
         float before = (float) player.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ARMOR_TOUGHNESS);
-        ctx.assertTrue(com.mimod.rpg.PlayerLevels.raise(player, com.mimod.rpg.PlayerLevels.Talent.TOUGHNESS)
-                && player.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ARMOR_TOUGHNESS) == before + 1, "Coraza no da dureza");
+        for (int i = 0; i < 5; i++) com.mimod.rpg.PlayerLevels.raise(player, com.mimod.rpg.PlayerLevels.Talent.TOUGHNESS);
+        for (int i = 0; i < 5; i++) com.mimod.rpg.PlayerLevels.raise(player, com.mimod.rpg.PlayerLevels.Talent.BRAWLER);
+        ctx.assertTrue(player.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ARMOR_TOUGHNESS) == before + 5, "Coraza no da dureza");
         ctx.assertTrue(com.mimod.rpg.PlayerLevels.chooseClass(player, com.mimod.rpg.PlayerLevels.PlayerClass.MAGE)
                 && com.mimod.rpg.PlayerLevels.stats(player).rank(com.mimod.rpg.PlayerLevels.Talent.TOUGHNESS) == 0
-                && com.mimod.rpg.PlayerLevels.stats(player).points() == points
-                && player.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ARMOR_TOUGHNESS) == before, "Cambiar de clase debía devolver los puntos");
+                && com.mimod.rpg.PlayerLevels.stats(player).points() == points - 3
+                && player.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ARMOR_TOUGHNESS) == before, "Cambiar de clase debía devolver el 70 % de los puntos (10 gastados → se pierden 3)");
         com.mimod.rpg.PlayerLevels.raise(player, com.mimod.rpg.PlayerLevels.Talent.ARCANE);
         com.mimod.rpg.PlayerLevels.raise(player, com.mimod.rpg.PlayerLevels.Talent.ARCANE);
         ctx.assertTrue(Math.abs(com.mimod.rpg.PlayerLevels.cooldownMultiplier(player) - 0.88F) < 0.001F, "Arcano debía bajar el enfriamiento un 12 %");
@@ -1396,6 +1397,23 @@ public class ModGameTests implements FabricGameTest {
         ctx.assertTrue(player.getItemCooldownManager().isCoolingDown(com.mimod.world.Dungeons.EXPLORER_COMPASS), "La brújula no se usó");
         removePlayer(ctx, player);
         ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1200)
+    public void unemployedVillagerTakesTheTotemAltar(TestContext ctx) {
+        var pois = ctx.getWorld().getRegistryManager().get(RegistryKeys.POINT_OF_INTEREST_TYPE);
+        for (var key : List.of(com.mimod.village.ModVillagers.JEWELER_POI, com.mimod.village.ModVillagers.TOTEM_CARVER_POI)) {
+            ctx.assertTrue(pois.entryOf(key).isIn(net.minecraft.registry.tag.PointOfInterestTypeTags.ACQUIRABLE_JOB_SITE),
+                    "Los aldeanos no buscan " + key.getValue() + " como trabajo");
+        }
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+        ctx.setBlockState(new BlockPos(1, 2, 1), com.mimod.village.ModVillagers.TOTEM_ALTAR);
+        var villager = ctx.spawnEntity(EntityType.VILLAGER, 3, 2, 3);
+        ctx.runAtEveryTick(() -> {
+            if (villager.getVillagerData().getProfession() != com.mimod.village.ModVillagers.TOTEM_CARVER) return;
+            villager.discard();
+            ctx.complete();
+        });
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)

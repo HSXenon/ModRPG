@@ -119,13 +119,18 @@ public final class PlayerLevels {
         }
     }
 
-    public record Stats(int level, int xp, Map<String, Integer> ranks, String className) {
-        public static final Stats START = new Stats(1, 0, Map.of(), "");
+    /** Parte de los puntos de la clase que se pierde al cambiarla. */
+    public static final float CLASS_CHANGE_LOSS = 0.3F;
+
+    /** lost: puntos perdidos para siempre al cambiar de clase. */
+    public record Stats(int level, int xp, Map<String, Integer> ranks, String className, int lost) {
+        public static final Stats START = new Stats(1, 0, Map.of(), "", 0);
         public static final Codec<Stats> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("level").forGetter(Stats::level),
                 Codec.INT.fieldOf("xp").forGetter(Stats::xp),
                 Codec.unboundedMap(Codec.STRING, Codec.INT).fieldOf("ranks").forGetter(Stats::ranks),
-                Codec.STRING.optionalFieldOf("class", "").forGetter(Stats::className)
+                Codec.STRING.optionalFieldOf("class", "").forGetter(Stats::className),
+                Codec.INT.optionalFieldOf("lost", 0).forGetter(Stats::lost)
         ).apply(i, Stats::new));
 
         public PlayerClass playerClass() {
@@ -147,7 +152,7 @@ public final class PlayerLevels {
         }
 
         public int points() {
-            return level - 1 - spent();
+            return level - 1 - spent() - lost;
         }
 
         public boolean canRaise(Talent t) {
@@ -191,7 +196,7 @@ public final class PlayerLevels {
             level++;
         }
         if (level >= MAX_LEVEL) xp = 0;
-        player.setAttached(STATS, new Stats(level, xp, s.ranks(), s.className()));
+        player.setAttached(STATS, new Stats(level, xp, s.ranks(), s.className(), s.lost()));
         if (level > s.level()) {
             player.sendMessage(Text.translatable("message.mimod.level_up", level).formatted(Formatting.GOLD), false);
             player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 1.0F, 1.4F);
@@ -203,20 +208,26 @@ public final class PlayerLevels {
         if (!s.canRaise(talent)) return false;
         Map<String, Integer> ranks = new HashMap<>(s.ranks());
         ranks.merge(talent.name(), 1, Integer::sum);
-        player.setAttached(STATS, new Stats(s.level(), s.xp(), Map.copyOf(ranks), s.className()));
+        player.setAttached(STATS, new Stats(s.level(), s.xp(), Map.copyOf(ranks), s.className(), s.lost()));
         apply(player);
         return true;
     }
 
-    /** Elige (o cambia) de clase desde el nivel 5; los puntos de la clase anterior se devuelven. */
+    /** Elige (o cambia) de clase desde el nivel 5; de los puntos de la clase anterior se pierde el 30 % (redondeando arriba). */
     public static boolean chooseClass(ServerPlayerEntity player, PlayerClass playerClass) {
         Stats s = stats(player);
         if (playerClass == null || s.level() < CLASS_LEVEL || playerClass == s.playerClass()) return false;
         Map<String, Integer> ranks = new HashMap<>(s.ranks());
-        for (Talent t : Talent.values()) if (t.tier == 3) ranks.remove(t.name());
-        player.setAttached(STATS, new Stats(s.level(), s.xp(), Map.copyOf(ranks), playerClass.name()));
+        int classPoints = 0;
+        for (Talent t : Talent.values()) {
+            if (t.tier == 3) classPoints += s.rank(t);
+            if (t.tier == 3) ranks.remove(t.name());
+        }
+        int lost = (int) Math.ceil(classPoints * CLASS_CHANGE_LOSS);
+        player.setAttached(STATS, new Stats(s.level(), s.xp(), Map.copyOf(ranks), playerClass.name(), s.lost() + lost));
         apply(player);
         player.sendMessage(Text.translatable("message.mimod.class_chosen", Text.translatable(playerClass.key())).formatted(Formatting.AQUA), false);
+        if (lost > 0) player.sendMessage(Text.translatable("message.mimod.class_lost", lost).formatted(Formatting.RED), false);
         return true;
     }
 
