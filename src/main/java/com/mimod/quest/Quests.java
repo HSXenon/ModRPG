@@ -103,6 +103,12 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:cyclops_eye", 5, "mimod:refining_crystal", 2, 300);
         add(c, Type.OBTAIN, "mimod:life_totem", 1, "minecraft:totem_of_undying", 1, 200);
         add(c, Type.OBTAIN, "mimod:night_totem", 1, "minecraft:golden_carrot", 16, 100);
+        add(c, Type.EXPLORE, "mimod:wizard_tower", 1, "minecraft:lapis_lazuli", 16, 120);
+        add(c, Type.KILL, "mimod:archmage", 1, "mimod:refining_crystal", 3, 500);
+        add(c, Type.EXPLORE, "mimod:void_shipwreck", 1, "minecraft:prismarine_crystals", 8, 100);
+        add(c, Type.EXPLORE, "mimod:sunken_temple", 1, "minecraft:sponge", 4, 150);
+        add(c, Type.KILL, "mimod:void_guardian", 3, "minecraft:heart_of_the_sea", 1, 200);
+        add(c, Type.KILL, "mimod:corrupted_golem", 1, "minecraft:diamond", 4, 250);
         
         c = Chapter.INVENTIONS;
         add(c, Type.OBTAIN, "mimod:experience_flask", 1, "minecraft:experience_bottle", 8, 40);
@@ -122,6 +128,7 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:magnet", 1, "minecraft:redstone_block", 2, 60);
         add(c, Type.OBTAIN, "mimod:diamond_scythe", 1, "minecraft:diamond", 3, 120);
         add(c, Type.OBTAIN, "mimod:resonite_pickaxe", 1, "mimod:resonite_magnet", 1, 300);
+        add(c, Type.OBTAIN, "mimod:ore_bag", 1, "minecraft:iron_ingot", 16, 60);
     }
 
     /** Plantillas de misiones diarias: cada día se eligen {@link #DAILY_COUNT} al azar (igual para todos los jugadores). */

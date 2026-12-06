@@ -45,6 +45,7 @@ public final class ModItems {
     // ---------------------------------------------------------------- materiales
     /** Lo suelta el Hechicero del Vacío. */
     public static final Item MAGNET = register("magnet", new MagnetItem(8, new Item.Settings().maxCount(1)));
+    public static final Item ORE_BAG = register("ore_bag", new OreBagItem(new Item.Settings().maxCount(1)));
     public static final Item RESONITE_MAGNET = register("resonite_magnet", new MagnetItem(16, new Item.Settings().maxCount(1).rarity(Rarity.EPIC).fireproof()));
     public static final Item VOID_SHARD = register("void_shard", new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
     /** Lo suelta el Wither. */
@@ -234,6 +235,7 @@ public final class ModItems {
                         GemTools.all().forEach(entries::add);
                         entries.add(MAGNET);
                         entries.add(RESONITE_MAGNET);
+                        entries.add(ORE_BAG);
                         com.mimod.ore.OreApples.ENCHANTED.values().forEach(entries::add);
                         com.mimod.item.totem.Totems.DEATH.forEach(entries::add);
                         com.mimod.item.totem.Totems.PASSIVE.forEach(entries::add);

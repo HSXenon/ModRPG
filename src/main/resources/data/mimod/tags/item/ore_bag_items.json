@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "#c:ores", "required": false},
+    {"id": "#c:raw_materials", "required": false},
+    {"id": "#c:gems", "required": false},
+    {"id": "#c:dusts", "required": false},
+    {"id": "#c:stones", "required": false},
+    {"id": "#c:cobblestones", "required": false},
+    "minecraft:coal", "minecraft:flint", "minecraft:gravel", "minecraft:cobblestone", "minecraft:cobbled_deepslate",
+    "minecraft:stone", "minecraft:deepslate", "minecraft:andesite", "minecraft:diorite", "minecraft:granite", "minecraft:tuff",
+    "minecraft:calcite", "minecraft:netherrack", "minecraft:blackstone", "minecraft:basalt", "minecraft:end_stone",
+    "minecraft:raw_iron", "minecraft:raw_gold", "minecraft:raw_copper", "minecraft:diamond", "minecraft:emerald",
+    "minecraft:lapis_lazuli", "minecraft:redstone", "minecraft:quartz", "minecraft:amethyst_shard", "minecraft:ancient_debris",
+    {"id": "mimod:umbrite", "required": false}, {"id": "mimod:draconite", "required": false}, {"id": "mimod:resonite", "required": false}
+  ]
+}

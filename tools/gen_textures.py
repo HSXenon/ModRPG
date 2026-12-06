@@ -1094,6 +1094,27 @@ def gen_utilities():
                                                      "D": (100, 58, 30, 255), "G": (200, 200, 205, 255), "P": (115, 70, 36, 255)}))
     out(i + "excellent_backpack.png", item_from_art(BACKPACK, {"O": (30, 12, 40, 255), "L": (110, 60, 170, 255), "A": (190, 150, 255, 255),
                                                                "D": (70, 35, 110, 255), "G": (240, 190, 60, 255), "P": (90, 220, 240, 255)}))
+    ore_bag = [
+        "................",
+        "......OOOO......",
+        ".....OGGGGO.....",
+        "......OLLO......",
+        "....OOLLLLOO....",
+        "...OLLLLLLLLO...",
+        "..OLLAALLLLLLO..",
+        "..OLARLLLLBLLO..",
+        "..OLLLLLLLLLLO..",
+        "..OLLLLEELLLLO..",
+        "..OLLDLLLLLLLO..",
+        "..ODLLLLLLLLDO..",
+        "...ODDLLLLDDO...",
+        "....OOOOOOOO....",
+        "................",
+        "................",
+    ]
+    out(i + "ore_bag.png", item_from_art(ore_bag, {"O": (40, 26, 14, 255), "L": (120, 82, 46, 255), "A": (160, 112, 66, 255),
+                                                    "D": (88, 58, 30, 255), "G": (230, 190, 60, 255), "R": (230, 40, 30, 255),
+                                                    "B": (80, 230, 220, 255), "E": (60, 220, 90, 255)}))
     out(i + "wireless_terminal.png", item_from_art(REMOTE, {"O": (20, 20, 26, 255), "L": (90, 90, 100, 255), "G": (20, 60, 46, 255),
                                                             "P": (40, 230, 160, 255), "A": (150, 92, 232, 255), "D": (60, 60, 68, 255)}))
     out("block/storage_terminal_front.png", terminal_front(1200))
@@ -1276,6 +1297,19 @@ def gen_gems_enchanter():
         top.putpixel((i, i), (255, 60, 50, 255))
         top.putpixel((15 - i, i), (255, 60, 50, 255))
     out("block/dungeon_core_top.png", top)
+    # Altar del mago: piedra azul con runas doradas.
+    altar = noise_tex(1430, (30, 44, 100), 10, (20, 28, 70), 0.25)
+    for i in range(2, 14):
+        for x, y in ((i, 2), (i, 13), (2, i), (13, i)):
+            altar.putpixel((x, y), (240, 200, 80, 255))
+    for x, y in ((7, 5), (8, 5), (5, 7), (5, 8), (10, 7), (10, 8), (7, 10), (8, 10), (7, 7), (8, 8)):
+        altar.putpixel((x, y), (255, 240, 150, 255))
+    out("block/mage_altar_side.png", altar)
+    altar_top = altar.copy()
+    for i in range(4, 12):
+        altar_top.putpixel((i, 7), (120, 200, 255, 255))
+        altar_top.putpixel((7, i), (120, 200, 255, 255))
+    out("block/mage_altar_top.png", altar_top)
     for prof, robe, trim in (("jeweler", (110, 40, 150), (240, 200, 70)), ("totem_carver", (40, 110, 60), (230, 170, 60))):
         cloth = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
         for x in range(28):

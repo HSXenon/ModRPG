@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "mimod:ore_bag"
+    },
+    "title": {
+      "translate": "advancements.mimod.ore_bag.title"
+    },
+    "description": {
+      "translate": "advancements.mimod.ore_bag.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "h": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mimod:ore_bag"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "mimod:root",
+  "rewards": {
+    "experience": 20
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanting_table"
+    },
+    "title": {
+      "translate": "advancements.mimod.wizard_tower.title"
+    },
+    "description": {
+      "translate": "advancements.mimod.wizard_tower.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "s": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "mimod:wizard_tower"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "mimod:dungeon",
+  "rewards": {
+    "experience": 50,
+    "loot": [
+      "mimod:advancement/wizard_tower"
+    ]
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:lead"
+    },
+    "title": {
+      "translate": "advancements.mimod.all_pets.title"
+    },
+    "description": {
+      "translate": "advancements.mimod.all_pets.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "giant_wolf": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:giant_wolf"
+            }
+          }
+        ]
+      }
+    },
+    "void_beetle": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:void_beetle"
+            }
+          }
+        ]
+      }
+    },
+    "griffin": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:griffin"
+            }
+          }
+        ]
+      }
+    },
+    "fire_fox": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:fire_fox"
+            }
+          }
+        ]
+      }
+    },
+    "owl": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:owl"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "mimod:tamer",
+  "rewards": {
+    "experience": 300,
+    "loot": [
+      "mimod:advancement/all_pets"
+    ]
+  }
+}

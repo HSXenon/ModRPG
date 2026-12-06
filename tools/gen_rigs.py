@@ -571,6 +571,55 @@ def ore_golem(name, color, vein):
           mats, legend={"E": vein + (255,)}, scale=1.1, shadow=1.0, seed=60)
 
 
+def corrupted_golem():
+    """Gólem de mena corrupto: el gólem de mena ennegrecido, con vetas de vacío; una textura por mena."""
+    face = ["........", "........", "........", "........", ".EE..EE.", "........", "........", "........", "........", "........"]
+    nose = part("nose", (0, -4, -4.5), [box(-1, -1, -2, 2, 4, 2, "body")])
+    spike = box(-1, -13, -1, 2, 4, 2, "crack")
+    head = part("head", (0, -6, 0), [box(-4, -10, -4.5, 8, 10, 8, "body", face=face), spike], [nose], anim="head")
+    body = part("body", (0, 0, 0), [box(-9, -6, -5, 18, 12, 10, "body"), box(-4.5, 6, -3, 9, 6, 6, "body"),
+                                     box(-6, -9, -3, 3, 3, 3, "crack"), box(3, -9, -3, 3, 3, 3, "crack")])
+    dark = lambda c: tuple(int(v * 0.45) for v in c)
+
+    def mats(color, vein):
+        return ({"body": spotted(dark(color) + (255,), vein + (255,), 0.2), "leg": spotted(dark(color) + (255,), vein + (255,), 0.14),
+                 "crack": glow(VOID_GLOW)}, {"E": VOID_GLOW})
+    ores = dict((n, (c, v)) for n, c, v in ORE_GOLEMS)
+    ores["iron"] = ((216, 216, 216), (216, 175, 147))
+    variants = {n: mats(*ores[n]) for n in ("coal", "copper", "iron", "gold", "redstone", "lapis", "emerald", "diamond")}
+    base_mats, legend = variants["coal"]
+    build("corrupted_golem", [head, body] + arms(9, -4, 26, "body", w=5) + legs(12, 12, w=6, x=4),
+          base_mats, glow_colors=[VOID_GLOW], legend=legend, scale=1.15, shadow=1.0, seed=61, variants=variants)
+
+
+def fire_fox():
+    """Zorro de fuego: mascota de la sabana; cola y orejas en llamas."""
+    face = ["......", ".E..E.", "......"]
+    ear = box(-3, -5, -1, 2, 2, 1, "flame")
+    head = part("head", (0, 15, -5), [box(-3, -3, -3, 6, 5, 4, "fur", face=face), box(-1, 0, -6, 2, 2, 3, "muzzle"), ear, mirror_box(ear)], anim="head")
+    body = part("body", (0, 17, 0), [box(-3, -3, -4, 6, 5, 9, "fur")])
+    tail = part("tail", (0, 15, 5), [box(-2, 0, -1, 4, 9, 4, "flame")], anim="tail", rot=(50, 0, 0))
+    leg = lambda n, x, z, ph: part(n, (x, 19, z), [box(-1, 0, -1, 2, 5, 2, "paw")], anim="leg", phase=ph)
+    build("fire_fox", [head, body, tail, leg("leg_fr", -1.8, -2.5, 0), leg("leg_fl", 1.8, -2.5, 1), leg("leg_br", -1.8, 3.5, 1), leg("leg_bl", 1.8, 3.5, 0)],
+          {"fur": fur((226, 110, 34)), "muzzle": solid((245, 235, 220)), "paw": solid((50, 30, 24)),
+           "flame": gradient((255, 220, 80), (230, 60, 20))},
+          glow_colors=[(255, 220, 80, 255)], legend={"E": (255, 230, 120, 255)}, scale=1.0, shadow=0.4, seed=73)
+
+
+def owl():
+    """Búho: mascota de los bosques oscuros; avisa de los monstruos."""
+    face = ["......", "EE..EE", "EE..EE", "..BB..", "......", "......"]
+    tuft = box(-3, -8, -1, 1, 2, 1, "dark")
+    head = part("head", (0, 14, 0), [box(-3, -6, -3, 6, 6, 6, "feather", face=face), tuft, mirror_box(tuft)], anim="head")
+    body = part("body", (0, 14, 0), [box(-3, 0, -2.5, 6, 7, 5, "feather"), box(-2, 1, -3, 4, 5, 1, "chest")])
+    wing = part("wing_r", (-3, 15, 0), [box(-1, 0, -2, 1, 6, 4, "dark")], anim="arm_r")
+    leg = lambda n, x: part(n, (x, 21, 0), [box(-0.5, 0, -1, 1, 3, 2, "talon")], anim="leg", phase=0 if x < 0 else 1)
+    build("owl", [head, body, wing, mirror(wing), leg("leg_r", -1.2), leg("leg_l", 1.2)],
+          {"feather": fur((120, 90, 60)), "dark": fur((80, 58, 40)), "chest": spotted((215, 200, 170, 255), (120, 90, 60, 255), 0.2),
+           "talon": solid((210, 170, 60))},
+          legend={"E": (250, 180, 40, 255), "B": (60, 50, 40, 255)}, scale=1.0, shadow=0.3, seed=74)
+
+
 def giant_wolf():
     """Lobo gigante: montura rápida de las taigas, con melena clara."""
     face = ["......", ".E..E.", "......"]
@@ -646,6 +695,10 @@ def main():
     giant_wolf()
     void_beetle()
     griffin()
+    void_sorcerer("archmage", 1.3, robe=(26, 42, 110), trim=(240, 208, 96))
+    corrupted_golem()
+    fire_fox()
+    owl()
     print("Modelos generados en", os.path.abspath(RIG_DIR))
 
 

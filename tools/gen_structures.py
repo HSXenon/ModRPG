@@ -111,8 +111,8 @@ class Template:
         write_nbt(os.path.join(DATA, "structure", name + ".nbt"), root)
 
 
-def chest(loot, facing="north"):
-    return ("minecraft:chest", {"facing": facing, "type": "single", "waterlogged": "false"},
+def chest(loot, facing="north", water=False):
+    return ("minecraft:chest", {"facing": facing, "type": "single", "waterlogged": str(water).lower()},
             {"id": "minecraft:chest", "LootTable": loot})
 
 
@@ -523,6 +523,124 @@ def dungeon():
     t.save("dungeon")
 
 
+def wizard_tower():
+    """Torre del mago: 5 pisos con biblioteca y escalera; arriba, el altar del archimago (sala de 13x13)."""
+    rng = random.Random(88)
+    S, FLOORS, FH = 15, 5, 7
+    H = FLOORS * FH + 9
+    t = Template((S, H, S))
+    wall = lambda: rng.choice(["minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:cracked_stone_bricks"])
+    corner = lambda x, z: (x in (0, S - 1)) and (z in (0, S - 1))
+    for y in range(FLOORS * FH + 1):
+        for x in range(S):
+            for z in range(S):
+                if corner(x, z):
+                    continue
+                edge = x in (0, S - 1) or z in (0, S - 1) or (x in (1, S - 2) and z in (1, S - 2))
+                floor = y % FH == 0
+                t.set((x, y, z), wall() if edge else ("minecraft:dark_oak_planks" if floor and y else "minecraft:polished_andesite" if floor else AIR))
+    for f in range(FLOORS):
+        y0 = f * FH
+        for x, z in ((7, 0), (0, 7), (S - 1, 7)):                           # ventanas
+            t.set((x, y0 + 3, z), "minecraft:blue_stained_glass_pane" if x == 7 else "minecraft:blue_stained_glass")
+        if f < FLOORS - 1:                                                  # escalera de mano en la esquina
+            for y in range(y0 + 1, y0 + FH + 1):
+                t.set((2, y, S - 2), "minecraft:ladder", {"facing": "north", "waterlogged": "false"})
+        t.set((7, y0 + 5, 7), "minecraft:lantern", {"hanging": "true", "waterlogged": "false"})
+        if 0 < f < FLOORS - 1:                                              # pisos intermedios: biblioteca, cofres, guardianes
+            for x in range(3, 12):
+                if x != 7:
+                    t.fill((x, y0 + 1, 2), (x, y0 + 3, 2), "minecraft:bookshelf")
+            put(t, (11, y0 + 1, 11), chest("mimod:chests/wizard_tower", "west"))
+            t.set((7, y0 + 1, 10), "minecraft:enchanting_table" if f == 1 else "minecraft:lectern", {"facing": "north", "has_book": "false", "powered": "false"} if f != 1 else None)
+            put(t, (4, y0 + 1, 7), spawner("mimod:void_sorcerer" if f == 2 else "minecraft:witch"))
+    t.fill((7, 1, 0), (7, 3, 0), AIR)                                       # puerta
+    t.fill((6, 1, 0), (6, 3, 0), wall())
+    top = (FLOORS - 1) * FH
+    t.fill((1, top + 1, 1), (S - 2, top + FH - 1, S - 2), AIR)
+    for x, z in ((1, 1), (S - 2, 1), (1, S - 2), (S - 2, S - 2)):
+        t.fill((x, top + 1, z), (x, top + FH - 1, z), "minecraft:chiseled_stone_bricks")
+    t.set((7, top + 1, 7), "mimod:mage_altar")
+    t.set((7, top, 7), "minecraft:gold_block")
+    # tejado cónico azul
+    roof = FLOORS * FH
+    for i in range(9):
+        a, b = i, S - 1 - i
+        if a > b:
+            break
+        for x in range(a, b + 1):
+            for z in range(a, b + 1):
+                if x in (a, b) or z in (a, b):
+                    t.set((x, roof + i, z), "minecraft:blue_terracotta" if i % 2 else "minecraft:light_blue_terracotta")
+    t.set((7, roof + 8, 7), "minecraft:end_rod", {"facing": "up"})
+    t.save("wizard_tower")
+
+
+VOID_WOOD = ("mimod:void_planks", "mimod:void_log")
+
+
+def void_shipwreck():
+    """Barco hundido del vacío: casco roto de madera del vacío con mástil y 3 cofres anegados (el interior se queda con agua)."""
+    rng = random.Random(91)
+    W, H, L = 9, 12, 23
+    t = Template((W, H, L))
+    c = W // 2
+    for z in range(L):
+        half = 4 if 3 < z < L - 4 else (3 if 1 < z < L - 2 else 2)
+        for x in range(c - half, c + half + 1):
+            if rng.random() < 0.1:
+                continue                                                    # agujeros del casco
+            t.set((x, 0, z), "mimod:void_planks")
+            if x in (c - half, c + half) or z in (0, L - 1):
+                for y in range(1, 4 if z < L - 5 else 6):
+                    if rng.random() > 0.12:
+                        t.set((x, y, z), "mimod:void_planks")
+        if z % 4 == 2:
+            t.set((c, 0, z), "mimod:void_log", {"axis": "z"})
+    t.fill((c - 3, 5, L - 5), (c + 3, 5, L - 2), "mimod:void_planks")    # popa con cubierta
+    for y in range(1, 11):
+        t.set((c, y, 8), "mimod:void_log", {"axis": "y"})                  # mástil
+    t.fill((c - 3, 8, 8), (c + 3, 8, 8), "mimod:void_log", {"axis": "x"})
+    t.fill((c - 3, 9, 9), (c + 2, 10, 9), "minecraft:purple_wool")        # vela rota
+    put(t, (c, 1, 3), chest("mimod:chests/void_shipwreck", "south", water=True))
+    put(t, (c - 2, 1, L - 4), chest("mimod:chests/void_shipwreck", "north", water=True))
+    put(t, (c + 2, 1, L - 4), chest("mimod:chests/void_shipwreck", "north", water=True))
+    t.set((c, 1, 12), "minecraft:sea_lantern")
+    t.set((c, 6, L - 3), "minecraft:sea_lantern")
+    t.save("void_shipwreck")
+
+
+def sunken_temple():
+    """Templo submarino: pirámide escalonada de prismarina oscura y piedra del vacío, con sala central y 4 cofres anegados."""
+    rng = random.Random(93)
+    S, H = 21, 13
+    t = Template((S, H, S))
+    c = S // 2
+    stone = lambda: rng.choice(["minecraft:dark_prismarine", "minecraft:dark_prismarine", "minecraft:prismarine_bricks", BRICKS])
+    for level in range(6):
+        a, b = level * 2, S - 1 - level * 2
+        for y in (level * 2, level * 2 + 1):
+            for x in range(a, b + 1):
+                for z in range(a, b + 1):
+                    inner = a + 2 <= x <= b - 2 and a + 2 <= z <= b - 2
+                    if x in (a, b) or z in (a, b) or y == 0 or (y == level * 2 + 1 and not inner):
+                        t.set((x, y, z), stone())
+    t.fill((c - 1, 1, 0), (c + 1, 3, 4), AIR)                              # entrada (queda con agua al no fijar bloques)
+    for x in (c - 1, c, c + 1):
+        for y in (1, 2, 3):
+            for z in range(0, 5):
+                t.blocks.pop((x, y, z), None)
+    for x, z in ((4, 4), (S - 5, 4), (4, S - 5), (S - 5, S - 5)):
+        t.fill((x, 1, z), (x, 4, z), "minecraft:prismarine_bricks")
+        t.set((x, 5, z), "minecraft:sea_lantern")
+    t.fill((c - 1, 0, c - 1), (c + 1, 0, c + 1), "minecraft:gold_block")
+    t.set((c, 1, c), "minecraft:conduit", {"waterlogged": "true"})
+    for x, z, f in ((c - 3, c, "east"), (c + 3, c, "west"), (c, c - 3, "south"), (c, c + 3, "north")):
+        put(t, (x, 1, z), chest("mimod:chests/sunken_temple", f, water=True))
+    t.set((c, H - 1, c), "minecraft:sea_lantern")
+    t.save("sunken_temple")
+
+
 # ------------------------------------------------------------------------------------------- worldgen
 def write_json(rel, obj):
     path = os.path.join(DATA, rel)
@@ -537,7 +655,8 @@ OVERWORLD_BIOMES = ["#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:i
                     "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:snowy_plains"]
 
 
-def register(name, adaptation, spacing, separation, salt, spawns, biomes=VOID_BIOMES, height=None, step="surface_structures"):
+def register(name, adaptation, spacing, separation, salt, spawns, biomes=VOID_BIOMES, height=None, step="surface_structures",
+             heightmap="WORLD_SURFACE_WG"):
     """height=None: sobre la superficie; un número: altura fija (flotante o enterrada)."""
     write_json(f"worldgen/template_pool/{name}/start.json", {
         "fallback": "minecraft:empty",
@@ -556,7 +675,7 @@ def register(name, adaptation, spacing, separation, salt, spawns, biomes=VOID_BI
         "max_distance_from_center": 80,
         "use_expansion_hack": False}
     if height is None:
-        structure["project_start_to_heightmap"] = "WORLD_SURFACE_WG"
+        structure["project_start_to_heightmap"] = heightmap
     write_json(f"worldgen/structure/{name}.json", structure)
     write_json(f"worldgen/structure_set/{name}.json", {
         "structures": [{"structure": f"mimod:{name}", "weight": 1}],
@@ -571,7 +690,11 @@ def loot(name, rolls, entries):
     for e in entries:
         item, weight, lo, hi = e[:4]
         functions = [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}] if hi > 1 else []
-        if len(e) > 4 and e[4]:
+        if len(e) > 4 and e[4] == "levels":
+            functions.append({"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 30, "max": 39}})
+        elif len(e) > 4 and e[4] == "treasure":
+            functions.append({"function": "minecraft:enchant_randomly", "options": "#minecraft:treasure"})
+        elif len(e) > 4 and e[4]:
             functions.append({"function": "minecraft:enchant_randomly"})
         entry = {"type": "minecraft:item", "name": item, "weight": weight}
         if functions:
@@ -608,6 +731,22 @@ def write_loot():
                                      ("mimod:night_totem", 3, 1, 1), ("minecraft:totem_of_undying", 2, 1, 1), ("minecraft:diamond", 8, 2, 5),
                                      ("minecraft:enchanted_book", 6, 1, 1, True), ("minecraft:disc_fragment_5", 4, 1, 3)])
 
+    books = [("minecraft:book", 14, 1, 1, "levels"), ("minecraft:book", 6, 1, 1, "treasure")]
+    loot("wizard_tower", (4, 7), books + [("minecraft:book", 10, 2, 5), ("minecraft:lapis_lazuli", 14, 4, 12),
+                                          ("minecraft:experience_bottle", 12, 3, 8), ("minecraft:amethyst_shard", 8, 2, 6),
+                                          ("minecraft:potion", 6, 1, 1), ("mimod:refining_crystal", 4, 1, 1), ("minecraft:ender_pearl", 6, 1, 3)])
+    loot("mage_altar", (6, 9), books + [("minecraft:book", 16, 1, 1, "levels"), ("mimod:refining_crystal", 8, 1, 2), ("minecraft:diamond", 8, 2, 5),
+                                        ("minecraft:totem_of_undying", 3, 1, 1), ("minecraft:enchanted_golden_apple", 1, 1, 1),
+                                        ("minecraft:experience_bottle", 10, 6, 16), ("mimod:totem_core", 4, 1, 2)])
+    loot("void_shipwreck", (4, 8), [("mimod:void_shard", 18, 2, 6), ("minecraft:emerald", 12, 2, 6), ("minecraft:gold_ingot", 12, 2, 6),
+                                    ("minecraft:prismarine_crystals", 10, 2, 6), ("minecraft:nautilus_shell", 5, 1, 2), ("mimod:umbrite", 5, 1, 2),
+                                    ("minecraft:map", 6, 1, 1), ("minecraft:diamond", 5, 1, 2), ("minecraft:trident", 1, 1, 1, True),
+                                    ("minecraft:book", 4, 1, 1, "treasure")])
+    loot("sunken_temple", (5, 9), [("minecraft:heart_of_the_sea", 2, 1, 1), ("minecraft:prismarine_shard", 14, 3, 8), ("minecraft:sponge", 6, 1, 3),
+                                   ("minecraft:gold_block", 6, 1, 2), ("minecraft:diamond", 8, 2, 4), ("mimod:resonite", 5, 1, 2),
+                                   ("minecraft:trident", 2, 1, 1, True), ("minecraft:book", 6, 1, 1, "treasure"), ("mimod:refining_crystal", 4, 1, 1),
+                                   ("minecraft:enchanted_golden_apple", 1, 1, 1), ("minecraft:totem_of_undying", 2, 1, 1)])
+
 
 if __name__ == "__main__":
     void_ruins()
@@ -626,6 +765,13 @@ if __name__ == "__main__":
              ["#minecraft:is_forest", "#minecraft:is_taiga"])
     dungeon()
     register("dungeon", "beard_box", 32, 12, 51023850, [], OVERWORLD_BIOMES + ["minecraft:desert", "#minecraft:is_jungle"])
+    wizard_tower()
+    void_shipwreck()
+    sunken_temple()
+    register("wizard_tower", "beard_box", 40, 16, 51023851, [("minecraft:witch", 60, 1, 2), ("mimod:void_sorcerer", 40, 1, 1)],
+             OVERWORLD_BIOMES + ["#minecraft:is_mountain"])
+    register("void_shipwreck", "none", 28, 10, 51023852, [("minecraft:drowned", 100, 1, 3)], ["#minecraft:is_ocean"], heightmap="OCEAN_FLOOR_WG")
+    register("sunken_temple", "none", 40, 16, 51023853, [("void_guardian", 100, 2, 4)], ["#minecraft:is_deep_ocean"], heightmap="OCEAN_FLOOR_WG")
     # dimensiones
     void_fortress()
     dragon_citadel()

@@ -38,7 +38,7 @@ public final class WorldEvents {
 
     public enum Type {
         BLOOD_MOON("sangre", Formatting.DARK_RED), METEOR_SHOWER("meteoros", Formatting.GOLD), VOID_INVASION("invasion", Formatting.DARK_PURPLE),
-        VILLAGE_SIEGE("asedio", Formatting.DARK_PURPLE);
+        VILLAGE_SIEGE("asedio", Formatting.DARK_PURPLE), ECLIPSE("eclipse", Formatting.DARK_GRAY);
 
         public final String command;
         public final Formatting color;
@@ -61,10 +61,11 @@ public final class WorldEvents {
         return active;
     }
 
-    /** Elige el evento de esta noche (o ninguno): 10 % sangre, 10 % meteoritos, 8 % invasión, 6 % asedio. */
+    /** Elige el evento de esta noche (o ninguno): 10 % sangre, 10 % meteoritos, 8 % invasión, 6 % asedio, 2 % eclipse. */
     public static Type roll(Random random) {
         float r = random.nextFloat();
-        return r < 0.10F ? Type.BLOOD_MOON : r < 0.20F ? Type.METEOR_SHOWER : r < 0.28F ? Type.VOID_INVASION : r < 0.34F ? Type.VILLAGE_SIEGE : null;
+        return r < 0.10F ? Type.BLOOD_MOON : r < 0.20F ? Type.METEOR_SHOWER : r < 0.28F ? Type.VOID_INVASION : r < 0.34F ? Type.VILLAGE_SIEGE
+                : r < 0.36F ? Type.ECLIPSE : null;
     }
 
     public static void start(MinecraftServer server, Type type) {
@@ -73,6 +74,14 @@ public final class WorldEvents {
             ServerWorld world = server.getOverworld();
             world.getPlayers(p -> !p.isSpectator() && world.isNearOccupiedPointOfInterest(p.getBlockPos(), 2)).stream()
                     .findFirst().ifPresent(p -> VillageSiege.start(world, p.getBlockPos()));
+            return;
+        }
+        if (type == Type.ECLIPSE) {
+            ServerWorld world = server.getOverworld();
+            var players = world.getPlayers(p -> !p.isSpectator());
+            if (players.isEmpty()) return;
+            server.getPlayerManager().broadcast(Text.translatable("event.mimod.eclipse.start").formatted(type.color, Formatting.BOLD), false);
+            eclipse(world, players.get(world.random.nextInt(players.size())).getBlockPos());
             return;
         }
         active = type;
@@ -114,7 +123,10 @@ public final class WorldEvents {
             var root = literal("evento").requires(source -> source.hasPermissionLevel(2));
             for (Type type : Type.values()) root.then(literal(type.command).executes(c -> {
                 if (type == Type.VILLAGE_SIEGE) VillageSiege.start(c.getSource().getWorld(), BlockPos.ofFloored(c.getSource().getPosition()));
-                else start(c.getSource().getServer(), type);
+                else if (type == Type.ECLIPSE) {
+                    c.getSource().getServer().getPlayerManager().broadcast(Text.translatable("event.mimod.eclipse.start").formatted(type.color, Formatting.BOLD), false);
+                    eclipse(c.getSource().getWorld(), BlockPos.ofFloored(c.getSource().getPosition()));
+                } else start(c.getSource().getServer(), type);
                 return 1;
             }));
             dispatcher.register(root.then(literal("fin").executes(c -> {
@@ -145,6 +157,21 @@ public final class WorldEvents {
                 new ItemStack(METEOR_DROPS.get(world.random.nextInt(METEOR_DROPS.size()))));
         world.spawnEntity(drop);
         return drop;
+    }
+
+    /** Eclipse: todos los jefes aparecen debilitados (mitad de vida, menos daño) a 24-32 bloques. Devuelve los jefes. */
+    public static List<MobEntity> eclipse(ServerWorld world, BlockPos center) {
+        List<MobEntity> bosses = new java.util.ArrayList<>();
+        for (EntityType<? extends MobEntity> type : ModEntities.BOSSES) {
+            BlockPos at = around(world, center, 24, 32);
+            MobEntity boss = type.spawn(world, at, SpawnReason.EVENT);
+            if (boss == null) continue;
+            com.mimod.entity.BossBarSupport.weaken(boss);
+            boss.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 600, 0));
+            bosses.add(boss);
+        }
+        world.playSound(null, center, net.minecraft.sound.SoundEvents.ENTITY_WITHER_SPAWN, net.minecraft.sound.SoundCategory.HOSTILE, 1F, 0.6F);
+        return bosses;
     }
 
     /** Invasión: aparecen 1-2 enemigos del vacío cerca del jugador (máximo 6 a la vez). Devuelve cuántos. */

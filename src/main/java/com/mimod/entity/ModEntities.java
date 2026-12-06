@@ -156,6 +156,13 @@ public final class ModEntities {
     public static final EntityType<VoidLordEntity> VOID_LORD = register("void_lord",
             EntityType.Builder.create(VoidLordEntity::new, SpawnGroup.MONSTER)
                     .dimensions(1.0F, 3.3F).eyeHeight(2.9F).maxTrackingRange(16), 0x0A0412, 0x6EEBFA);
+    public static final EntityType<ArchmageEntity> ARCHMAGE = register("archmage",
+            EntityType.Builder.create(ArchmageEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.8F, 2.6F).eyeHeight(2.3F).maxTrackingRange(16), 0x1A2A6E, 0xF0D060);
+    /** Jefes que salen debilitados en las mazmorras y en el eclipse. */
+    public static final EntityType<VoidGuardianEntity> VOID_GUARDIAN = register("void_guardian",
+            EntityType.Builder.create(VoidGuardianEntity::new, SpawnGroup.MONSTER).dimensions(0.85F, 0.85F).maxTrackingRange(8), 0x2A1048, 0x6EEBFA);
+    public static final List<EntityType<? extends net.minecraft.entity.mob.MobEntity>> BOSSES = List.of(VOID_TITAN, CYCLOPS_KING, SCULK_QUEEN, VOID_LORD, ARCHMAGE);
     // ---------------------------------------------------------------- mascota (sin huevo de aparición: sale del huevo de dragón)
     public static final EntityType<DragonPetEntity> DRAGON_PET = Registry.register(Registries.ENTITY_TYPE, Identifier.of(DragonRealmMod.MOD_ID, "dragon_pet"),
             EntityType.Builder.create(DragonPetEntity::new, SpawnGroup.CREATURE).dimensions(2.4F, 1.6F).eyeHeight(1.2F)
@@ -281,6 +288,10 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(DRAGON_PET, DragonPetEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(SCULK_QUEEN, SculkMonsterEntity.createAttributes(450.0, 15.0, 0.27, 10.0, 1.0));
         FabricDefaultAttributeRegistry.register(VOID_LORD, VoidLordEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ARCHMAGE, ArchmageEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(VOID_GUARDIAN, VoidGuardianEntity.createAttributes());
+        net.minecraft.entity.SpawnRestriction.register(VOID_GUARDIAN, net.minecraft.entity.SpawnLocationTypes.IN_WATER,
+                net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, net.minecraft.entity.mob.GuardianEntity::canSpawn);
         monsterSpawn(CYCLOPS);
         BiomeModifications.addSpawn(everyDimension, SpawnGroup.MONSTER, CYCLOPS, 3, 1, 1);
         // Mini monstruos: la mitad de tamaño y de vida, más rápidos.

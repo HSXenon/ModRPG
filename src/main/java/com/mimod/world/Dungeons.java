@@ -61,14 +61,26 @@ public final class Dungeons {
     public static final List<List<EntityType<? extends MobEntity>>> WAVES = List.of(
             List.of(EntityType.ZOMBIE, EntityType.ZOMBIE, EntityType.ZOMBIE, EntityType.SKELETON, EntityType.SKELETON),
             List.of(EntityType.SPIDER, EntityType.SPIDER, ModEntities.MINI_SKELETON, ModEntities.MINI_SKELETON, ModEntities.MINI_CREEPER),
-            List.of(ModEntities.CYCLOPS, EntityType.ZOMBIE, EntityType.ZOMBIE, EntityType.WITCH));
+            List.of(ModEntities.CYCLOPS, EntityType.ZOMBIE, EntityType.ZOMBIE, EntityType.WITCH),
+            List.of(EntityType.VINDICATOR, EntityType.VINDICATOR, EntityType.SKELETON, EntityType.SKELETON, ModEntities.MINI_ENDERMAN),
+            List.of(ModEntities.CYCLOPS, EntityType.WITHER_SKELETON, EntityType.WITHER_SKELETON, EntityType.BLAZE, EntityType.EVOKER));
+    /** Oleadas de la mazmorra: las 5 de arriba y la sexta, un jefe al azar debilitado. */
+    public static final int TOTAL_WAVES = WAVES.size() + 1;
     private static final int[][] SPOTS = {{5, 5}, {-5, 5}, {5, -5}, {-5, -5}, {0, 5}, {0, -5}, {5, 0}, {-5, 0}};
 
-    public static final CoreBlock CORE = Registry.register(Registries.BLOCK, id("dungeon_core"), new CoreBlock(
-            AbstractBlock.Settings.create().mapColor(MapColor.BLACK).strength(-1F, 3600000F).sounds(BlockSoundGroup.STONE).luminance(s -> 7).dropsNothing()));
+    public static final CoreBlock CORE = Registry.register(Registries.BLOCK, id("dungeon_core"), new CoreBlock(coreSettings(),
+            WAVES, ModEntities.BOSSES, true, LOOT));
     public static final Item CORE_ITEM = Registry.register(Registries.ITEM, id("dungeon_core"), new BlockItem(CORE, new Item.Settings()));
+    /** Altar del Archimago (lo alto de la Torre del mago): al acercarte aparece el jefe; vencido, se vuelve un cofre. */
+    public static final CoreBlock MAGE_ALTAR = Registry.register(Registries.BLOCK, id("mage_altar"), new CoreBlock(coreSettings(),
+            List.of(), List.of(ModEntities.ARCHMAGE), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/mage_altar"))));
+    public static final Item MAGE_ALTAR_ITEM = Registry.register(Registries.ITEM, id("mage_altar"), new BlockItem(MAGE_ALTAR, new Item.Settings()));
     public static final BlockEntityType<CoreEntity> CORE_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("dungeon_core"),
-            BlockEntityType.Builder.create(CoreEntity::new, CORE).build());
+            BlockEntityType.Builder.create(CoreEntity::new, CORE, MAGE_ALTAR).build());
+
+    private static AbstractBlock.Settings coreSettings() {
+        return AbstractBlock.Settings.create().mapColor(MapColor.BLACK).strength(-1F, 3600000F).sounds(BlockSoundGroup.STONE).luminance(s -> 7).dropsNothing();
+    }
     public static final Item EXPLORER_COMPASS = Registry.register(Registries.ITEM, id("explorer_compass"),
             new ExplorerCompass(new Item.Settings().maxCount(1)));
 
@@ -79,13 +91,28 @@ public final class Dungeons {
     public static void init() {}
 
     public static class CoreBlock extends BlockWithEntity {
-        public CoreBlock(Settings settings) {
+        final List<List<EntityType<? extends MobEntity>>> waves;
+        final List<EntityType<? extends MobEntity>> bosses;
+        final boolean weakenBoss;
+        final RegistryKey<LootTable> loot;
+
+        public CoreBlock(Settings settings, List<List<EntityType<? extends MobEntity>>> waves, List<EntityType<? extends MobEntity>> bosses,
+                         boolean weakenBoss, RegistryKey<LootTable> loot) {
             super(settings);
+            this.waves = waves;
+            this.bosses = bosses;
+            this.weakenBoss = weakenBoss;
+            this.loot = loot;
+        }
+
+        /** Oleadas en total (las normales y la del jefe). */
+        public int totalWaves() {
+            return waves.size() + (bosses.isEmpty() ? 0 : 1);
         }
 
         @Override
         protected MapCodec<? extends BlockWithEntity> getCodec() {
-            return createCodec(CoreBlock::new);
+            return createCodec(settings -> new CoreBlock(settings, waves, bosses, weakenBoss, loot));
         }
 
         @Override
@@ -105,7 +132,7 @@ public final class Dungeons {
     }
 
     public static class CoreEntity extends BlockEntity {
-        /** 0: esperando; 1..3: oleada en curso. */
+        /** 0: esperando; 1..n: oleada en curso. */
         private int wave;
 
         public CoreEntity(BlockPos pos, BlockState state) {
@@ -137,7 +164,7 @@ public final class Dungeons {
                 core.wave = 0;
                 core.markDirty();
             } else if (core.alive(world).isEmpty()) {
-                if (core.wave < WAVES.size()) core.startWave(server, core.wave + 1);
+                if (core.wave < core.block().totalWaves()) core.startWave(server, core.wave + 1);
                 else core.finish(server);
             }
         }
@@ -145,16 +172,26 @@ public final class Dungeons {
         private void startWave(ServerWorld world, int number) {
             wave = number;
             markDirty();
-            Waves.spawn(world, WAVES.get(number - 1), i -> pos.add(SPOTS[i % SPOTS.length][0], 0, SPOTS[i % SPOTS.length][1]), tag());
+            CoreBlock block = block();
+            boolean boss = number > block.waves.size();
+            var types = boss ? List.<EntityType<? extends MobEntity>>of(block.bosses.get(world.random.nextInt(block.bosses.size()))) : block.waves.get(number - 1);
+            var spawned = Waves.spawn(world, types, i -> pos.add(SPOTS[i % SPOTS.length][0], 0, SPOTS[i % SPOTS.length][1]), tag());
+            if (boss && block.weakenBoss) spawned.forEach(com.mimod.entity.BossBarSupport::weaken);
             world.playSound(null, pos, SoundEvents.EVENT_RAID_HORN.value(), SoundCategory.HOSTILE, 1.5F, 1F);
-            tell(world, Text.translatable("dungeon.mimod.wave", number, WAVES.size()).formatted(Formatting.RED));
+            tell(world, boss ? Text.translatable("dungeon.mimod.boss", types.get(0).getName()).formatted(Formatting.DARK_RED, Formatting.BOLD)
+                    : Text.translatable("dungeon.mimod.wave", number, block.totalWaves()).formatted(Formatting.RED));
+        }
+
+        CoreBlock block() {
+            return (CoreBlock) getCachedState().getBlock();
         }
 
         private void finish(ServerWorld world) {
             BlockPos at = pos;
+            RegistryKey<LootTable> loot = block().loot;
             tell(world, Text.translatable("dungeon.mimod.cleared").formatted(Formatting.GOLD));
             world.setBlockState(at, Blocks.CHEST.getDefaultState());
-            LootableInventory.setLootTable(world, world.random, at, LOOT);
+            LootableInventory.setLootTable(world, world.random, at, loot);
             ExperienceOrbEntity.spawn(world, at.up().toCenterPos(), 60);
             world.playSound(null, at, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 1F, 1F);
         }

@@ -1,0 +1,40 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "translate": "advancements.mimod.archmage.title"
+    },
+    "description": {
+      "translate": "advancements.mimod.archmage.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "k": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:archmage"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "mimod:wizard_tower",
+  "rewards": {
+    "experience": 300,
+    "loot": [
+      "mimod:advancement/archmage"
+    ]
+  }
+}

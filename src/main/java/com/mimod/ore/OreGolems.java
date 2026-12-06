@@ -24,6 +24,8 @@ public final class OreGolems {
     public static final Map<OreKind, EntityType<OreGolemEntity>> TYPES = new EnumMap<>(OreKind.class);
     public static final Map<EntityType<?>, OreKind> ORE_OF = new HashMap<>();
     private static final Map<OreKind, BlockPattern> PATTERNS = new EnumMap<>(OreKind.class);
+    public static final EntityType<CorruptedGolemEntity> CORRUPTED = ModEntities.register("corrupted_golem",
+            EntityType.Builder.create(CorruptedGolemEntity::new, SpawnGroup.MONSTER).dimensions(1.4F, 2.7F).maxTrackingRange(10), 0x2A1A3A, 0xB050FF);
 
     static {
         for (OreKind ore : OreKind.values()) {
@@ -42,6 +44,12 @@ public final class OreGolems {
     }
 
     public static void init() {
+        FabricDefaultAttributeRegistry.register(CORRUPTED, CorruptedGolemEntity.createAttributes());
+        net.minecraft.entity.SpawnRestriction.register(CORRUPTED, net.minecraft.entity.SpawnLocationTypes.ON_GROUND,
+                net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (t, world, reason, pos, random) -> pos.getY() < 30
+                        && !world.isSkyVisible(pos) && net.minecraft.entity.mob.HostileEntity.canSpawnInDark(t, world, reason, pos, random));
+        net.fabricmc.fabric.api.biome.v1.BiomeModifications.addSpawn(net.fabricmc.fabric.api.biome.v1.BiomeSelectors.foundInOverworld(),
+                SpawnGroup.MONSTER, CORRUPTED, 3, 1, 1);
         TYPES.forEach((ore, type) -> FabricDefaultAttributeRegistry.register(type, IronGolemEntity.createIronGolemAttributes()
                 .add(EntityAttributes.GENERIC_MAX_HEALTH, ore.health).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, ore.damage)
                 .add(EntityAttributes.GENERIC_ARMOR, ore.armor).add(EntityAttributes.GENERIC_MOVEMENT_SPEED, ore.speed)));
@@ -60,6 +68,9 @@ public final class OreGolems {
             golem.setPlayerCreated(true);
             golem.refreshPositionAndAngles(at.getX() + 0.5, at.getY() + 0.05, at.getZ() + 0.5, 0.0F, 0.0F);
             world.spawnEntity(golem);
+            for (var player : world.getNonSpectatingEntities(net.minecraft.server.network.ServerPlayerEntity.class, golem.getBoundingBox().expand(5))) {
+                net.minecraft.advancement.criterion.Criteria.SUMMONED_ENTITY.trigger(player, golem);
+            }
             CarvedPumpkinBlock.updatePatternBlocks(world, result);
             return golem;
         }

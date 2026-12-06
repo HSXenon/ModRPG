@@ -1,0 +1,42 @@
+{
+  "display": {
+    "icon": {
+      "id": "mimod:explorer_compass"
+    },
+    "title": {
+      "translate": "advancements.mimod.dungeon.title"
+    },
+    "description": {
+      "translate": "advancements.mimod.dungeon.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "s": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "mimod:dungeon"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "mimod:root",
+  "rewards": {
+    "experience": 30,
+    "loot": [
+      "mimod:advancement/dungeon"
+    ]
+  }
+}

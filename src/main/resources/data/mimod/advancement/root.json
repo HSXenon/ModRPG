@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "mimod:dragon_sword"
+    },
+    "title": {
+      "translate": "advancements.mimod.root.title"
+    },
+    "description": {
+      "translate": "advancements.mimod.root.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "background": "minecraft:textures/gui/advancements/backgrounds/end.png"
+  },
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

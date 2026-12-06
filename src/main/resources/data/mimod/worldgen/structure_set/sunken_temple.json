@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "mimod:sunken_temple",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 40,
+    "separation": 16,
+    "salt": 51023853
+  }
+}

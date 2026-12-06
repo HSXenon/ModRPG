@@ -29,6 +29,20 @@ public class BossBarSupport {
         return entity.getCommandTags().contains(PHASE_TWO);
     }
 
+    public static final String WEAKENED = "mimod_weakened";
+
+    /** Jefe debilitado (mazmorras y eclipse): mitad de vida y 40 % menos de daño. */
+    public static void weaken(LivingEntity boss) {
+        if (!boss.addCommandTag(WEAKENED)) return;
+        var id = net.minecraft.util.Identifier.of(com.mimod.DragonRealmMod.MOD_ID, "weakened");
+        var op = net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
+        var health = boss.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH);
+        if (health != null) health.addPersistentModifier(new net.minecraft.entity.attribute.EntityAttributeModifier(id, -0.5, op));
+        var damage = boss.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE);
+        if (damage != null) damage.addPersistentModifier(new net.minecraft.entity.attribute.EntityAttributeModifier(id, -0.4, op));
+        boss.setHealth(boss.getMaxHealth());
+    }
+
     /** Aparece {@code count} criaturas alrededor del jefe. */
     public static void summon(net.minecraft.server.world.ServerWorld world, LivingEntity boss, net.minecraft.entity.EntityType<?> type, int count) {
         for (int i = 0; i < count; i++) {

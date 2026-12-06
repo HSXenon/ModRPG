@@ -962,6 +962,7 @@ public class ModGameTests implements FabricGameTest {
                 case GIANT_WOLF -> net.minecraft.item.Items.BEEF;
                 case VOID_BEETLE -> net.minecraft.item.Items.CHORUS_FRUIT;
                 case GRIFFIN -> net.minecraft.item.Items.RABBIT;
+                default -> net.minecraft.item.Items.SWEET_BERRIES;
             }, 64);
             player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, food);
             for (int i = 0; i < 40 && !mount.isTamed(); i++) mount.interactMob(player, net.minecraft.util.Hand.MAIN_HAND);
@@ -1124,6 +1125,114 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 400)
+    public void mageAltarSummonsTheArchmageAndBecomesAChest(TestContext ctx) {
+        BlockPos rel = new BlockPos(2, 1, 2);
+        ctx.setBlockState(rel, com.mimod.world.Dungeons.MAGE_ALTAR);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        boolean[] sawMage = {false};
+        ctx.runAtEveryTick(() -> {
+            if (ctx.getBlockEntity(rel) instanceof com.mimod.world.Dungeons.CoreEntity core) {
+                var alive = core.alive(ctx.getWorld());
+                if (alive.stream().anyMatch(e -> e.getType() == ModEntities.ARCHMAGE && !e.getCommandTags().contains(com.mimod.entity.BossBarSupport.WEAKENED))) {
+                    sawMage[0] = true;
+                }
+                alive.forEach(LivingEntity::kill);
+                return;
+            }
+            ctx.assertTrue(sawMage[0], "El altar no invocó al archimago (sin debilitar)");
+            ctx.assertTrue(ctx.getBlockEntity(rel) instanceof net.minecraft.block.entity.ChestBlockEntity chest && chest.getLootTable() != null,
+                    "El altar no se convirtió en cofre con botín");
+            for (String name : List.of("wizard_tower", "void_shipwreck", "sunken_temple")) {
+                ctx.assertTrue(ctx.getWorld().getStructureTemplateManager().getTemplate(Identifier.of("mimod", name)).isPresent(), "Falta la plantilla " + name);
+            }
+            removePlayer(ctx, player);
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void eclipseSummonsEveryBossWeakened(TestContext ctx) {
+        var bosses = com.mimod.world.WorldEvents.eclipse(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(2, 2, 2)));
+        ctx.assertTrue(bosses.size() == ModEntities.BOSSES.size(), "El eclipse no trajo a todos los jefes: " + bosses.size());
+        for (var boss : bosses) {
+            double base = boss.getAttributeBaseValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH);
+            ctx.assertTrue(Math.abs(boss.getMaxHealth() - base / 2) < 0.01 && boss.getHealth() == boss.getMaxHealth()
+                    && boss.getCommandTags().contains(com.mimod.entity.BossBarSupport.WEAKENED), "Jefe sin debilitar: " + boss.getType());
+            boss.discard();
+        }
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void firefoxBurnsAndOwlWarnsOfMonsters(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var pig = ctx.spawnEntity(EntityType.PIG, 1, 2, 1);
+        var fox = ctx.spawnEntity(com.mimod.entity.Mounts.FIRE_FOX, 3, 2, 3);
+        ctx.assertTrue(!fox.kind().rideable() && fox.isFireImmune(), "El zorro de fuego no es mascota inmune al fuego");
+        ctx.assertTrue(fox.tryAttack(pig) && pig.isOnFire(), "El zorro de fuego no quema");
+        var owl = ctx.spawnEntity(com.mimod.entity.Mounts.OWL, 3, 2, 1);
+        owl.setOwner(player);
+        var zombie = ctx.spawnEntity(EntityType.ZOMBIE, 1, 2, 3);
+        ctx.assertTrue(owl.warn(player) >= 1 && zombie.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.GLOWING), "El búho no avisa");
+        List.of(pig, fox, owl, zombie).forEach(net.minecraft.entity.Entity::discard);
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void corruptedGolemWithersAndDropsOreBlocks(TestContext ctx) {
+        var golem = ctx.spawnEntity(com.mimod.ore.OreGolems.CORRUPTED, 2, 2, 2);
+        golem.setOre(com.mimod.ore.OreKind.DIAMOND);
+        ctx.assertTrue(golem.getName().getString().contains("Diamond") && golem.texture().getPath().endsWith("corrupted_golem_diamond.png"),
+                "Nombre o textura mal: " + golem.getName().getString());
+        var pig = ctx.spawnEntity(EntityType.PIG, 1, 2, 1);
+        ctx.assertTrue(golem.tryAttack(pig) && pig.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.WITHER), "El gólem corrupto no marchita");
+        pig.discard();
+        golem.kill();
+        int blocks = ctx.getWorld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new Box(ctx.getAbsolutePos(BlockPos.ORIGIN)).expand(8),
+                e -> e.getStack().isOf(net.minecraft.item.Items.DIAMOND_BLOCK)).stream().mapToInt(e -> e.getStack().getCount()).sum();
+        ctx.assertTrue(blocks >= 2 && blocks <= 4, "Debía soltar 2-4 bloques de diamante: " + blocks);
+        var guardian = ctx.spawnEntity(ModEntities.VOID_GUARDIAN, 3, 2, 3);
+        var target = ctx.spawnEntity(EntityType.PIG, 1, 2, 3);
+        ctx.assertTrue(guardian.getMaxHealth() == 50 && guardian.tryAttack(target) && target.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.WITHER),
+                "El guardián del vacío no es más fuerte o no marchita");
+        guardian.discard();
+        target.discard();
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void oreBagCollectsStonesAndEmpties(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        player.getInventory().selectedSlot = 0;
+        player.getInventory().setStack(0, new ItemStack(com.mimod.item.ModItems.ORE_BAG));
+        ItemStack bag = player.getInventory().getStack(0);
+        ctx.assertTrue(player.getInventory().insertStack(new ItemStack(net.minecraft.item.Items.COBBLESTONE, 40))
+                && player.getInventory().insertStack(new ItemStack(net.minecraft.item.Items.RAW_IRON, 5)), "No entró en la bolsa");
+        ctx.assertTrue(com.mimod.item.OreBagItem.total(bag) == 45 && player.getInventory().count(net.minecraft.item.Items.COBBLESTONE) == 0,
+                "La bolsa no guardó la piedra: " + com.mimod.item.OreBagItem.contents(bag));
+        player.getInventory().insertStack(new ItemStack(net.minecraft.item.Items.STICK, 3));
+        ctx.assertTrue(player.getInventory().count(net.minecraft.item.Items.STICK) == 3 && com.mimod.item.OreBagItem.total(bag) == 45, "Guardó un palo");
+        bag.use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
+        ctx.assertTrue(com.mimod.item.OreBagItem.total(bag) == 0 && player.getInventory().count(net.minecraft.item.Items.COBBLESTONE) == 40,
+                "La bolsa no se vació");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void modAdvancementsAreLoaded(TestContext ctx) {
+        var loader = ctx.getWorld().getServer().getAdvancementLoader();
+        for (String name : List.of("root", "void_lands", "boss_hunter", "archmage", "sunken_temple", "tamer", "ore_golem", "corrupted_golem", "ore_bag",
+                "enchanted_apple")) {
+            ctx.assertTrue(loader.get(Identifier.of("mimod", name)) != null, "Falta el logro " + name);
+        }
+        var boss = loader.get(Identifier.of("mimod", "boss_hunter")).value();
+        ctx.assertTrue(boss.requirements().getLength() == 5 && boss.rewards().experience() == 1000, "Cazajefes mal configurado");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 600)
     public void dungeonCoreSpawnsWavesAndBecomesAChest(TestContext ctx) {
         BlockPos rel = new BlockPos(2, 1, 2);
         ctx.setBlockState(rel, com.mimod.world.Dungeons.CORE);
@@ -1135,7 +1244,7 @@ public class ModGameTests implements FabricGameTest {
                 core.alive(ctx.getWorld()).forEach(LivingEntity::kill);
                 return;
             }
-            ctx.assertTrue(maxWave[0] == com.mimod.world.Dungeons.WAVES.size(), "No pasó por las 3 oleadas: " + maxWave[0]);
+            ctx.assertTrue(maxWave[0] == com.mimod.world.Dungeons.TOTAL_WAVES && maxWave[0] == 6, "No pasó por las 6 oleadas: " + maxWave[0]);
             ctx.assertTrue(ctx.getBlockEntity(rel) instanceof net.minecraft.block.entity.ChestBlockEntity chest && chest.getLootTable() != null,
                     "El núcleo no se convirtió en cofre con botín");
             ctx.assertTrue(ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE).containsId(Identifier.of("mimod", "dungeon")),
@@ -1150,7 +1259,7 @@ public class ModGameTests implements FabricGameTest {
         var counts = new java.util.HashMap<String, Integer>();
         var random = net.minecraft.util.math.random.Random.create(3);
         for (int i = 0; i < 2000; i++) counts.merge(String.valueOf(com.mimod.world.WorldEvents.roll(random)), 1, Integer::sum);
-        ctx.assertTrue(counts.size() == 5 && counts.get("null") > 1200, "Reparto de eventos raro: " + counts);
+        ctx.assertTrue(counts.size() == 6 && counts.get("null") > 1150, "Reparto de eventos raro: " + counts);
         ServerWorld world = ctx.getWorld();
         var zombie = ctx.spawnEntity(EntityType.ZOMBIE, 1, 2, 1);
         com.mimod.world.WorldEvents.bloodMoon(zombie);
@@ -1175,7 +1284,7 @@ public class ModGameTests implements FabricGameTest {
     public void explorerCompassSearchesModStructures(TestContext ctx) {
         var structures = ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE);
         var tag = structures.getEntryList(com.mimod.world.Dungeons.EXPLORABLE);
-        ctx.assertTrue(tag.isPresent() && tag.get().size() == 9, "La etiqueta mimod:explorable no tiene las 9 estructuras");
+        ctx.assertTrue(tag.isPresent() && tag.get().size() == 12, "La etiqueta mimod:explorable no tiene las 12 estructuras");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.world.Dungeons.EXPLORER_COMPASS));
         player.getMainHandStack().use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
@@ -1745,7 +1854,7 @@ public class ModGameTests implements FabricGameTest {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);
         }
-        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 7, "Una misión por estructura nueva");
+        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 10, "Una misión por estructura nueva");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!QuestManager.insideStructure(player, Identifier.of(DragonRealmMod.MOD_ID, "stone_ruin")), "Fuera de cualquier estructura");
         removePlayer(ctx, player);
@@ -1822,7 +1931,7 @@ public class ModGameTests implements FabricGameTest {
             if (!id.getNamespace().equals(DragonRealmMod.MOD_ID)) continue;
             translated.accept(type.getTranslationKey());
             String name = id.getPath();
-            if (name.startsWith("mini_") || name.equals("abyssal_dragon") || name.equals("dragon_pet")) continue; // renderizadores propios o vanilla
+            if (name.startsWith("mini_") || name.equals("abyssal_dragon") || name.equals("dragon_pet") || name.equals("void_guardian")) continue; // renderizadores propios o vanilla
             java.nio.file.Path rig = res(a + "rigs/" + name + ".json");
             if (rig == null) {
                 errors.add("criatura sin modelo (rig): " + id);
@@ -1838,6 +1947,9 @@ public class ModGameTests implements FabricGameTest {
                 String tex = "textures/entity/" + Registries.ENTITY_TYPE.getId(type).getPath() + "_" + variant.id() + ".png";
                 if (!exists(a + tex)) errors.add("falta variante: " + tex);
             }
+        }
+        for (var ore : com.mimod.ore.CorruptedGolemEntity.ORES) {
+            if (!exists(a + "textures/entity/corrupted_golem_" + ore.id + ".png")) errors.add("falta variante del gólem corrupto: " + ore.id);
         }
         for (var material : Registries.ARMOR_MATERIAL) {
             for (var layer : material.layers()) {

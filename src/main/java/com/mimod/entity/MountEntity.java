@@ -33,7 +33,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 /**
- * Montura domable: se domestica dándole su comida (1 de cada 3), sigue y defiende a su dueño y se monta con
+ * Montura o mascota domable: se domestica dándole su comida (1 de cada 3), sigue y defiende a su dueño y se monta con
  * clic derecho (agachado: sentarse). Lobo gigante y escarabajo del vacío saltan; el grifo vuela.
  */
 public class MountEntity extends TameableEntity implements JumpingMount {
@@ -42,7 +42,12 @@ public class MountEntity extends TameableEntity implements JumpingMount {
         VOID_BEETLE(stack -> stack.isOf(com.mimod.ModBlocks.VOID_BLOOM.asItem()) || stack.isOf(Items.CHORUS_FRUIT), 60, 0.24, 5, 12, 0.6,
                 SoundEvents.ENTITY_SILVERFISH_AMBIENT, SoundEvents.ENTITY_SPIDER_HURT),
         GRIFFIN(stack -> stack.isOf(Items.RABBIT) || stack.isOf(Items.CHICKEN) || stack.isOf(Items.COD), 36, 0.3, 5, 2, 0,
-                SoundEvents.ENTITY_PARROT_AMBIENT, SoundEvents.ENTITY_PHANTOM_HURT);
+                SoundEvents.ENTITY_PARROT_AMBIENT, SoundEvents.ENTITY_PHANTOM_HURT),
+        // Mascotas que pelean (no se montan): el zorro quema lo que muerde; el búho avisa de los monstruos cercanos.
+        FIRE_FOX(stack -> stack.isOf(Items.SWEET_BERRIES) || stack.isOf(Items.GLOW_BERRIES), 24, 0.33, 5, 2, 0,
+                SoundEvents.ENTITY_FOX_AMBIENT, SoundEvents.ENTITY_FOX_HURT),
+        OWL(stack -> stack.isOf(Items.SPIDER_EYE) || stack.isOf(Items.RABBIT), 16, 0.3, 3, 0, 0,
+                SoundEvents.ENTITY_PARROT_AMBIENT, SoundEvents.ENTITY_PARROT_HURT);
 
         public final Predicate<ItemStack> food;
         final double health, speed, damage, armor, jump;
@@ -57,6 +62,10 @@ public class MountEntity extends TameableEntity implements JumpingMount {
             this.jump = jump;
             this.ambient = ambient;
             this.hurt = hurt;
+        }
+
+        public boolean rideable() {
+            return this == GIANT_WOLF || this == VOID_BEETLE || this == GRIFFIN;
         }
 
         public DefaultAttributeContainer.Builder attributes() {
@@ -109,7 +118,7 @@ public class MountEntity extends TameableEntity implements JumpingMount {
         }
         if (isTamed() && isOwner(player) && stack.isEmpty()) {
             if (!client) {
-                if (player.isSneaking()) {
+                if (player.isSneaking() || !kind().rideable()) {
                     setSitting(!isSitting());
                     setInSittingPose(isSitting());
                     getNavigation().stop();
@@ -129,7 +138,7 @@ public class MountEntity extends TameableEntity implements JumpingMount {
 
     @Override
     public LivingEntity getControllingPassenger() {
-        return getFirstPassenger() instanceof PlayerEntity player && isOwner(player) ? player : null;
+        return kind().rideable() && getFirstPassenger() instanceof PlayerEntity player && isOwner(player) ? player : null;
     }
 
     @Override
@@ -169,7 +178,34 @@ public class MountEntity extends TameableEntity implements JumpingMount {
 
     @Override
     public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource damageSource) {
-        return kind() == Kind.GIANT_WOLF && super.handleFallDamage(fallDistance - 4, damageMultiplier, damageSource);
+        return (kind() == Kind.GIANT_WOLF || kind() == Kind.FIRE_FOX) && super.handleFallDamage(fallDistance - 4, damageMultiplier, damageSource);
+    }
+
+    @Override
+    public boolean tryAttack(net.minecraft.entity.Entity target) {
+        boolean hit = super.tryAttack(target);
+        if (hit && kind() == Kind.FIRE_FOX) target.setOnFireFor(5);
+        return hit;
+    }
+
+    @Override
+    protected void mobTick() {
+        super.mobTick();
+        if (kind() == Kind.OWL && isTamed() && age % 40 == 0 && getOwner() instanceof net.minecraft.server.network.ServerPlayerEntity owner
+                && owner.squaredDistanceTo(this) < 32 * 32) {
+            int seen = warn(owner);
+            if (seen > 0) playSound(SoundEvents.ENTITY_PARROT_AMBIENT, 1F, 0.6F);
+        }
+    }
+
+    /** Búho: marca (brillo) los monstruos a 16 bloques y avisa al dueño. Devuelve cuántos. */
+    public int warn(PlayerEntity owner) {
+        var monsters = getWorld().getEntitiesByClass(net.minecraft.entity.mob.HostileEntity.class, getBoundingBox().expand(16), LivingEntity::isAlive);
+        monsters.forEach(m -> m.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.GLOWING, 60, 0)));
+        if (!monsters.isEmpty()) {
+            owner.sendMessage(net.minecraft.text.Text.translatable("message.mimod.owl_warning", monsters.size()).formatted(net.minecraft.util.Formatting.GOLD), true);
+        }
+        return monsters.size();
     }
 
     @Override
@@ -179,7 +215,7 @@ public class MountEntity extends TameableEntity implements JumpingMount {
 
     @Override
     public boolean canJump() {
-        return kind() != Kind.GRIFFIN;
+        return kind().rideable() && kind() != Kind.GRIFFIN;
     }
 
     @Override

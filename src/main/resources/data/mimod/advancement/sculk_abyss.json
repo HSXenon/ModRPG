@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:sculk_catalyst"
+    },
+    "title": {
+      "translate": "advancements.mimod.sculk_abyss.title"
+    },
+    "description": {
+      "translate": "advancements.mimod.sculk_abyss.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "d": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "mimod:sculk_abyss"
+      }
+    }
+  },
+  "parent": "mimod:root",
+  "rewards": {
+    "experience": 100,
+    "loot": [
+      "mimod:advancement/sculk_abyss"
+    ]
+  }
+}

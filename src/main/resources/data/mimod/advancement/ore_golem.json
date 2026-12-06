@@ -1,0 +1,207 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:carved_pumpkin"
+    },
+    "title": {
+      "translate": "advancements.mimod.ore_golem.title"
+    },
+    "description": {
+      "translate": "advancements.mimod.ore_golem.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "coal": {
+      "trigger": "minecraft:summoned_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:coal_golem"
+            }
+          }
+        ]
+      }
+    },
+    "copper": {
+      "trigger": "minecraft:summoned_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:copper_golem"
+            }
+          }
+        ]
+      }
+    },
+    "gold": {
+      "trigger": "minecraft:summoned_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:gold_golem"
+            }
+          }
+        ]
+      }
+    },
+    "redstone": {
+      "trigger": "minecraft:summoned_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:redstone_golem"
+            }
+          }
+        ]
+      }
+    },
+    "lapis": {
+      "trigger": "minecraft:summoned_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:lapis_golem"
+            }
+          }
+        ]
+      }
+    },
+    "quartz": {
+      "trigger": "minecraft:summoned_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:quartz_golem"
+            }
+          }
+        ]
+      }
+    },
+    "emerald": {
+      "trigger": "minecraft:summoned_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:emerald_golem"
+            }
+          }
+        ]
+      }
+    },
+    "diamond": {
+      "trigger": "minecraft:summoned_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:diamond_golem"
+            }
+          }
+        ]
+      }
+    },
+    "netherite": {
+      "trigger": "minecraft:summoned_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:netherite_golem"
+            }
+          }
+        ]
+      }
+    },
+    "umbrite": {
+      "trigger": "minecraft:summoned_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:umbrite_golem"
+            }
+          }
+        ]
+      }
+    },
+    "draconite": {
+      "trigger": "minecraft:summoned_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:draconite_golem"
+            }
+          }
+        ]
+      }
+    },
+    "resonite": {
+      "trigger": "minecraft:summoned_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:resonite_golem"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "mimod:root",
+  "requirements": [
+    [
+      "coal",
+      "copper",
+      "gold",
+      "redstone",
+      "lapis",
+      "quartz",
+      "emerald",
+      "diamond",
+      "netherite",
+      "umbrite",
+      "draconite",
+      "resonite"
+    ]
+  ],
+  "rewards": {
+    "experience": 40
+  }
+}

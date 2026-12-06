@@ -115,13 +115,18 @@ public class DragonRealmClient implements ClientModInitializer {
                 ModEntities.VOID_BISON, ModEntities.ASH_FOWL, ModEntities.CRYSTAL_HARE,
                 ModEntities.SCULK_STALKER, ModEntities.SCULK_BRUTE, ModEntities.SCULK_MITE,
                 ModEntities.DEEP_CRAWLER, ModEntities.ECHO_WRAITH, ModEntities.ECHO_ARCHER,
-                ModEntities.CYCLOPS_KING, ModEntities.SCULK_QUEEN, ModEntities.VOID_LORD)) {
+                ModEntities.CYCLOPS_KING, ModEntities.SCULK_QUEEN, ModEntities.VOID_LORD, ModEntities.ARCHMAGE)) {
             registerRig(type);
         }
         com.mimod.ore.OreGolems.TYPES.values().forEach(DragonRealmClient::registerRig);
-        List.of(com.mimod.entity.Mounts.GIANT_WOLF, com.mimod.entity.Mounts.VOID_BEETLE, com.mimod.entity.Mounts.GRIFFIN).forEach(DragonRealmClient::registerRig);
+        List.of(com.mimod.entity.Mounts.GIANT_WOLF, com.mimod.entity.Mounts.VOID_BEETLE, com.mimod.entity.Mounts.GRIFFIN,
+                com.mimod.entity.Mounts.FIRE_FOX, com.mimod.entity.Mounts.OWL).forEach(DragonRealmClient::registerRig);
+        registerRig(com.mimod.ore.OreGolems.CORRUPTED, com.mimod.ore.CorruptedGolemEntity::texture);
         registerRig(ModEntities.MINE_WORM, com.mimod.entity.DimensionalMonster::texture);
         registerRig(ModEntities.CYCLOPS, com.mimod.entity.DimensionalMonster::texture);
+        EntityRendererRegistry.register(ModEntities.VOID_GUARDIAN, ctx -> new net.minecraft.client.render.entity.GuardianEntityRenderer(ctx) {
+            @Override public Identifier getTexture(net.minecraft.entity.mob.GuardianEntity e) { return texture("void_guardian"); }
+        });
         EntityRendererRegistry.register(ModEntities.MINI_SKELETON, net.minecraft.client.render.entity.SkeletonEntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.MINI_CREEPER, net.minecraft.client.render.entity.CreeperEntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.MINI_SPIDER, net.minecraft.client.render.entity.SpiderEntityRenderer::new);

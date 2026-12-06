@@ -1,0 +1,64 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:heart_of_the_sea"
+    },
+    "title": {
+      "translate": "advancements.mimod.sunken_temple.title"
+    },
+    "description": {
+      "translate": "advancements.mimod.sunken_temple.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "s": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "mimod:sunken_temple"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "w": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "mimod:void_shipwreck"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "mimod:dungeon",
+  "requirements": [
+    [
+      "s",
+      "w"
+    ]
+  ],
+  "rewards": {
+    "experience": 80,
+    "loot": [
+      "mimod:advancement/sunken_temple"
+    ]
+  }
+}

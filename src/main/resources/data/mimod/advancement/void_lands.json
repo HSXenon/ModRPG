@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "mimod:void_shard"
+    },
+    "title": {
+      "translate": "advancements.mimod.void_lands.title"
+    },
+    "description": {
+      "translate": "advancements.mimod.void_lands.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "d": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "mimod:void_lands"
+      }
+    }
+  },
+  "parent": "mimod:root",
+  "rewards": {
+    "experience": 50,
+    "loot": [
+      "mimod:advancement/void_lands"
+    ]
+  }
+}

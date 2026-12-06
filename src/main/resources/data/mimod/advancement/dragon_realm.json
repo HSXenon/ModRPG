@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "mimod:dragon_heart"
+    },
+    "title": {
+      "translate": "advancements.mimod.dragon_realm.title"
+    },
+    "description": {
+      "translate": "advancements.mimod.dragon_realm.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "d": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "mimod:dragon_realm"
+      }
+    }
+  },
+  "parent": "mimod:void_lands",
+  "rewards": {
+    "experience": 100,
+    "loot": [
+      "mimod:advancement/dragon_realm"
+    ]
+  }
+}

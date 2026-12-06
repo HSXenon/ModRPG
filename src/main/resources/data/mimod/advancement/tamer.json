@@ -1,0 +1,105 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:saddle"
+    },
+    "title": {
+      "translate": "advancements.mimod.tamer.title"
+    },
+    "description": {
+      "translate": "advancements.mimod.tamer.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "giant_wolf": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:giant_wolf"
+            }
+          }
+        ]
+      }
+    },
+    "void_beetle": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:void_beetle"
+            }
+          }
+        ]
+      }
+    },
+    "griffin": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:griffin"
+            }
+          }
+        ]
+      }
+    },
+    "fire_fox": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:fire_fox"
+            }
+          }
+        ]
+      }
+    },
+    "owl": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mimod:owl"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "mimod:root",
+  "requirements": [
+    [
+      "giant_wolf",
+      "void_beetle",
+      "griffin",
+      "fire_fox",
+      "owl"
+    ]
+  ],
+  "rewards": {
+    "experience": 40,
+    "loot": [
+      "mimod:advancement/tamer"
+    ]
+  }
+}

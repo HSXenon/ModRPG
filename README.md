@@ -76,14 +76,20 @@ geodas de amatista y menas. Biomas: **Cavernas de Sculk**, **Huecos del Eco** (s
 | Campamento de viajeros | mundo normal | tienda, cama, fogata, cofre y piedra de viaje |
 | Ruina de piedra | mundo normal | muros rotos con musgo, cofre (puede traer un tótem de inmortalidad) y piedra de viaje |
 | Cabaña abandonada | bosques y taigas | cabaña de abeto con mesa, horno, estanterías y cofre; zombis y esqueletos alrededor |
-| **Mazmorra** | mundo normal | sala de ladrillo con el **núcleo de mazmorra**: al acercarte lanza **3 oleadas** (zombis y esqueletos → arañas y mini monstruos → cíclope, zombis y bruja); al vencer la última se vuelve un **cofre** con diamantes, manzanas doradas, cristales, etc. Si te alejas, se reinicia |
+| **Mazmorra** | mundo normal | sala de ladrillo con el **núcleo de mazmorra**: al acercarte lanza **6 oleadas** (zombis y esqueletos → arañas y mini monstruos → cíclope, zombis y bruja → vindicadores, esqueletos y mini enderman → cíclope, esqueletos wither, blaze y evocador → **un jefe al azar debilitado**); al vencer la última se vuelve un **cofre** con diamantes, manzanas doradas, cristales, etc. Si te alejas, se reinicia |
+| **Torre del mago** | llanuras, bosques, taigas y montañas | torre de 5 pisos con bibliotecas, cofres de **libros encantados raros** (nivel 30-39 y de tesoro) y brujas; arriba, el **altar del mago** invoca al **Archimago** (jefe, 300 de vida) y al vencerlo se vuelve un cofre aún mejor |
+| **Barco hundido del vacío** | océanos | casco roto de madera del vacío en el fondo con 3 cofres anegados y ahogados |
+| **Templo submarino** | océanos profundos | pirámide de prismarina oscura con conducto, 4 cofres (corazón del mar, tridente…) y **guardianes del vacío** (50 de vida, su rayo marchita y oscurece) |
 
 **Brújula del explorador** (brújula, 4 mapas y 4 esmeraldas): clic derecho y apunta a la estructura del mod más cercana
 que aún no hayas buscado (cada uso busca una nueva) y dice a cuántos bloques está.
 
 **Eventos al azar** (cada noche en el mundo normal): **luna de sangre** (10 %, los monstruos salen con Fuerza y Velocidad),
 **lluvia de meteoritos** (10 %, caen cerca con explosión, magma y un mineral de premio) e **invasión del vacío** (8 %, llegan
-ballesteros y vigías del vacío). Duran la noche. Los op pueden forzarlos con `/evento sangre|meteoros|invasion|asedio|fin`.
+ballesteros y vigías del vacío). Duran la noche. Los op pueden forzarlos con `/evento sangre|meteoros|invasion|asedio|eclipse|fin`.
+
+**Eclipse** (2 % por noche, o `/evento eclipse`): aparecen **todos los jefes a la vez** cerca de un jugador, **debilitados**
+(mitad de vida y 40 % menos de daño) y brillando.
 
 **Asedio a la aldea** (6 % por noche si estás en una aldea, o `/evento asedio`): llegan **3 oleadas** desde fuera del pueblo
 (saqueadores y vindicadores → ballesteros y vigías del vacío → devastador con escolta), con barra de jefe que muestra lo que
@@ -207,6 +213,7 @@ Sueltan cristales de refinamiento, una gema encajable y un tótem nuevo, además
 |---|---|---|---|---|---|
 | Rey Cíclope | Corona del cíclope (4 ojos de cíclope, 4 bloques de oro, bloque de diamante) | cualquier dimensión | 400 | llama a 2 cíclopes, Velocidad, pisotón el doble de seguido | ojos de cíclope, bloques de oro |
 | Reina Sculk | Corazón de sculk (4 fragmentos de eco, 4 catalizadores, resonita) | Abismo de Sculk | 450 | onda sónica cada 5 s (siempre: Oscuridad al golpear y ácaros cada 8 s) | fragmentos de eco, resonita, catalizador |
+| Archimago | altar del mago (en lo alto de la torre del mago) | torre del mago | 300 | llama a 2 vigías del vacío y gana Velocidad II | libros encantados raros |
 | Señor del Vacío | Sello del vacío (4 fragmentos del vacío, 4 umbritas, ojo de Ender) | Tierras del Vacío | 500 | llama a 3 ballesteros y gana Resistencia II (hechizos del hechicero) | fragmentos del vacío, umbrita, estrella del Nether |
 
 ### Bosque de cristal (bioma del mundo normal)
@@ -222,6 +229,13 @@ se curan con su comida y se montan con **clic derecho** (agachado: sentarse). No
 | **Lobo gigante** | taigas y nieve | carne | muy rápido, gran salto (barra de salto como el caballo), poco daño por caída |
 | **Escarabajo del vacío** | Tierras del Vacío | flor del vacío o fruta coral | lento, mucha armadura, **trepa paredes**, sin daño por caída |
 | **Grifo** | bosque de cristal, prados y colinas | conejo, pollo o bacalao | **vuela** hacia donde miras (como el dragón) |
+
+**Mascotas que pelean** (no se montan; clic derecho con la mano vacía: sentarse/seguir):
+
+| Mascota | Dónde | Comida | Qué hace |
+|---|---|---|---|
+| **Zorro de fuego** | sabanas y badlands | bayas dulces o luminosas | ataca a tus enemigos y los **prende fuego**; inmune al fuego |
+| **Búho** | bosque oscuro, taigas y bosque de cristal | ojo de araña o conejo | cada 2 s **marca (brillo) a los monstruos** a 16 bloques y te avisa cuántos hay |
 
 ### Mascota y montura: dragón domado
 El **huevo de dragón abisal** lo suelta siempre el Señor del Vacío y, con un 10 %, el Dragón Abisal (si lo mata un
@@ -353,6 +367,16 @@ Pico, hacha y pala de **umbrita, draconita y resonita**, cada una con habilidad 
 **Imán** (redstone, lapislázuli y 5 lingotes de hierro) y **Imán de resonita** (imán + 4 resonitas). Clic derecho para
 encenderlo (brilla); mientras esté en el inventario atrae objetos y experiencia a **8** o **16 bloques**.
 
+### Bolsa de minerales
+**Bolsa de minerales** (hilo, cofre y 5 cueros). Mientras esté en el inventario, guarda **sola** las menas, minerales en
+bruto, gemas y piedras que recoges (hasta 2048). La descripción muestra lo que lleva; **clic derecho** la vacía.
+
+### Logros
+En el menú de **Progresos** (Esc → Progresos) hay una pestaña **Reino del Dragón** con 17 logros: entrar en cada dimensión, matar
+al Señor del Vacío, al archimago y a los cinco jefes, encontrar mazmorras, torres y templos, domar monturas y mascotas,
+construir un gólem de mena, vencer a uno corrupto, la bolsa de minerales y las manzanas de mena. Casi todos dan
+**experiencia y un premio** (fragmentos, manzanas, diamantes, netherita…).
+
 ### Barra de vida flotante
 Sobre cada criatura **herida o a la que apuntas** aparece su barra de vida (verde, amarilla o roja) con `vida/máxima`;
 los monstruos muestran además su **nivel de dificultad** (Nv 1-5, según los días). No sale en jugadores.
@@ -380,6 +404,10 @@ tallada encima. Protegen al jugador, se curan con su material (clic derecho) y a
 más vida, daño y armadura (de 70 puntos de vida el de carbón a 220 el de resonita; el de hierro tiene 100), y cada uno tiene un golpe especial: quema (carbón,
 draconita), lanza al aire (cobre), debilita (oro), ralentiza (redstone), hace levitar (lapislázuli), ciega (cuarzo), le cura
 (esmeralda), empuja muy lejos (netherita), teletransporta (umbrita) u oscurece (resonita).
+
+**Gólem de mena corrupto** (minijefe): aparece a oscuras en las cuevas (por debajo de y=30). Su mena sale al azar (carbón,
+cobre, hierro, oro, redstone, lapislázuli, esmeralda o diamante), tiene barra de jefe, 120 de vida, golpea con
+**Marchitamiento** y lanza al aire, y al morir suelta **2-4 bloques** de su mena.
 
 ### Frasco de experiencia
 Clic derecho guarda **toda** tu experiencia en el frasco; Mayúsculas + clic derecho te la devuelve. Brilla si tiene
@@ -462,7 +490,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-91 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+98 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones (o biomas) y **explorar** estructuras (entrar en ellas). Además, un capítulo de **3 misiones diarias** que cambian cada día.
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
@@ -493,10 +521,10 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 77 GameTests en un servidor headless:
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 83 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
-rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, misiones diarias, aldeanos nuevos, armas nuevas, herramientas de gema, imán, barra de vida, bosque de cristal, monturas, asedio a la aldea, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
+rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, misiones diarias, aldeanos nuevos, armas nuevas, herramientas de gema, imán, barra de vida, bosque de cristal, monturas, asedio a la aldea, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, torre del mago y archimago, eclipse, mascotas que pelean, gólem corrupto, guardián del vacío, bolsa de minerales, logros, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
 Uno de ellos revisa lo visual sin abrir el juego: que cada objeto, bloque y criatura tenga modelo y texturas,
 que cada nombre tenga traducción y que cada receta y botín cargue.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).
