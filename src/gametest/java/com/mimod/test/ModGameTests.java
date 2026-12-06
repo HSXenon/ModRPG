@@ -45,6 +45,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -1617,7 +1618,7 @@ public class ModGameTests implements FabricGameTest {
     public void explorerCompassSearchesModStructures(TestContext ctx) {
         var structures = ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE);
         var tag = structures.getEntryList(com.mimod.world.Dungeons.EXPLORABLE);
-        ctx.assertTrue(tag.isPresent() && tag.get().size() == 17, "La etiqueta mimod:explorable no tiene las 17 estructuras");
+        ctx.assertTrue(tag.isPresent() && tag.get().size() == 23, "La etiqueta mimod:explorable no tiene las 23 estructuras");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.world.Dungeons.EXPLORER_COMPASS));
         player.getMainHandStack().use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
@@ -2351,7 +2352,7 @@ public class ModGameTests implements FabricGameTest {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);
         }
-        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 15, "Una misión por estructura nueva");
+        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 21, "Una misión por estructura nueva");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!QuestManager.insideStructure(player, Identifier.of(DragonRealmMod.MOD_ID, "stone_ruin")), "Fuera de cualquier estructura");
         removePlayer(ctx, player);

@@ -244,7 +244,7 @@ public final class VillageWorkers {
         }
 
         @Override
-        protected ActionResult interactMob(PlayerEntity player, Hand hand) {
+        public ActionResult interactMob(PlayerEntity player, Hand hand) {
             ItemStack stack = player.getStackInHand(hand);
             boolean client = getWorld().isClient;
             if (!isTamed() && stack.isOf(Items.EMERALD)) {
@@ -269,7 +269,12 @@ public final class VillageWorkers {
         }
 
         @Override
-        public boolean canBreedWith(Entity other) {
+        public boolean canBreedWith(net.minecraft.entity.passive.AnimalEntity other) {
+            return false;
+        }
+
+        @Override
+        public boolean isBreedingItem(ItemStack stack) {
             return false;
         }
     }
