@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": "#mimod:has_structure/crystal_geode",
+  "step": "underground_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "start_pool": "mimod:crystal_geode/start",
+  "size": 1,
+  "start_height": {
+    "absolute": -40
+  },
+  "max_distance_from_center": 80,
+  "use_expansion_hack": false
+}

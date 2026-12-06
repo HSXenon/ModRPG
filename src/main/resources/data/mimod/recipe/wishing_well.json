@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["SES", "SWS", "SSS"],
+  "key": {
+    "S": {"item": "minecraft:stone_bricks"},
+    "E": {"item": "minecraft:emerald"},
+    "W": {"item": "minecraft:water_bucket"}
+  },
+  "result": {"id": "mimod:wishing_well", "count": 1}
+}

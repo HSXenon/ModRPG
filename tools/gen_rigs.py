@@ -620,6 +620,108 @@ def owl():
           legend={"E": (250, 180, 40, 255), "B": (60, 50, 40, 255)}, scale=1.0, shadow=0.3, seed=74)
 
 
+def piglin_king():
+    """Rey Piglin: piglin enorme con corona de oro, capa y armadura dorada."""
+    face = ["..........", "..........", ".EE....EE.", "..........", "..........", ".........."]
+    ear = part("ear_r", (-5, -6, 0), [box(-1, 0, -2, 1, 5, 4, "skin")], rot=(0, 0, 30))
+    crown = [box(-5, -10, -4.5, 10, 2, 9, "gold"), box(-5, -12, -4.5, 1, 2, 1, "gold"), box(4, -12, -4.5, 1, 2, 1, "gold"),
+             box(-0.5, -12.5, -4.5, 1, 3, 1, "gem"), box(-5, -12, 3.5, 1, 2, 1, "gold"), box(4, -12, 3.5, 1, 2, 1, "gold")]
+    head = part("head", (0, 0, 0), [box(-5, -8, -4, 10, 8, 8, "skin", face=face), box(-2, -4, -5, 4, 3, 1, "snout"),
+                                     box(-2.5, -1, -5, 1, 2, 1, "tusk"), box(1.5, -1, -5, 1, 2, 1, "tusk")] + crown, [ear, mirror(ear)], anim="head")
+    body = part("body", (0, 0, 0), [box(-4.5, 0, -2.5, 9, 12, 5, "gold_armor"), box(-4.5, 10, -2.5, 9, 2, 5, "leather", grow=0.1)])
+    cape = part("cape", (0, 0, 2.6), [box(-5, 0, 0, 10, 20, 1, "cape")], anim="cape")
+    pauldron = box(-4.5, -3, -3, 5, 4, 6, "gold")
+    build("piglin_king", [head, body, cape] + arms(5, 2, 12, "skin", extra_r=[pauldron]) + legs(12, 12, mat="leather"),
+          {"skin": fur((226, 150, 140), 0.9), "snout": solid((210, 120, 120)), "tusk": solid((245, 240, 220)), "gold": solid((245, 205, 60), 12),
+           "gem": glow((255, 60, 60, 255)), "gold_armor": plates((230, 180, 50), 3, 3), "leather": solid((80, 50, 30)),
+           "cape": gradient((150, 20, 30), (60, 8, 16), (245, 205, 60, 255))},
+          [(255, 60, 60, 255)], {"E": (40, 20, 10, 255)}, scale=1.6, shadow=1.0, held_items=True, seed=80)
+
+
+def crystal_golem():
+    """Gólem de cristal: cuerpo de calcita y amatista con cristales que brillan en la espalda."""
+    face = ["........", "........", "........", "........", ".EE..EE.", "........", "........", "........", "........", "........"]
+    head = part("head", (0, -6, 0), [box(-4, -10, -4.5, 8, 10, 8, "body", face=face), box(-1, -14, -1, 2, 4, 2, "crystal")], anim="head")
+    spikes = [box(-6, -10, 2, 2, 5, 2, "crystal"), box(4, -11, 2, 2, 6, 2, "crystal"), box(-1, -12, 3, 2, 7, 2, "crystal"),
+              box(-8, -8, -1, 2, 4, 2, "crystal"), box(6, -8, -1, 2, 4, 2, "crystal")]
+    body = part("body", (0, 0, 0), [box(-9, -6, -5, 18, 12, 10, "body"), box(-4.5, 6, -3, 9, 6, 6, "body")] + spikes)
+    build("crystal_golem", [head, body] + arms(9, -4, 26, "body", w=5) + legs(12, 12, w=6, x=4),
+          {"body": spotted((230, 225, 235, 255), (150, 90, 210, 255), 0.22), "leg": spotted((230, 225, 235, 255), (150, 90, 210, 255), 0.15),
+           "crystal": glow((210, 150, 255, 255))},
+          [(210, 150, 255, 255)], {"E": (230, 180, 255, 255)}, scale=1.1, shadow=1.0, seed=81)
+
+
+def magma_hound():
+    """Sabueso de magma: perro de basalto con grietas de lava."""
+    face = ["......", ".E..E.", "......"]
+    ear = box(-3, -5, -1, 2, 2, 1, "rock")
+    head = part("head", (0, 12, -7), [box(-3, -3, -4, 6, 6, 4, "rock", face=face), box(-1.5, 0, -7, 3, 3, 3, "magma"), ear, mirror_box(ear)], anim="head")
+    body = part("body", (0, 14, 0), [box(-3.5, -3, -6, 7, 6, 12, "rock"), box(-1, -4, -5, 2, 1, 10, "magma")])
+    tail = part("tail", (0, 12, 6), [box(-1, 0, -1, 2, 7, 2, "magma")], anim="tail", rot=(40, 0, 0))
+    leg = lambda n, x, z, ph: part(n, (x, 17, z), [box(-1.5, 0, -1.5, 3, 7, 3, "rock")], anim="leg", phase=ph)
+    build("magma_hound", [head, body, tail, leg("leg_fr", -2, -4, 0), leg("leg_fl", 2, -4, 1), leg("leg_br", -2, 4.5, 1), leg("leg_bl", 2, 4.5, 0)],
+          {"rock": plates((44, 36, 40), 3, 2, (255, 120, 20, 255), 0.18), "magma": glow((255, 130, 30, 255))},
+          [(255, 120, 20, 255), (255, 130, 30, 255)], {"E": (255, 220, 60, 255)}, scale=1.0, shadow=0.6, seed=82)
+
+
+def soul_wisp():
+    """Fuego fatuo de almas: calavera flotante envuelta en llamas azules."""
+    face = ["......", "EE..EE", "EE..EE", "......", ".MMMM.", "......"]
+    head = part("head", (0, 8, 0), [box(-3, -6, -3, 6, 6, 6, "bone", face=face)], anim="bob")
+    flames = part("flames", (0, 14, 0), [box(-2.5, -2, -2.5, 5, 6, 5, "flame"), box(-1.5, 4, -1.5, 3, 4, 3, "flame"),
+                                           box(-6, -4, -0.5, 2, 5, 1, "flame"), box(4, -4, -0.5, 2, 5, 1, "flame")], anim="spin")
+    build("soul_wisp", [head, flames], {"bone": solid((210, 230, 230), 8), "flame": glow((90, 230, 255, 255))},
+          [(90, 230, 255, 255)], {"E": (60, 240, 255, 255), "M": (20, 40, 50, 255)}, scale=1.0, shadow=0.3, seed=83)
+
+
+def crimson_spider():
+    """Araña carmesí: araña de hongo carmesí con ojos que brillan."""
+    face = ["........", ".E.EE.E.", "........", "........"]
+    head = part("head", (0, 15, -3), [box(-4, -4, -8, 8, 8, 8, "shell", face=face)], anim="head")
+    neck = part("neck", (0, 15, 0), [box(-3, -3, -3, 6, 6, 6, "shell")])
+    body = part("body", (0, 15, 9), [box(-5, -4, -6, 10, 8, 12, "body")])
+    legs_ = []
+    for i, z in enumerate((-1, 0, 1, 2)):
+        legs_.append(part(f"leg_r{i}", (-4, 15, z * 2), [box(-15, -1, -1, 16, 2, 2, "leg")], anim="leg", phase=i % 2, rot=(0, (i - 1.5) * 20, -25)))
+        legs_.append(part(f"leg_l{i}", (4, 15, z * 2), [box(-1, -1, -1, 16, 2, 2, "leg")], anim="leg", phase=(i + 1) % 2, rot=(0, -(i - 1.5) * 20, 25)))
+    build("crimson_spider", [head, neck, body] + legs_,
+          {"shell": solid((120, 20, 30), 10), "body": spotted((140, 24, 34, 255), (40, 160, 150, 255), 0.1), "leg": solid((90, 14, 22), 8)},
+          [(255, 80, 40, 255)], {"E": (255, 80, 40, 255)}, scale=1.0, shadow=0.8, seed=84)
+
+
+def roc():
+    """Roc: águila gigante de la Isla del Cielo."""
+    face = ["......", "E....E", "......"]
+    head = part("head", (0, 0, -4), [box(-2.5, -2.5, -5, 5, 5, 5, "white", face=face), box(-1, -1, -8, 2, 2, 3, "beak")], anim="head")
+    neck = part("neck", (0, 19, -6), [box(-2, -2, -4, 4, 4, 4, "white")], [head])
+    tip = part("tip_r", (-12, 0, 0), [box(-12, -0.5, -2, 12, 1, 8, "feather")], anim="wing")
+    wing = part("wing_r", (-3, 18.5, -2), [box(-12, -0.5, -3, 12, 1, 10, "feather")], [tip], anim="wing")
+    tail = part("tail", (0, 20, 6), [box(-3, -0.5, 0, 6, 1, 8, "feather")], anim="tail")
+    body = part("body", (0, 20, 0), [box(-3.5, -2.5, -6, 7, 5, 12, "brown")])
+    claw = lambda n, x: part(n, (x, 22, 3), [box(-0.5, 0, -1, 1, 3, 2, "beak")])
+    build("roc", [body, neck, wing, mirror(wing), tail, claw("claw_r", -1.5), claw("claw_l", 1.5)],
+          {"white": fur((236, 232, 222), 0.9), "brown": fur((130, 86, 46)), "feather": gradient((150, 100, 56), (90, 58, 30)),
+           "beak": solid((240, 190, 50))},
+          legend={"E": (30, 20, 10, 255)}, scale=1.6, shadow=1.0, follow_pitch=True, seed=85)
+
+
+def dwarf_smith():
+    """Enano herrero: bajito, barba larga, delantal de cuero y martillo."""
+    face = ["........", "........", ".EE..EE.", "........", "........", "........"]
+    head = part("head", (0, 6, 0), [box(-4, -6, -4, 8, 6, 8, "skin", face=face), box(-4, -2, -4.5, 8, 6, 1, "beard"), box(-3, 4, -4.5, 6, 3, 1, "beard"),
+                                     box(-1, -3, -5, 2, 2, 1, "skin"), box(-4.5, -7, -4.5, 9, 2, 9, "hat")], anim="head")
+    body = part("body", (0, 6, 0), [box(-4.5, 0, -3, 9, 9, 6, "shirt"), box(-4, 1, -3.5, 8, 9, 1, "apron"), box(-4.5, 7, -3, 9, 1, 6, "belt", grow=0.1)])
+    hammer = [box(-2, 7, -1, 2, 6, 1, "wood"), box(-3.5, 12, -2, 5, 3, 3, "iron")]
+    arm_r = part("arm_r", (-5.5, 8, 0), [box(-2, -1, -1.5, 3, 8, 3, "shirt")] + hammer, anim="arm_r")
+    leg = lambda n, x, ph: part(n, (x, 15, 0), [box(-1.5, 0, -1.5, 3, 9, 3, "boot")], anim="leg", phase=ph)
+    build("dwarf_smith", [head, body, arm_r, mirror(part("arm_r", (-5.5, 8, 0), [box(-2, -1, -1.5, 3, 8, 3, "shirt")], anim="arm_r")),
+                          leg("leg_r", -2, 0), leg("leg_l", 2, 1)],
+          {"skin": solid((220, 170, 130)), "beard": fur((170, 90, 40)), "hat": solid((90, 60, 40)), "shirt": solid((70, 90, 130)),
+           "apron": solid((110, 70, 40)), "belt": solid((50, 30, 20)), "wood": solid((110, 75, 40)), "iron": solid((180, 180, 190)),
+           "boot": solid((60, 40, 28))},
+          legend={"E": (40, 40, 60, 255)}, scale=1.0, shadow=0.5, seed=86)
+
+
 def giant_wolf():
     """Lobo gigante: montura rápida de las taigas, con melena clara."""
     face = ["......", ".E..E.", "......"]
@@ -699,6 +801,13 @@ def main():
     corrupted_golem()
     fire_fox()
     owl()
+    piglin_king()
+    crystal_golem()
+    magma_hound()
+    soul_wisp()
+    crimson_spider()
+    roc()
+    dwarf_smith()
     print("Modelos generados en", os.path.abspath(RIG_DIR))
 
 

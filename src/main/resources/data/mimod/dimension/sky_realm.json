@@ -1,0 +1,11 @@
+{
+  "type": "mimod:sky_realm_type",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "mimod:sky_realm",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "mimod:sky_islands"
+    }
+  }
+}

@@ -162,7 +162,8 @@ public final class ModEntities {
     /** Jefes que salen debilitados en las mazmorras y en el eclipse. */
     public static final EntityType<VoidGuardianEntity> VOID_GUARDIAN = register("void_guardian",
             EntityType.Builder.create(VoidGuardianEntity::new, SpawnGroup.MONSTER).dimensions(0.85F, 0.85F).maxTrackingRange(8), 0x2A1048, 0x6EEBFA);
-    public static final List<EntityType<? extends net.minecraft.entity.mob.MobEntity>> BOSSES = List.of(VOID_TITAN, CYCLOPS_KING, SCULK_QUEEN, VOID_LORD, ARCHMAGE);
+    public static final List<EntityType<? extends net.minecraft.entity.mob.MobEntity>> BOSSES = List.of(VOID_TITAN, CYCLOPS_KING, SCULK_QUEEN, VOID_LORD, ARCHMAGE,
+            com.mimod.nether.NetherMobs.PIGLIN_KING);
     // ---------------------------------------------------------------- mascota (sin huevo de aparición: sale del huevo de dragón)
     public static final EntityType<DragonPetEntity> DRAGON_PET = Registry.register(Registries.ENTITY_TYPE, Identifier.of(DragonRealmMod.MOD_ID, "dragon_pet"),
             EntityType.Builder.create(DragonPetEntity::new, SpawnGroup.CREATURE).dimensions(2.4F, 1.6F).eyeHeight(1.2F)
@@ -238,6 +239,8 @@ public final class ModEntities {
     public static void init() {
         com.mimod.ore.OreGolems.init();
         Mounts.init();
+        com.mimod.nether.NetherMobs.init();
+        com.mimod.adventure.AdventureMobs.init();
         FabricDefaultAttributeRegistry.register(DRAGON_KNIGHT, DragonKnightEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(VOID_SORCERER, VoidSorcererEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(VOID_WYVERN, VoidWyvernEntity.createAttributes());

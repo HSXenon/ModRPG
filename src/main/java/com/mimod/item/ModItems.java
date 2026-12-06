@@ -233,12 +233,15 @@ public final class ModItems {
                         entries.add(com.mimod.village.ModVillagers.TOTEM_ALTAR_ITEM);
                         entries.add(com.mimod.world.Dungeons.EXPLORER_COMPASS);
                         entries.add(com.mimod.world.Dungeons.CORE_ITEM);
+                        entries.add(com.mimod.world.Dungeons.PIGLIN_THRONE_ITEM);
+                        entries.add(com.mimod.world.Dungeons.CRYSTAL_HEART_ITEM);
                         com.mimod.ore.OreApples.NORMAL.values().forEach(entries::add);
                         OreWeapons.ITEMS.values().forEach(list -> list.forEach(entries::add));
                         GemTools.all().forEach(entries::add);
                         entries.add(MAGNET);
                         entries.add(RESONITE_MAGNET);
                         entries.add(ORE_BAG);
+                        com.mimod.adventure.Adventures.items().forEach(entries::add);
                         com.mimod.ore.OreApples.ENCHANTED.values().forEach(entries::add);
                         com.mimod.item.totem.Totems.DEATH.forEach(entries::add);
                         com.mimod.item.totem.Totems.PASSIVE.forEach(entries::add);

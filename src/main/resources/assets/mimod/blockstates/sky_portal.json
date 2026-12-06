@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "mimod:block/sky_portal_ns"
+    },
+    "axis=z": {
+      "model": "mimod:block/sky_portal_ew"
+    }
+  }
+}

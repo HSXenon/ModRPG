@@ -95,28 +95,35 @@ public final class WeaponUpgrade {
         stack.set(DataComponentTypes.ATTRIBUTE_MODIFIERS, builder.build().withShowInTooltip(current.showInTooltip()));
     }
 
-    /** Intenta mejorar el arma: {@code roll} es un número al azar de 0 a 1. */
+    /** Intenta mejorar el arma en la forja: {@code roll} es un número al azar de 0 a 1. */
     public static Result upgrade(PlayerEntity player, ItemStack stack, float roll) {
+        return upgrade(player, stack, roll, ModItems.REFINING_CRYSTAL, cost(level(stack)), 0F, true);
+    }
+
+    /**
+     * Mejora pagando {@code amount} de {@code payment}, con {@code bonus} de probabilidad extra; si {@code downgrade},
+     * fallar desde +3 baja un nivel.
+     */
+    public static Result upgrade(PlayerEntity player, ItemStack stack, float roll, Item payment, int amount, float bonus, boolean downgrade) {
         if (!upgradable(stack)) return Result.NOT_A_WEAPON;
         int level = level(stack);
         if (level >= MAX) return Result.MAXED;
-        int cost = cost(level);
-        if (!player.isCreative() && player.getInventory().count(ModItems.REFINING_CRYSTAL) < cost) return Result.NO_CRYSTALS;
+        if (!player.isCreative() && player.getInventory().count(payment) < amount) return Result.NO_CRYSTALS;
         if (!player.isCreative()) {
-            for (int i = 0, left = cost; i < player.getInventory().size() && left > 0; i++) {
+            for (int i = 0, left = amount; i < player.getInventory().size() && left > 0; i++) {
                 ItemStack s = player.getInventory().getStack(i);
-                if (!s.isOf(ModItems.REFINING_CRYSTAL)) continue;
+                if (!s.isOf(payment)) continue;
                 int take = Math.min(left, s.getCount());
                 s.decrement(take);
                 left -= take;
             }
         }
-        if (roll < CHANCE[level]) {
+        if (roll < CHANCE[level] + bonus) {
             setLevel(stack, level + 1);
             if (level + 1 == MAX && player instanceof ServerPlayerEntity sp) Titles.unlock(sp, Titles.Title.MASTER_SMITH);
             return Result.SUCCESS;
         }
-        if (level >= 3) {
+        if (downgrade && level >= 3) {
             setLevel(stack, level - 1);
             return Result.DOWNGRADE;
         }

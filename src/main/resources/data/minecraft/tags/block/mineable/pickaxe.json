@@ -19,6 +19,8 @@
     "mimod:umbrite_block",
     "mimod:draconite_block",
     "mimod:resonite_block",
-    "mimod:upgrade_forge"
+    "mimod:upgrade_forge",
+    "mimod:glow_crystal",
+    "mimod:wishing_well"
   ]
 }

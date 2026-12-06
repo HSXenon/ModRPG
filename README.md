@@ -23,6 +23,7 @@ Todo el texto está en español: `lang/es_es.json` se copia al compilar a `en_us
 | **Dragon Realm** (`mimod:dragon_realm`) | Piedra del End / ladrillos de piedra del End + **ojo de ender** | Islas tipo End, dragones del vacío, Ender Dragon |
 | **Tierras del Vacío** (`mimod:void_lands`) | **Obsidiana dracónica** + **fragmento de amatista** | Terreno propio, 3 biomas, fauna, jefes |
 | **Abismo de Sculk** (`mimod:sculk_abyss`) | **Obsidiana de sculk** + **fragmento de eco** | Cavernas de pizarra profunda y sculk con techo, 3 biomas, 6 enemigos, chilladores que invocan al Warden |
+| **Islas del Cielo** (`mimod:sky_realm`) | **Bloque de cuarzo** (o cuarzo liso) + **pluma** | Islas flotantes con hierba y árboles, **nubes sólidas** (no hay daño por caída sobre ellas), **rocs** (pájaros gigantes) y el **templo del viento** |
 
 Marco vertical como el del Nether (interior de 2×3 a 21×21). Llegas a una plataforma en (0, 0) con portal de vuelta;
 al volver apareces en el portal del overworld por el que entraste. Marcos válidos: `data/mimod/tags/block/*_portal_frame.json`.
@@ -79,6 +80,11 @@ geodas de amatista y menas. Biomas: **Cavernas de Sculk**, **Huecos del Eco** (s
 | **Mazmorra** | mundo normal | sala de ladrillo con el **núcleo de mazmorra**: al acercarte lanza **6 oleadas** (zombis y esqueletos → arañas y mini monstruos → cíclope, zombis y bruja → vindicadores, esqueletos y mini enderman → cíclope, esqueletos wither, blaze y evocador → **un jefe al azar debilitado**); al vencer la última se vuelve un **cofre** con diamantes, manzanas doradas, cristales, etc. Si te alejas, se reinicia |
 | **Torre del mago** | llanuras, bosques, taigas y montañas | torre de 5 pisos con bibliotecas, cofres de **libros encantados raros** (nivel 30-39 y de tesoro) y brujas; arriba, el **altar del mago** invoca al **Archimago** (jefe, 300 de vida) y al vencerlo se vuelve un cofre aún mejor |
 | **Barco hundido del vacío** | océanos | casco roto de madera del vacío en el fondo con 3 cofres anegados y ahogados |
+| **Templo del viento** | Islas del Cielo (altura 140) | plataforma de nubes con 8 columnas de cuarzo, faro, 3 cofres (plumas de roc, élitros, tótem del viento) y generador de rocs |
+| **Ciudad enana** | bajo tierra (altura −24) | gran sala de pizarra con canal de lava, 3 casas con cofre y 3 forjas, cada una con un **herrero enano** |
+| **Pozo de los deseos** | llanuras, bosques, taigas, desierto | pozo de piedra con techo y el bloque **pozo de los deseos** en el centro |
+| **Geoda de cristal** | bajo tierra (altura −40) | geoda gigante de basalto, calcita y amatista con **cristales luminosos**; en el fondo, el **corazón de cristal** invoca al **gólem de cristal** |
+| **Bastión del Rey Piglin** | todo el Nether (altura 40) | torre de piedra negra con oro, 6 cofres, piglins y sabuesos de magma; en la azotea, el **trono** invoca al **Rey Piglin** |
 | **Templo submarino** | océanos profundos | pirámide de prismarina oscura con conducto, 4 cofres (corazón del mar, tridente…) y **guardianes del vacío** (50 de vida, su rayo marchita y oscurece) |
 
 **Brújula del explorador** (brújula, 4 mapas y 4 esmeraldas): clic derecho y apunta a la estructura del mod más cercana
@@ -214,6 +220,8 @@ Sueltan cristales de refinamiento, una gema encajable y un tótem nuevo, además
 | Rey Cíclope | Corona del cíclope (4 ojos de cíclope, 4 bloques de oro, bloque de diamante) | cualquier dimensión | 400 | llama a 2 cíclopes, Velocidad, pisotón el doble de seguido | ojos de cíclope, bloques de oro |
 | Reina Sculk | Corazón de sculk (4 fragmentos de eco, 4 catalizadores, resonita) | Abismo de Sculk | 450 | onda sónica cada 5 s (siempre: Oscuridad al golpear y ácaros cada 8 s) | fragmentos de eco, resonita, catalizador |
 | Archimago | altar del mago (en lo alto de la torre del mago) | torre del mago | 300 | llama a 2 vigías del vacío y gana Velocidad II | libros encantados raros |
+| **Rey Piglin** | trono (azotea del bastión del Rey Piglin) | Nether | 450 | llama a **2 brutos piglin**, gana Fuerza y lanza **3 bolas de fuego** cada 3 s | netherita, bloques de oro, plantilla de netherita |
+| **Gólem de cristal** | corazón de cristal (fondo de la geoda) | mundo normal, bajo tierra | 220 | Resistencia II y **estallido de cristal** cada 5 s (6 de daño y Lentitud a 6 bloques); siempre ralentiza al golpear | cristales luminosos, amatista, diamantes |
 | Señor del Vacío | Sello del vacío (4 fragmentos del vacío, 4 umbritas, ojo de Ender) | Tierras del Vacío | 500 | llama a 3 ballesteros y gana Resistencia II (hechizos del hechicero) | fragmentos del vacío, umbrita, estrella del Nether |
 
 ### Bosque de cristal (bioma del mundo normal)
@@ -412,13 +420,39 @@ Pico, hacha y pala de **umbrita, draconita y resonita**, cada una con habilidad 
 **Imán** (redstone, lapislázuli y 5 lingotes de hierro) y **Imán de resonita** (imán + 4 resonitas). Clic derecho para
 encenderlo (brilla); mientras esté en el inventario atrae objetos y experiencia a **8** o **16 bloques**.
 
+### Nether: 3 monstruos nuevos
+| Monstruo | Dónde | Vida | Golpe |
+|---|---|---|---|
+| **Sabueso de magma** | Páramos del Nether y deltas de basalto | 30 | rápido, **prende fuego** 4 s |
+| **Fuego fatuo de almas** | Valle de almas | 16 | vuela y dispara como un blaze; al tocar da **Marchitamiento** |
+| **Araña carmesí** | bosques carmesí y distorsionado | 26 | **Veneno** y fuego; trepa paredes |
+
+### Herrero enano
+En la **ciudad enana**. Clic derecho con un arma: la mejora (como la forja) pero cobrando **menas** en vez de cristales y con
+**+15 % de éxito**; si falla, el arma **no baja**. +1 a +3: 8 lingotes de hierro · +4 a +6: 6 de oro · +7 a +9: 3 diamantes ·
++10: 1 lingote de netherita. Sin pago, te dice cuánto cuesta y la probabilidad.
+
+### Mapas del tesoro
+**Mapa del tesoro** (mapa, lingote de oro y esmeralda; también en cofres de campamentos, barcos, bastiones, ciudad enana y
+templo del viento). Clic derecho: entierra un **cofre** a 120-300 bloques y te da un mapa con una **X roja**. El botín depende de
+la **dimensión** donde lo uses (mundo normal, Nether, End, Tierras del Vacío, Reino del Dragón, Abismo de Sculk, Islas del Cielo).
+
+### Pozo de los deseos
+Bloque (ladrillos de piedra, esmeralda y cubo de agua) que también aparece en su estructura. Clic derecho con **3 esmeraldas**:
+35 % un **efecto** bueno (Suerte, Velocidad, Regeneración…), 35 % un **objeto** al azar (de diamantes a manzanas doradas),
+22 % nada y 8 % una **maldición** (Mala suerte o Lentitud).
+
+### Cristal luminoso, nubes y plumas
+**Cristal luminoso**: da luz (nivel 12), se rompe con pico; sale en las geodas. **Nube sólida**: bloque blando que anula el
+daño por caída. **Pluma de roc** (la sueltan los rocs): clic derecho para **planear** 60 s (Caída lenta).
+
 ### Bolsa de minerales
 **Bolsa de minerales** (hilo, cofre y 5 cueros). Mientras esté en el inventario, guarda **sola** las menas, minerales en
 bruto, gemas y piedras que recoges (hasta 2048). La descripción muestra lo que lleva; **clic derecho** la vacía.
 
 ### Logros
-En el menú de **Progresos** (Esc → Progresos) hay una pestaña **Reino del Dragón** con 17 logros: entrar en cada dimensión, matar
-al Señor del Vacío, al archimago y a los cinco jefes, encontrar mazmorras, torres y templos, domar monturas y mascotas,
+En el menú de **Progresos** (Esc → Progresos) hay una pestaña **Reino del Dragón** con 20 logros: entrar en cada dimensión, matar
+al Señor del Vacío, al archimago, al Rey Piglin, al gólem de cristal y a los seis jefes, encontrar mazmorras, torres y templos, domar monturas y mascotas,
 construir un gólem de mena, vencer a uno corrupto, la bolsa de minerales y las manzanas de mena. Casi todos dan
 **experiencia y un premio** (fragmentos, manzanas, diamantes, netherita…).
 
@@ -535,7 +569,7 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-101 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+114 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
 objetos, **viajar** a dimensiones (o biomas) y **explorar** estructuras (entrar en ellas). Además, un capítulo de **3 misiones diarias** que cambian cada día.
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
@@ -566,10 +600,10 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 89 GameTests en un servidor headless:
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 97 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
-rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, clases, reputación con aldeas, mejora de armas, títulos, diario del explorador, misiones diarias, aldeanos nuevos, armas nuevas, herramientas de gema, imán, barra de vida, bosque de cristal, monturas, asedio a la aldea, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, torre del mago y archimago, eclipse, mascotas que pelean, gólem corrupto, guardián del vacío, bolsa de minerales, logros, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
+rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, clases, reputación con aldeas, mejora de armas, títulos, diario del explorador, misiones diarias, aldeanos nuevos, armas nuevas, herramientas de gema, imán, barra de vida, bosque de cristal, monturas, asedio a la aldea, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, torre del mago y archimago, eclipse, mascotas que pelean, gólem corrupto, guardián del vacío, bolsa de minerales, logros, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, Islas del Cielo y su portal, monstruos del Nether, Rey Piglin, gólem de cristal, herrero enano, pozo de los deseos, mapas del tesoro, corazón del dragón, botines y recetas.
 Uno de ellos revisa lo visual sin abrir el juego: que cada objeto, bloque y criatura tenga modelo y texturas,
 que cada nombre tenga traducción y que cada receta y botín cargue.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).

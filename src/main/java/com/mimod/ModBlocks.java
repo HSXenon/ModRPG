@@ -43,6 +43,8 @@ public final class ModBlocks {
             new RealmPortalBlock(() -> ModPortals.VOID_LANDS, portalSettings()), false);
     public static final RealmPortalBlock SCULK_PORTAL = register("sculk_portal",
             new RealmPortalBlock(() -> ModPortals.SCULK_ABYSS, portalSettings()), false);
+    public static final RealmPortalBlock SKY_PORTAL = register("sky_portal",
+            new RealmPortalBlock(() -> ModPortals.SKY_REALM, portalSettings()), false);
 
     private static AbstractBlock.Settings portalSettings() {
         return AbstractBlock.Settings.create().noCollision().strength(-1.0F).sounds(BlockSoundGroup.GLASS)

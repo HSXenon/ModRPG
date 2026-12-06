@@ -75,8 +75,16 @@ public final class Dungeons {
     public static final CoreBlock MAGE_ALTAR = Registry.register(Registries.BLOCK, id("mage_altar"), new CoreBlock(coreSettings(),
             List.of(), List.of(ModEntities.ARCHMAGE), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/mage_altar"))));
     public static final Item MAGE_ALTAR_ITEM = Registry.register(Registries.ITEM, id("mage_altar"), new BlockItem(MAGE_ALTAR, new Item.Settings()));
+    /** Trono del Rey Piglin (lo alto del bastión real). */
+    public static final CoreBlock PIGLIN_THRONE = Registry.register(Registries.BLOCK, id("piglin_throne"), new CoreBlock(coreSettings(),
+            List.of(), List.of(com.mimod.nether.NetherMobs.PIGLIN_KING), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/piglin_throne"))));
+    public static final Item PIGLIN_THRONE_ITEM = Registry.register(Registries.ITEM, id("piglin_throne"), new BlockItem(PIGLIN_THRONE, new Item.Settings()));
+    /** Corazón de la geoda gigante: despierta al gólem de cristal. */
+    public static final CoreBlock CRYSTAL_HEART = Registry.register(Registries.BLOCK, id("crystal_heart"), new CoreBlock(coreSettings(),
+            List.of(), List.of(com.mimod.adventure.AdventureMobs.CRYSTAL_GOLEM), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/crystal_geode"))));
+    public static final Item CRYSTAL_HEART_ITEM = Registry.register(Registries.ITEM, id("crystal_heart"), new BlockItem(CRYSTAL_HEART, new Item.Settings()));
     public static final BlockEntityType<CoreEntity> CORE_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("dungeon_core"),
-            BlockEntityType.Builder.create(CoreEntity::new, CORE, MAGE_ALTAR).build());
+            BlockEntityType.Builder.create(CoreEntity::new, CORE, MAGE_ALTAR, PIGLIN_THRONE, CRYSTAL_HEART).build());
 
     private static AbstractBlock.Settings coreSettings() {
         return AbstractBlock.Settings.create().mapColor(MapColor.BLACK).strength(-1F, 3600000F).sounds(BlockSoundGroup.STONE).luminance(s -> 7).dropsNothing();

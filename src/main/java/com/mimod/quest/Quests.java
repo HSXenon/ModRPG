@@ -45,6 +45,11 @@ public final class Quests {
         add(c, Type.VISIT, "minecraft:the_end", 1, "minecraft:ender_eye", 4, 80);
         add(c, Type.KILL, "minecraft:ender_dragon", 1, "minecraft:elytra", 1, 500);
         add(c, Type.KILL, "minecraft:warden", 1, "minecraft:echo_shard", 8, 400);
+        add(c, Type.KILL, "mimod:magma_hound", 5, "minecraft:magma_cream", 6, 70);
+        add(c, Type.KILL, "mimod:soul_wisp", 5, "minecraft:soul_lantern", 4, 70);
+        add(c, Type.KILL, "mimod:crimson_spider", 5, "minecraft:fermented_spider_eye", 4, 70);
+        add(c, Type.EXPLORE, "mimod:piglin_fortress", 1, "minecraft:gold_block", 2, 150);
+        add(c, Type.KILL, "mimod:piglin_king", 1, "minecraft:netherite_scrap", 4, 500);
 
         c = Chapter.DEPTHS;
         add(c, Type.KILL, "mimod:lost_miner", 5, "minecraft:raw_iron", 12, 40);
@@ -110,6 +115,14 @@ public final class Quests {
         add(c, Type.EXPLORE, "mimod:sunken_temple", 1, "minecraft:sponge", 4, 150);
         add(c, Type.KILL, "mimod:void_guardian", 3, "minecraft:heart_of_the_sea", 1, 200);
         add(c, Type.KILL, "mimod:corrupted_golem", 1, "minecraft:diamond", 4, 250);
+        add(c, Type.VISIT, "mimod:sky_realm", 1, "mimod:roc_feather", 2, 120);
+        add(c, Type.KILL, "mimod:roc", 3, "minecraft:phantom_membrane", 4, 120);
+        add(c, Type.EXPLORE, "mimod:wind_temple", 1, "mimod:wind_totem", 1, 200);
+        add(c, Type.EXPLORE, "mimod:dwarf_city", 1, "minecraft:iron_block", 2, 150);
+        add(c, Type.EXPLORE, "mimod:wishing_well", 1, "minecraft:emerald", 6, 60);
+        add(c, Type.EXPLORE, "mimod:crystal_geode", 1, "mimod:glow_crystal", 4, 120);
+        add(c, Type.KILL, "mimod:crystal_golem", 1, "mimod:refining_crystal", 3, 400);
+        add(c, Type.OBTAIN, "mimod:treasure_map", 1, "minecraft:gold_ingot", 6, 60);
         
         c = Chapter.INVENTIONS;
         add(c, Type.OBTAIN, "mimod:experience_flask", 1, "minecraft:experience_bottle", 8, 40);

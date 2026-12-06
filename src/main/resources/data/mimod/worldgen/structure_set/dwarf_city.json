@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "mimod:dwarf_city",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 40,
+    "separation": 16,
+    "salt": 73045162
+  }
+}

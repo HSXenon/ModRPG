@@ -12,6 +12,11 @@
     "mimod:sculk_cathedral",
     "mimod:wizard_tower",
     "mimod:void_shipwreck",
-    "mimod:sunken_temple"
+    "mimod:sunken_temple",
+    "mimod:wind_temple",
+    "mimod:dwarf_city",
+    "mimod:wishing_well",
+    "mimod:crystal_geode",
+    "mimod:piglin_fortress"
   ]
 }

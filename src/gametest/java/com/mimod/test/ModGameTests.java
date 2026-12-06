@@ -34,6 +34,8 @@ import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.passive.PigEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.loot.context.LootContextParameterSet;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
@@ -1330,11 +1332,11 @@ public class ModGameTests implements FabricGameTest {
     public void modAdvancementsAreLoaded(TestContext ctx) {
         var loader = ctx.getWorld().getServer().getAdvancementLoader();
         for (String name : List.of("root", "void_lands", "boss_hunter", "archmage", "sunken_temple", "tamer", "ore_golem", "corrupted_golem", "ore_bag",
-                "enchanted_apple")) {
+                "enchanted_apple", "sky_realm", "piglin_king", "crystal_golem")) {
             ctx.assertTrue(loader.get(Identifier.of("mimod", name)) != null, "Falta el logro " + name);
         }
         var boss = loader.get(Identifier.of("mimod", "boss_hunter")).value();
-        ctx.assertTrue(boss.requirements().getLength() == 5 && boss.rewards().experience() == 1000, "Cazajefes mal configurado");
+        ctx.assertTrue(boss.requirements().getLength() == 6 && boss.rewards().experience() == 1000, "Cazajefes mal configurado");
         ctx.complete();
     }
 
@@ -1390,7 +1392,7 @@ public class ModGameTests implements FabricGameTest {
     public void explorerCompassSearchesModStructures(TestContext ctx) {
         var structures = ctx.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE);
         var tag = structures.getEntryList(com.mimod.world.Dungeons.EXPLORABLE);
-        ctx.assertTrue(tag.isPresent() && tag.get().size() == 12, "La etiqueta mimod:explorable no tiene las 12 estructuras");
+        ctx.assertTrue(tag.isPresent() && tag.get().size() == 17, "La etiqueta mimod:explorable no tiene las 17 estructuras");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.world.Dungeons.EXPLORER_COMPASS));
         player.getMainHandStack().use(ctx.getWorld(), player, net.minecraft.util.Hand.MAIN_HAND);
@@ -1972,12 +1974,159 @@ public class ModGameTests implements FabricGameTest {
 
     // ------------------------------------------------------------------ misiones de exploración
 
+    // ------------------------------------------------------------------ cielo, enanos, tesoros, deseos, cristal y Nether
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void skyPortalLightsWithQuartzAndTheSkyRealmExists(TestContext ctx) {
+        BlockPos bottom = buildFrame(ctx, Blocks.QUARTZ_BLOCK);
+        ignite(ctx, ModPortals.SKY_REALM, bottom, true);
+        assertInteriorIs(ctx, ModBlocks.SKY_PORTAL);
+        ctx.assertTrue(ctx.getWorld().getServer().getWorld(com.mimod.DragonRealmMod.SKY_REALM) != null, "No existe la dimensión del cielo");
+        ctx.assertTrue(com.mimod.adventure.Adventures.CLOUD.getDefaultState().isSolidBlock(ctx.getWorld(), BlockPos.ORIGIN), "La nube no es sólida");
+        ctx.assertTrue(com.mimod.adventure.Adventures.GLOW_CRYSTAL.getDefaultState().getLuminance() >= 10, "El cristal no da luz");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void netherMobsApplyTheirEffects(TestContext ctx) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+        for (var type : List.of(com.mimod.nether.NetherMobs.MAGMA_HOUND, com.mimod.nether.NetherMobs.SOUL_WISP, com.mimod.nether.NetherMobs.CRIMSON_SPIDER)) {
+            var mob = ctx.spawnMob(type, new BlockPos(1, 2, 1));
+            mob.setAiDisabled(true);
+            PigEntity pig = ctx.spawnMob(EntityType.PIG, new BlockPos(2, 2, 1));
+            mob.tryAttack(pig);
+            boolean ok = type == com.mimod.nether.NetherMobs.MAGMA_HOUND ? pig.isOnFire()
+                    : type == com.mimod.nether.NetherMobs.SOUL_WISP ? pig.hasStatusEffect(StatusEffects.WITHER) : pig.hasStatusEffect(StatusEffects.POISON);
+            ctx.assertTrue(ok, "El golpe de " + type.getUntranslatedName() + " no aplicó su efecto");
+            mob.discard();
+            pig.discard();
+        }
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 100)
+    public void piglinKingCallsBrutesAndThrowsFireballs(TestContext ctx) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+        var king = ctx.spawnMob(com.mimod.nether.NetherMobs.PIGLIN_KING, new BlockPos(2, 2, 2));
+        PigEntity pig = ctx.spawnMob(EntityType.PIG, new BlockPos(2, 2, 4));
+        pig.setAiDisabled(true);
+        ctx.assertTrue(king.fireballs(ctx.getWorld(), pig) == 3, "No lanzó 3 bolas de fuego");
+        ctx.assertTrue(ctx.getWorld().getEntitiesByType(EntityType.SMALL_FIREBALL, king.getBoundingBox().expand(4), e -> true).size() == 3,
+                "No aparecieron las bolas de fuego");
+        king.setHealth(king.getMaxHealth() / 3);
+        ctx.runAtEveryTick(() -> {
+            var brutes = ctx.getWorld().getEntitiesByType(EntityType.PIGLIN_BRUTE, king.getBoundingBox().expand(8), e -> true);
+            if (brutes.size() >= 2 && king.hasStatusEffect(StatusEffects.STRENGTH)) {
+                brutes.forEach(net.minecraft.entity.Entity::discard);
+                ctx.getWorld().getEntitiesByType(EntityType.SMALL_FIREBALL, king.getBoundingBox().expand(16), e -> true).forEach(net.minecraft.entity.Entity::discard);
+                ctx.complete();
+            }
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void crystalGolemShatterHurtsNearby(TestContext ctx) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) ctx.setBlockState(new BlockPos(x, 1, z), Blocks.STONE);
+        var golem = ctx.spawnMob(com.mimod.adventure.AdventureMobs.CRYSTAL_GOLEM, new BlockPos(1, 2, 1));
+        golem.setAiDisabled(true);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        player.setPosition(ctx.getAbsolute(new net.minecraft.util.math.Vec3d(4, 2, 4)));
+        ctx.assertTrue(golem.shatter(ctx.getWorld()) == 1, "El estallido no alcanzó al jugador");
+        // (el servidor de pruebas está en pacífico: el daño de monstruos a jugadores es 0, así que se mira la Lentitud)
+        ctx.assertTrue(player.hasStatusEffect(StatusEffects.SLOWNESS), "El estallido de cristal no ralentizó al jugador");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void dwarfSmithUpgradesWithOres(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var dwarf = ctx.spawnMob(com.mimod.adventure.AdventureMobs.DWARF_SMITH, new BlockPos(1, 2, 1));
+        dwarf.setAiDisabled(true);
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        player.getInventory().insertStack(new ItemStack(Items.IRON_INGOT, 8));
+        ctx.assertTrue(dwarf.smith(player, sword, 0F) == com.mimod.rpg.WeaponUpgrade.Result.SUCCESS && com.mimod.rpg.WeaponUpgrade.level(sword) == 1,
+                "El enano no mejoró la espada");
+        ctx.assertTrue(player.getInventory().count(Items.IRON_INGOT) == 0, "No cobró los 8 lingotes de hierro");
+        ctx.assertTrue(dwarf.smith(player, sword, 0F) == com.mimod.rpg.WeaponUpgrade.Result.NO_CRYSTALS, "Mejoró sin pagar");
+        com.mimod.rpg.WeaponUpgrade.setLevel(sword, 5);
+        player.getInventory().insertStack(new ItemStack(Items.GOLD_INGOT, 6));
+        ctx.assertTrue(dwarf.smith(player, sword, 0.999F) == com.mimod.rpg.WeaponUpgrade.Result.FAIL && com.mimod.rpg.WeaponUpgrade.level(sword) == 5
+                && player.getInventory().count(Items.GOLD_INGOT) == 0, "Con el enano el arma no debe bajar de nivel (y cobra oro)");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void wishingWellGrantsEveryKindOfWish(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var seen = java.util.EnumSet.noneOf(com.mimod.adventure.Adventures.Wish.class);
+        var random = net.minecraft.util.math.random.Random.create(42);
+        for (int i = 0; i < 200; i++) seen.add(com.mimod.adventure.Adventures.wish(player, random));
+        ctx.assertTrue(seen.size() == 4, "Faltan resultados del pozo: " + seen);
+        ctx.assertTrue(!player.getStatusEffects().isEmpty(), "El pozo no dio ningún efecto");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 200)
+    public void treasureMapBuriesAChestWithLootOfItsDimension(TestContext ctx) {
+        // el mundo de pruebas es plano y vacío: se prueba en el Nether (cuevas con techo)
+        ServerWorld nether = ctx.getWorld().getServer().getWorld(net.minecraft.world.World.NETHER);
+        BlockPos origin = new BlockPos(2000, 64, 2000);
+        var pos = com.mimod.adventure.Adventures.bury(nether, origin, net.minecraft.util.math.random.Random.create(7));
+        ctx.assertTrue(pos.isPresent(), "No se enterró el cofre");
+        BlockPos chest = pos.get();
+        ctx.assertTrue(nether.getBlockEntity(chest) instanceof net.minecraft.block.entity.ChestBlockEntity box
+                && box.getLootTable() != null && box.getLootTable().getValue().getPath().equals("chests/treasure_nether"), "El cofre no tiene el botín del Nether");
+        double distance = Math.sqrt(chest.getSquaredDistance(origin.getX(), chest.getY(), origin.getZ()));
+        ctx.assertTrue(distance >= 110 && distance <= 310, "Cofre a " + distance + " bloques");
+        nether.setBlockState(chest, Blocks.AIR.getDefaultState());
+        ctx.assertTrue(com.mimod.adventure.Adventures.treasureLoot(net.minecraft.world.World.OVERWORLD).getValue().getPath().equals("chests/treasure_overworld"),
+                "Botín del mundo normal");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 400)
+    public void throneAndHeartSummonTheirBosses(TestContext ctx) {
+        BlockPos throne = new BlockPos(1, 1, 1), heart = new BlockPos(3, 1, 3);
+        ctx.setBlockState(throne, com.mimod.world.Dungeons.PIGLIN_THRONE);
+        ctx.setBlockState(heart, com.mimod.world.Dungeons.CRYSTAL_HEART);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var seen = new java.util.HashSet<EntityType<?>>();
+        ctx.runAtEveryTick(() -> {
+            boolean active = false;
+            for (BlockPos rel : List.of(throne, heart)) {
+                if (ctx.getBlockEntity(rel) instanceof com.mimod.world.Dungeons.CoreEntity core) {
+                    active = true;
+                    var alive = core.alive(ctx.getWorld());
+                    alive.forEach(e -> seen.add(e.getType()));
+                    alive.forEach(LivingEntity::kill);
+                }
+            }
+            if (active) return;
+            ctx.assertTrue(seen.contains(com.mimod.nether.NetherMobs.PIGLIN_KING) && seen.contains(com.mimod.adventure.AdventureMobs.CRYSTAL_GOLEM),
+                    "Los núcleos no invocaron a sus jefes: " + seen);
+            for (BlockPos rel : List.of(throne, heart)) {
+                ctx.assertTrue(ctx.getBlockEntity(rel) instanceof net.minecraft.block.entity.ChestBlockEntity chest && chest.getLootTable() != null,
+                        "El núcleo no se convirtió en cofre");
+            }
+            for (String name : List.of("wind_temple", "dwarf_city", "wishing_well", "crystal_geode", "piglin_fortress")) {
+                ctx.assertTrue(ctx.getWorld().getStructureTemplateManager().getTemplate(Identifier.of("mimod", name)).isPresent(), "Falta la plantilla " + name);
+            }
+            ctx.assertTrue(ctx.getWorld().getStructureTemplateManager().getTemplate(Identifier.of("mimod", "dwarf_city")).get().getSize().getX() == 27,
+                    "Ciudad enana");
+            removePlayer(ctx, player);
+            ctx.complete();
+        });
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void newChaptersHaveQuests(TestContext ctx) {
         for (Quest.Chapter chapter : List.of(Quest.Chapter.EXPLORATION, Quest.Chapter.INVENTIONS)) {
             ctx.assertTrue(Quests.ALL.stream().filter(q -> q.chapter() == chapter).count() >= 6, "Capítulo con pocas misiones: " + chapter);
         }
-        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 10, "Una misión por estructura nueva");
+        ctx.assertTrue(Quests.ALL.stream().filter(q -> q.type() == Quest.Type.EXPLORE).count() == 15, "Una misión por estructura nueva");
         ServerPlayerEntity player = survivalPlayer(ctx, 2);
         ctx.assertTrue(!QuestManager.insideStructure(player, Identifier.of(DragonRealmMod.MOD_ID, "stone_ruin")), "Fuera de cualquier estructura");
         removePlayer(ctx, player);

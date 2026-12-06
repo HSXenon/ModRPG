@@ -52,6 +52,10 @@ public class DragonRealmMod implements ModInitializer {
     public static final RegistryKey<World> SCULK_ABYSS =
             RegistryKey.of(RegistryKeys.WORLD, Identifier.of(MOD_ID, "sculk_abyss"));
 
+    /** Isla del Cielo: islas flotantes y nubes: data/mimod/dimension/sky_realm.json */
+    public static final RegistryKey<World> SKY_REALM =
+            RegistryKey.of(RegistryKeys.WORLD, Identifier.of(MOD_ID, "sky_realm"));
+
     /** Máximo de corazones extra que se pueden ganar (cada corazón = 2 de vida). */
     private static final int MAX_EXTRA_HEARTS = 10;
     private static final String HEART_PREFIX = "heart_";
@@ -81,6 +85,7 @@ public class DragonRealmMod implements ModInitializer {
         SingleOreFeature.init();
         com.mimod.world.MobProgression.init();
         com.mimod.world.Dungeons.init();
+        com.mimod.adventure.Adventures.init();
         com.mimod.world.WorldEvents.init();
         com.mimod.ore.OreApples.init();
     }

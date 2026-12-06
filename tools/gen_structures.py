@@ -30,6 +30,7 @@ class Tag:
 def Byte(v): return Tag(1, v)
 def Short(v): return Tag(2, v)
 def Int(v): return Tag(3, v)
+def Double(v): return Tag(6, v)
 def String(v): return Tag(8, v)
 def List(tid, items): return Tag(9, (tid, items))
 def Compound(d): return Tag(10, d)
@@ -40,6 +41,7 @@ def _payload(tag):
     if t == 1: return struct.pack(">b", v)
     if t == 2: return struct.pack(">h", v)
     if t == 3: return struct.pack(">i", v)
+    if t == 6: return struct.pack(">d", v)
     if t == 8:
         b = v.encode("utf-8")
         return struct.pack(">H", len(b)) + b
@@ -75,6 +77,14 @@ class Template:
     def __init__(self, size):
         self.size = size
         self.blocks = {}
+        self.entities = []
+
+    def entity(self, pos, entity_id):
+        """Criatura guardada en la plantilla (no desaparece)."""
+        self.entities.append(Compound({
+            "pos": List(6, [Double(c + 0.5 if i != 1 else float(c)) for i, c in enumerate(pos)]),
+            "blockPos": List(3, [Int(c) for c in pos]),
+            "nbt": Compound({"id": String(entity_id), "PersistenceRequired": Byte(1)})}))
 
     def set(self, pos, name, props=None, be=None):
         if all(0 <= pos[i] < self.size[i] for i in range(3)):
@@ -106,7 +116,7 @@ class Template:
             "size": List(3, [Int(c) for c in self.size]),
             "palette": List(10, palette),
             "blocks": List(10, blocks),
-            "entities": List(10, []),
+            "entities": List(10, self.entities),
         })
         write_nbt(os.path.join(DATA, "structure", name + ".nbt"), root)
 
@@ -641,6 +651,171 @@ def sunken_temple():
     t.save("sunken_temple")
 
 
+# ------------------------------------------------------------------------------------------- aventuras (cielo, enanos, pozo, geoda, bastión)
+def wind_temple():
+    """Templo del viento: plataforma de nubes con columnas de cuarzo, techo abierto y cofres."""
+    S, H = 17, 12
+    t = Template((S, H, S))
+    c = S // 2
+    for x in range(S):
+        for z in range(S):
+            d = math.hypot(x - c, z - c)
+            if d <= 8.4:
+                t.set((x, 0, z), "mimod:cloud")
+            if d <= 6.4:
+                t.set((x, 1, z), "minecraft:smooth_quartz" if (x + z) % 2 else "minecraft:quartz_bricks")
+    for a in range(8):
+        x, z = c + round(5.5 * math.cos(a * math.pi / 4)), c + round(5.5 * math.sin(a * math.pi / 4))
+        t.fill((x, 2, z), (x, 8, z), "minecraft:quartz_pillar", {"axis": "y"})
+        t.set((x, 9, z), "minecraft:chiseled_quartz_block")
+    for x in range(S):
+        for z in range(S):
+            if 4.6 <= math.hypot(x - c, z - c) <= 6.4:
+                t.set((x, 10, z), "minecraft:smooth_quartz_slab", {"type": "bottom", "waterlogged": "false"})
+    t.fill((c - 1, 2, c - 1), (c + 1, 2, c + 1), "minecraft:quartz_bricks")
+    t.set((c, 3, c), "minecraft:beacon")
+    for x, z, f in ((c - 3, c, "east"), (c + 3, c, "west"), (c, c + 3, "north")):
+        put(t, (x, 2, z), chest("mimod:chests/wind_temple", f))
+    put(t, (c, 2, c - 3), spawner("mimod:roc"))
+    t.save("wind_temple")
+
+
+def dwarf_city():
+    """Ciudad enana: gran sala de pizarra con forjas, casas, lava y tres herreros enanos."""
+    W, H = 27, 10
+    t = Template((W, H, W))
+    for x in range(W):
+        for z in range(W):
+            t.set((x, 0, z), "minecraft:polished_deepslate" if (x + z) % 4 else "minecraft:deepslate_tiles")
+            t.set((x, H - 1, z), "minecraft:deepslate_bricks")
+            for y in range(1, H - 1):
+                edge = x in (0, W - 1) or z in (0, W - 1)
+                t.set((x, y, z), "minecraft:deepslate_bricks" if edge else AIR)
+    for i in range(3, W - 3, 6):
+        for x, z in ((i, 3), (i, W - 4)):
+            t.fill((x, 1, z), (x, H - 2, z), "minecraft:chiseled_deepslate")
+            put(t, (x, H - 2, z + (1 if z < W // 2 else -1)), lantern(hanging=True))
+    c = W // 2
+    # canal de lava en cruz, con rejas por encima
+    for i in range(2, W - 2):
+        if abs(i - c) > 2:
+            t.set((i, 0, c), "minecraft:lava", {"level": "0"})
+            t.set((i, 1, c), "minecraft:iron_bars", {"east": "true", "west": "true", "north": "false", "south": "false", "waterlogged": "false"})
+    # tres forjas, cada una con su herrero
+    for fx, fz in ((5, 6), (c, 6), (W - 6, 6)):
+        t.fill((fx - 1, 1, fz), (fx + 1, 1, fz), "minecraft:blast_furnace", {"facing": "south", "lit": "true"})
+        t.set((fx, 2, fz), "minecraft:smithing_table")
+        t.set((fx, 1, fz + 2), "minecraft:anvil", {"facing": "north"})
+        t.entity((fx, 1, fz + 3), "mimod:dwarf_smith")
+    # casas
+    for hx in (3, 10, 17):
+        hz = W - 8
+        box_walls(t, (hx, 1, hz), (hx + 5, 4, hz + 5), "minecraft:polished_blackstone_bricks")
+        t.fill((hx, 5, hz), (hx + 5, 5, hz + 5), "minecraft:deepslate_tile_slab", {"type": "bottom", "waterlogged": "false"})
+        t.set((hx + 2, 1, hz), AIR)
+        t.set((hx + 2, 2, hz), AIR)
+        put(t, (hx + 2, 1, hz + 4), chest("mimod:chests/dwarf_city", "north"))
+        put(t, (hx + 4, 3, hz + 4), lantern())
+    for y in (1, 2, 3):
+        t.set((c, y, 0), AIR)
+    t.save("dwarf_city")
+
+
+def wishing_well():
+    """Pozo de los deseos: anillo de piedra, techo de madera y el pozo en el centro."""
+    t = Template((7, 6, 7))
+    t.fill((0, 0, 0), (6, 0, 6), "minecraft:cobblestone")
+    for x in range(1, 6):
+        for z in range(1, 6):
+            if x in (1, 5) or z in (1, 5):
+                t.set((x, 1, z), "minecraft:stone_bricks")
+            else:
+                t.set((x, 1, z), "minecraft:water", {"level": "0"})
+    t.set((3, 1, 3), "mimod:wishing_well")
+    for x, z in ((1, 1), (5, 1), (1, 5), (5, 5)):
+        t.fill((x, 2, z), (x, 3, z), "minecraft:oak_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"})
+    t.fill((1, 4, 1), (5, 4, 5), "minecraft:spruce_slab", {"type": "bottom", "waterlogged": "false"})
+    t.fill((2, 5, 2), (4, 5, 4), "minecraft:spruce_slab", {"type": "bottom", "waterlogged": "false"})
+    put(t, (3, 3, 3), lantern(hanging=True))
+    t.save("wishing_well")
+
+
+def crystal_geode():
+    """Geoda gigante: cáscara de basalto y calcita, cristales que dan luz y el corazón del gólem guardián."""
+    R = 10
+    S = 2 * R + 1
+    rng = random.Random(55)
+    t = Template((S, S, S))
+    for x in range(S):
+        for y in range(S):
+            for z in range(S):
+                d = math.dist((x, y * 1.2, z), (R, R * 1.2, R))
+                if d > R + 0.5:
+                    continue
+                if d > R - 1:
+                    t.set((x, y, z), "minecraft:smooth_basalt")
+                elif d > R - 2:
+                    t.set((x, y, z), "minecraft:calcite")
+                elif d > R - 3:
+                    t.set((x, y, z), "mimod:glow_crystal" if rng.random() < 0.18 else "minecraft:amethyst_block")
+                else:
+                    t.set((x, y, z), AIR)
+    for _ in range(40):
+        x, y, z = rng.randrange(S), rng.randrange(3, S - 3), rng.randrange(S)
+        if t.blocks.get((x, y, z), (None,))[0] == AIR and t.blocks.get((x, y - 1, z), (None,))[0] in ("minecraft:amethyst_block", "mimod:glow_crystal"):
+            t.set((x, y, z), "minecraft:amethyst_cluster", {"facing": "up", "waterlogged": "false"})
+    floor = next(y for y in range(S) if t.blocks.get((R, y, R), (None,))[0] == AIR)
+    t.fill((R - 1, floor, R - 1), (R + 1, floor, R + 1), "minecraft:amethyst_block")
+    t.set((R, floor + 1, R), "mimod:crystal_heart")
+    put(t, (R + 3, floor, R), chest("mimod:chests/crystal_geode", "west"))
+    t.save("crystal_geode")
+
+
+def piglin_fortress():
+    """Bastión mejorado: torre de piedra negra con oro, cofres y el trono del Rey Piglin arriba."""
+    S, H = 21, 18
+    rng = random.Random(66)
+    t = Template((S, H, S))
+    bricks = ["minecraft:polished_blackstone_bricks", "minecraft:cracked_polished_blackstone_bricks", "minecraft:gilded_blackstone"]
+    for x in range(S):
+        for z in range(S):
+            for y in range(0, H - 4):
+                edge = x in (0, S - 1) or z in (0, S - 1)
+                if y == 0 or edge or y in (6, 12):
+                    t.set((x, y, z), rng.choices(bricks, (70, 25, 5))[0])
+                else:
+                    t.set((x, y, z), AIR)
+    # escalera de caracol en una esquina
+    for y in range(1, H - 4):
+        a = y % 4
+        x, z = ((2, 2), (3, 2), (3, 3), (2, 3))[a]
+        t.set((x, y, z), "minecraft:blackstone")
+        for dy in (1, 2):
+            if y + dy in (6, 12):
+                t.set((x, y + dy, z), AIR)
+    t.fill((2, 6, 2), (4, 6, 4), AIR)
+    t.fill((2, 12, 2), (4, 12, 4), AIR)
+    for y in (1, 7):
+        for x, z, f in ((S - 3, S - 3, "north"), (S - 3, 3, "south"), (3, S - 3, "east")):
+            put(t, (x, y, z), chest("mimod:chests/piglin_fortress", f))
+    for y in range(1, 4):
+        t.set((S // 2, y, 0), AIR)
+    c = S // 2
+    # azotea con almenas, oro y el trono
+    for i in range(S):
+        for x, z in ((i, 0), (i, S - 1), (0, i), (S - 1, i)):
+            if i % 2 == 0:
+                t.set((x, H - 4, z), "minecraft:polished_blackstone_bricks")
+    t.fill((c - 2, 13, c - 2), (c + 2, 13, c + 2), "minecraft:gold_block")
+    t.set((c, 14, c), "mimod:piglin_throne")
+    for x, z in ((c - 3, c - 3), (c + 3, c - 3), (c - 3, c + 3), (c + 3, c + 3)):
+        t.fill((x, 13, z), (x, 15, z), "minecraft:polished_blackstone_wall",
+               {"east": "none", "west": "none", "north": "none", "south": "none", "up": "true", "waterlogged": "false"})
+        put(t, (x, 16, z), lantern(soul=True))
+    t.fill((c - 1, 1, c - 1), (c + 1, 1, c + 1), "minecraft:magma_block")
+    t.save("piglin_fortress")
+
+
 # ------------------------------------------------------------------------------------------- worldgen
 def write_json(rel, obj):
     path = os.path.join(DATA, rel)
@@ -708,7 +883,7 @@ def write_loot():
     basic = [("minecraft:bread", 20, 2, 6), ("minecraft:apple", 15, 1, 4), ("minecraft:torch", 15, 4, 12), ("minecraft:coal", 15, 2, 8),
              ("minecraft:iron_ingot", 10, 1, 4), ("minecraft:gold_ingot", 6, 1, 3), ("minecraft:string", 10, 2, 6),
              ("minecraft:map", 4, 1, 1), ("minecraft:compass", 3, 1, 1), ("mimod:waystone", 3, 1, 1), ("mimod:totem_core", 2, 1, 1)]
-    loot("traveler_camp", (3, 6), basic + [("minecraft:leather", 10, 2, 5), ("minecraft:cooked_beef", 12, 2, 5)])
+    loot("traveler_camp", (3, 6), basic + [("minecraft:leather", 10, 2, 5), ("minecraft:cooked_beef", 12, 2, 5), ("mimod:treasure_map", 3, 1, 1)])
     loot("stone_ruin", (3, 6), basic + [("minecraft:emerald", 6, 1, 3), ("minecraft:iron_sword", 4, 1, 1, True),
                                         ("minecraft:diamond", 2, 1, 2), ("minecraft:totem_of_undying", 1, 1, 1)])
     loot("abandoned_cabin", (3, 7), basic + [("minecraft:book", 8, 1, 3), ("minecraft:iron_axe", 4, 1, 1, True),
@@ -740,12 +915,47 @@ def write_loot():
                                         ("minecraft:experience_bottle", 10, 6, 16), ("mimod:totem_core", 4, 1, 2)])
     loot("void_shipwreck", (4, 8), [("mimod:void_shard", 18, 2, 6), ("minecraft:emerald", 12, 2, 6), ("minecraft:gold_ingot", 12, 2, 6),
                                     ("minecraft:prismarine_crystals", 10, 2, 6), ("minecraft:nautilus_shell", 5, 1, 2), ("mimod:umbrite", 5, 1, 2),
-                                    ("minecraft:map", 6, 1, 1), ("minecraft:diamond", 5, 1, 2), ("minecraft:trident", 1, 1, 1, True),
+                                    ("mimod:treasure_map", 6, 1, 1), ("minecraft:diamond", 5, 1, 2), ("minecraft:trident", 1, 1, 1, True),
                                     ("minecraft:book", 4, 1, 1, "treasure")])
     loot("sunken_temple", (5, 9), [("minecraft:heart_of_the_sea", 2, 1, 1), ("minecraft:prismarine_shard", 14, 3, 8), ("minecraft:sponge", 6, 1, 3),
                                    ("minecraft:gold_block", 6, 1, 2), ("minecraft:diamond", 8, 2, 4), ("mimod:resonite", 5, 1, 2),
                                    ("minecraft:trident", 2, 1, 1, True), ("minecraft:book", 6, 1, 1, "treasure"), ("mimod:refining_crystal", 4, 1, 1),
                                    ("minecraft:enchanted_golden_apple", 1, 1, 1), ("minecraft:totem_of_undying", 2, 1, 1)])
+
+    # aventuras
+    loot("wind_temple", (4, 8), [("mimod:roc_feather", 16, 1, 3), ("minecraft:phantom_membrane", 10, 1, 4), ("minecraft:diamond", 8, 1, 3),
+                                 ("minecraft:elytra", 1, 1, 1), ("mimod:wind_totem", 3, 1, 1), ("mimod:treasure_map", 6, 1, 1),
+                                 ("minecraft:feather", 14, 3, 9), ("mimod:refining_crystal", 4, 1, 2), ("minecraft:enchanted_book", 5, 1, 1, True)])
+    loot("dwarf_city", (4, 8), [("minecraft:iron_ingot", 18, 3, 9), ("minecraft:gold_ingot", 12, 2, 6), ("minecraft:diamond", 6, 1, 3),
+                                ("minecraft:netherite_scrap", 2, 1, 1), ("mimod:refining_crystal", 6, 1, 2), ("minecraft:iron_pickaxe", 5, 1, 1, True),
+                                ("minecraft:diamond_pickaxe", 2, 1, 1, True), ("mimod:ore_bag", 2, 1, 1), ("mimod:treasure_map", 5, 1, 1),
+                                ("minecraft:coal", 14, 4, 12)])
+    loot("crystal_geode", (6, 9), [("mimod:glow_crystal", 16, 2, 6), ("minecraft:amethyst_shard", 16, 4, 12), ("minecraft:diamond", 10, 2, 5),
+                                   ("mimod:refining_crystal", 8, 1, 3), ("minecraft:emerald", 10, 2, 6), ("mimod:totem_core", 4, 1, 2),
+                                   ("minecraft:totem_of_undying", 2, 1, 1), ("minecraft:enchanted_golden_apple", 1, 1, 1)])
+    loot("piglin_fortress", (4, 8), [("minecraft:gold_ingot", 18, 3, 9), ("minecraft:gold_block", 6, 1, 2), ("minecraft:netherite_scrap", 4, 1, 2),
+                                     ("minecraft:golden_carrot", 10, 2, 6), ("minecraft:crying_obsidian", 8, 1, 4), ("minecraft:golden_sword", 5, 1, 1, True),
+                                     ("minecraft:fire_charge", 8, 2, 6), ("mimod:treasure_map", 4, 1, 1), ("minecraft:ancient_debris", 2, 1, 1)])
+    loot("piglin_throne", (6, 10), [("minecraft:netherite_ingot", 3, 1, 1), ("minecraft:netherite_scrap", 8, 1, 3), ("minecraft:gold_block", 12, 2, 4),
+                                    ("minecraft:enchanted_golden_apple", 2, 1, 1), ("minecraft:golden_axe", 6, 1, 1, "levels"),
+                                    ("mimod:refining_crystal", 8, 1, 3), ("mimod:flame_totem", 3, 1, 1), ("minecraft:totem_of_undying", 3, 1, 1),
+                                    ("minecraft:netherite_upgrade_smithing_template", 2, 1, 1), ("minecraft:diamond", 10, 2, 6)])
+    # cofres enterrados de los mapas del tesoro, según la dimensión
+    gems = [("minecraft:diamond", 10, 1, 4), ("minecraft:emerald", 14, 2, 8), ("minecraft:gold_ingot", 14, 3, 9),
+            ("mimod:refining_crystal", 6, 1, 2), ("minecraft:golden_apple", 6, 1, 2), ("mimod:treasure_map", 4, 1, 1)]
+    loot("treasure_overworld", (5, 8), gems + [("minecraft:iron_ingot", 14, 3, 9), ("minecraft:heart_of_the_sea", 2, 1, 1),
+                                               ("minecraft:book", 6, 1, 1, "treasure"), ("mimod:totem_core", 3, 1, 1)])
+    loot("treasure_nether", (5, 8), gems + [("minecraft:netherite_scrap", 6, 1, 2), ("minecraft:gold_block", 6, 1, 2),
+                                            ("minecraft:blaze_rod", 10, 2, 5), ("mimod:flame_totem", 2, 1, 1)])
+    loot("treasure_end", (5, 8), gems + [("minecraft:ender_pearl", 12, 2, 6), ("minecraft:shulker_shell", 6, 1, 2),
+                                         ("minecraft:elytra", 1, 1, 1), ("minecraft:dragon_breath", 6, 1, 3)])
+    loot("treasure_void_lands", (5, 8), gems + [("mimod:void_shard", 14, 2, 6), ("mimod:umbrite", 8, 1, 3), ("mimod:wind_totem", 2, 1, 1)])
+    loot("treasure_dragon_realm", (5, 8), gems + [("mimod:draconite", 10, 1, 3), ("minecraft:dragon_breath", 6, 1, 3),
+                                                  ("mimod:storm_totem", 2, 1, 1)])
+    loot("treasure_sculk_abyss", (5, 8), gems + [("minecraft:echo_shard", 10, 1, 4), ("mimod:resonite", 8, 1, 3),
+                                                 ("mimod:echo_totem", 2, 1, 1)])
+    loot("treasure_sky_realm", (5, 8), gems + [("mimod:roc_feather", 14, 1, 4), ("minecraft:phantom_membrane", 10, 2, 5),
+                                               ("minecraft:elytra", 1, 1, 1), ("mimod:wind_totem", 3, 1, 1)])
 
 
 if __name__ == "__main__":
@@ -782,5 +992,17 @@ if __name__ == "__main__":
              ["mimod:dragon_highlands"], height=96)
     register("sculk_cathedral", "none", 36, 14, 62034953, [("sculk_stalker", 40, 1, 3), ("echo_archer", 30, 1, 2), ("echo_wraith", 30, 1, 2)],
              ["mimod:sculk_caverns", "mimod:echo_hollows", "mimod:silent_depths"], height=16, step="underground_structures")
+    # aventuras
+    wind_temple()
+    dwarf_city()
+    wishing_well()
+    crystal_geode()
+    piglin_fortress()
+    register("wind_temple", "none", 24, 8, 73045161, [("roc", 100, 1, 2)], ["mimod:sky_islands"], height=140)
+    register("dwarf_city", "beard_box", 40, 16, 73045162, [], ["#minecraft:is_overworld"], height=-24, step="underground_structures")
+    register("wishing_well", "beard_thin", 28, 10, 73045163, [], OVERWORLD_BIOMES + ["minecraft:desert"])
+    register("crystal_geode", "none", 32, 12, 73045164, [], ["#minecraft:is_overworld"], height=-40, step="underground_structures")
+    register("piglin_fortress", "beard_box", 30, 12, 73045165, [("minecraft:piglin", 60, 2, 4), ("magma_hound", 40, 1, 2)],
+             ["#minecraft:is_nether"], height=40)
     write_loot()
     print("Estructuras generadas en", os.path.normpath(DATA))

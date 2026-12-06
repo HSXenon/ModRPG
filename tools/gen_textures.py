@@ -957,6 +957,7 @@ def gen_portals():
     out("block/dragon_portal.png", portal_tex((60, 10, 110), (180, 50, 255)))
     out("block/void_portal.png", portal_tex((10, 60, 80), (90, 240, 230)))
     out("block/sculk_portal.png", portal_tex((2, 20, 26), (40, 230, 215)))
+    out("block/sky_portal.png", portal_tex((120, 170, 230), (250, 250, 255)))
 
 
 # ------------------------------------------------------------------------------------------- horno factoría
@@ -1527,6 +1528,75 @@ def gen_weapons_tools():
         out(f"item/{name}.png", item_from_art(MAGNET, pal))
 
 
+def gen_adventures():
+    # Nube sólida, cristal luminoso, pozo de los deseos y núcleos del Rey Piglin y del gólem de cristal.
+    out("block/cloud.png", noise_tex(1600, (236, 240, 248), 6, (255, 255, 255), 0.3))
+    out("block/glow_crystal.png", crystal_tex(1601, (150, 90, 230), (250, 200, 255), 255))
+    well = bricks_tex(1602, (130, 130, 136), (70, 70, 76))
+    out("block/wishing_well_side.png", well)
+    top = well.copy()
+    for x in range(3, 13):
+        for y in range(3, 13):
+            top.putpixel((x, y), (40, 90, 200, 255) if (x + y) % 5 else (120, 200, 255, 255))
+    for x, y in ((6, 6), (9, 8), (7, 10)):
+        top.putpixel((x, y), (60, 220, 90, 255))
+    out("block/wishing_well_top.png", top)
+    for name, seed, base, rune, gem in (("piglin_throne", 1610, (60, 34, 30), (230, 180, 40), (255, 240, 120)),
+                                        ("crystal_heart", 1620, (60, 40, 90), (200, 120, 255), (255, 220, 255))):
+        side = noise_tex(seed, base, 10, tuple(c // 2 for c in base), 0.25)
+        for i in range(2, 14):
+            for x, y in ((i, 2), (i, 13), (2, i), (13, i)):
+                side.putpixel((x, y), rune + (255,))
+        for x, y in ((7, 7), (8, 7), (7, 8), (8, 8)):
+            side.putpixel((x, y), gem + (255,))
+        out(f"block/{name}_side.png", side)
+        t = side.copy()
+        for i in range(4, 12):
+            t.putpixel((i, i), gem + (255,))
+            t.putpixel((15 - i, i), gem + (255,))
+        out(f"block/{name}_top.png", t)
+    feather = [
+        "................",
+        "............OO..",
+        "...........OWWO.",
+        "..........OWWLO.",
+        ".........OWWLO..",
+        "........OWWLWO..",
+        ".......OWWLWO...",
+        "......OWWLWO....",
+        ".....OWWLWO.....",
+        "....OWWLWO......",
+        "...OWALWO.......",
+        "...OAAWO........",
+        "..OQOOO.........",
+        ".OQ.............",
+        "OQ..............",
+        "................",
+    ]
+    out("item/roc_feather.png", item_from_art(feather, {"O": (60, 40, 30, 255), "W": (210, 160, 90, 255), "L": (120, 80, 40, 255),
+                                                       "A": (160, 110, 60, 255), "Q": (230, 220, 200, 255)}))
+    tmap = [
+        "................",
+        ".OOOOOOOOOOOOOO.",
+        ".OPPPPPPPPPPPPO.",
+        ".OPPGPPPPPPPPPO.",
+        ".OPPGGPPPPPBBPO.",
+        ".OPPPGGPPPBBBPO.",
+        ".OPPPPGGPPPBPPO.",
+        ".OPPPPPGPPPPPPO.",
+        ".OPPPPPGGPPPPPO.",
+        ".OPPPPPPGGPRPRO.",
+        ".OPPPPPPPGPPRPO.",
+        ".OPPBBPPPPPRPRO.",
+        ".OPBBBPPPPPPPPO.",
+        ".OPPPPPPPPPPPPO.",
+        ".OOOOOOOOOOOOOO.",
+        "................",
+    ]
+    out("item/treasure_map.png", item_from_art(tmap, {"O": (90, 60, 30, 255), "P": (220, 200, 150, 255), "G": (150, 110, 60, 255),
+                                                     "B": (80, 150, 90, 255), "R": (220, 30, 30, 255)}))
+
+
 if __name__ == "__main__":
     gen_portals()
     gen_blocks()
@@ -1546,6 +1616,7 @@ if __name__ == "__main__":
     gen_armor("draconite", 990, metal=(150, 60, 20), trim=(255, 200, 120), gem=(255, 240, 180, 255), slit=(40, 12, 4, 255))
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))
     gen_abyssal_dragon()
+    gen_adventures()
     import gen_rigs
     gen_rigs.main()
     print("Texturas generadas en", os.path.normpath(ROOT))
