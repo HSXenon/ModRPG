@@ -1470,6 +1470,19 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void newFaunaSpawnsAndCrocodileIsAPredator(TestContext ctx) {
+        var deer = ctx.spawnEntity(com.mimod.entity.Fauna.DEER, 1, 2, 1);
+        var bear = ctx.spawnEntity(com.mimod.entity.Fauna.BEAR, 1, 2, 3);
+        var seal = ctx.spawnEntity(com.mimod.entity.Fauna.SEAL, 3, 2, 1);
+        var monkey = ctx.spawnEntity(com.mimod.entity.Fauna.MONKEY, 3, 2, 3);
+        ctx.assertTrue(deer.isAlive() && bear.isAlive() && seal.isAlive() && monkey.isAlive(), "La nueva fauna no aparece");
+        var crocodile = ctx.spawnEntity(com.mimod.entity.Fauna.CROCODILE, 2, 2, 2);
+        ctx.assertTrue(crocodile.tryAttack(deer) && deer.getHealth() < deer.getMaxHealth(), "El cocodrilo no ataca a sus presas");
+        List.of(deer, bear, seal, monkey, crocodile).forEach(net.minecraft.entity.Entity::discard);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void corruptedGolemWithersAndDropsOreBlocks(TestContext ctx) {
         var golem = ctx.spawnEntity(com.mimod.ore.OreGolems.CORRUPTED, 2, 2, 2);
         golem.setOre(com.mimod.ore.OreKind.DIAMOND);

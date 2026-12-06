@@ -840,6 +840,59 @@ def griffin():
           legend={"E": (30, 20, 10, 255)}, scale=1.5, shadow=1.0, follow_pitch=True, seed=72)
 
 
+def deer():
+    """Ciervo: fauna de los bosques, con cornamenta."""
+    face = ["......", ".E..E.", "......"]
+    antler = lambda x: box(x, -5, -1, 1, 3, 1, "antler")
+    head = part("head", (0, 9, -7), [box(-2.5, -3, -3, 5, 4, 3, "fur", face=face), antler(-2), antler(1.5)], anim="head")
+    body = part("body", (0, 11, 0), [box(-3, -3, -6, 6, 6, 12, "fur")])
+    leg = lambda n, x, z, ph: part(n, (x, 15, z), [box(-1, 0, -1, 2, 9, 2, "leg")], anim="leg", phase=ph)
+    build("deer", [head, body, leg("leg_fr", -2, -4, 0), leg("leg_fl", 2, -4, 1), leg("leg_br", -2, 5, 1), leg("leg_bl", 2, 5, 0)],
+          {"fur": fur((140, 100, 60)), "leg": solid((90, 65, 40)), "antler": solid((200, 190, 170))},
+          legend={"E": (20, 15, 10, 255)}, scale=1.1, shadow=0.8, seed=160)
+
+
+def bear():
+    """Oso: depredador de los bosques fríos."""
+    face = ["......", ".E..E.", "......"]
+    head = part("head", (0, 10, -8), [box(-3, -3, -4, 6, 6, 4, "fur", face=face), box(-1.5, 0, -6, 3, 2, 2, "fur")], anim="head")
+    body = part("body", (0, 13, 0), [box(-5, -5, -8, 10, 10, 16, "fur")])
+    leg = lambda n, x, z, ph: part(n, (x, 18, z), [box(-2, 0, -2, 4, 10, 4, "fur")], anim="leg", phase=ph)
+    build("bear", [head, body, leg("leg_fr", -3, -6, 0), leg("leg_fl", 3, -6, 1), leg("leg_br", -3, 6, 1), leg("leg_bl", 3, 6, 0)],
+          {"fur": fur((60, 46, 36))}, legend={"E": (20, 15, 10, 255)}, scale=1.3, shadow=1.0, seed=161)
+
+
+def seal():
+    """Foca: fauna de las zonas frías."""
+    face = ["....", ".EE.", "...."]
+    body = part("body", (0, 5, 0), [box(-3, -2.5, -6, 6, 5, 12, "skin", face=face)])
+    flipper = lambda n, x: part(n, (x, 6, -2), [box(-1, -1, -2, 2, 1, 2, "skin")], anim="arm_r")
+    build("seal", [body, flipper("flipper_r", 3), flipper("flipper_l", -3)],
+          {"skin": fur((110, 115, 120), 0.85)}, legend={"E": (10, 10, 10, 255)}, scale=0.9, shadow=0.5, seed=162)
+
+
+def monkey():
+    """Mono: fauna de la selva."""
+    face = ["......", ".E..E.", "......"]
+    head = part("head", (0, 9, -3), [box(-2, -3, -2.5, 4, 4, 3, "fur", face=face)], anim="head")
+    body = part("body", (0, 12, 0), [box(-2, -3, -3, 4, 6, 5, "fur")])
+    tail = part("tail", (0, 11, 4), [box(-0.5, 0, 0, 1, 1, 7, "fur")], anim="tail", rot=(20, 0, 0))
+    leg = lambda n, x, ph: part(n, (x, 15, 0), [box(-1, 0, -1, 2, 6, 2, "fur")], anim="leg", phase=ph)
+    build("monkey", [head, body, tail, leg("leg_r", -1.5, 0), leg("leg_l", 1.5, 1)],
+          {"fur": fur((110, 80, 55))}, legend={"E": (10, 10, 10, 255)}, scale=0.8, shadow=0.5, seed=163)
+
+
+def crocodile():
+    """Cocodrilo: depredador de las ciénagas."""
+    face = ["......", "E....E", "......"]
+    head = part("head", (0, 3, -9), [box(-3, -2, -5, 6, 3, 5, "scale", face=face)], anim="head")
+    body = part("body", (0, 4, 0), [box(-3.5, -2, -9, 7, 4, 18, "scale")])
+    tail = part("tail", (0, 4, 9), [box(-2, -1.5, 0, 4, 3, 10, "scale")], anim="tail", rot=(15, 0, 0))
+    leg = lambda n, x, z, ph: part(n, (x, 6, z), [box(-1, 0, -1, 2, 4, 2, "scale")], anim="leg", phase=ph)
+    build("crocodile", [head, body, tail, leg("leg_fr", -3, -5, 0), leg("leg_fl", 3, -5, 1), leg("leg_br", -3, 5, 1), leg("leg_bl", 3, 5, 0)],
+          {"scale": spotted((60, 90, 50, 255), (40, 65, 35, 255), 0.25)}, legend={"E": (255, 210, 60, 255)}, scale=1.1, shadow=0.4, seed=164)
+
+
 def main():
     dragon_knight()
     void_sorcerer()
@@ -888,6 +941,11 @@ def main():
     frost_warden()
     blacksmith()
     hired_worker()
+    deer()
+    bear()
+    seal()
+    monkey()
+    crocodile()
     print("Modelos generados en", os.path.abspath(RIG_DIR))
 
 

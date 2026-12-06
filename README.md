@@ -255,6 +255,17 @@ se curan con su comida y se montan con **clic derecho** (agachado: sentarse). No
 | **Zorro de fuego** | sabanas y badlands | bayas dulces o luminosas | ataca a tus enemigos y los **prende fuego**; inmune al fuego |
 | **Búho** | bosque oscuro, taigas y bosque de cristal | ojo de araña o conejo | cada 2 s **marca (brillo) a los monstruos** a 16 bloques y te avisa cuántos hay |
 
+### Fauna nueva
+Animales y depredadores propios de cada bioma, además de los camellos vanilla (ahora también en el desierto del mod):
+
+| Animal | Dónde | Qué es |
+|---|---|---|
+| **Ciervo** | bosques, abedules, bosque oscuro y taiga | herbívoro manso, se cría como una vaca |
+| **Oso** | bosques y taiga | como el oso polar; defiende su territorio si lo atacas |
+| **Foca** | nieve, picos helados, taiga nevada y océano helado | manso, vive en zonas frías |
+| **Mono** | selva | manso, salta entre la vegetación de la selva |
+| **Cocodrilo** | pantano y manglar | **depredador**: ataca a jugadores y animales cercanos |
+
 ### Mascota y montura: dragón domado
 El **huevo de dragón abisal** lo suelta siempre el Señor del Vacío y, con un 10 %, el Dragón Abisal (si lo mata un
 jugador). Úsalo en el suelo: nace una **cría que es tuya**. Te sigue, defiende y ataca a lo que tú atacas.

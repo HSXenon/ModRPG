@@ -91,6 +91,7 @@ public class DragonRealmMod implements ModInitializer {
         com.mimod.biome.BiomeBosses.init();
         com.mimod.village.VillageWorkers.init();
         com.mimod.village.VillagerLife.init();
+        com.mimod.entity.Fauna.init();
     }
 
     /** Objeto de encendido sobre un marco válido (ver {@link ModPortals}) → se enciende el portal. */
