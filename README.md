@@ -340,7 +340,7 @@ manzana** la encantada. Curan (Regeneración II y Absorción) y dan el efecto de
 |---|---|---|---|
 | Carbón | Resistencia al fuego | Esmeralda | Héroe de la aldea |
 | Cobre | Prisa minera | Diamante | Fuerza |
-| Hierro | Resistencia | Netherita | Resistencia al fuego |
+| Hierro | Resistencia | Netherita | Resistencia al fuego, Resistencia, Fuerza y Vida extra |
 | Redstone | Velocidad | Umbrita | Salto |
 | Lapislázuli | Suerte | Draconita | Fuerza |
 | Cuarzo | Visión nocturna | Resonita | Resistencia |

@@ -24,7 +24,8 @@ public enum OreKind {
     QUARTZ("quartz", Items.QUARTZ, Blocks.QUARTZ_BLOCK, StatusEffects.NIGHT_VISION, 90, 12, 6, 0.25, 0xECE6DC, 0xB8AE9E),
     EMERALD("emerald", Items.EMERALD, Blocks.EMERALD_BLOCK, StatusEffects.HERO_OF_THE_VILLAGE, 110, 13, 6, 0.25, 0x2CC45A, 0x0F7A30),
     DIAMOND("diamond", Items.DIAMOND, Blocks.DIAMOND_BLOCK, StatusEffects.STRENGTH, 150, 18, 12, 0.25, 0x5CE4DA, 0x1E9A98),
-    NETHERITE("netherite", Items.NETHERITE_INGOT, Blocks.NETHERITE_BLOCK, StatusEffects.FIRE_RESISTANCE, 200, 22, 16, 0.23, 0x4A3F42, 0x2A2224),
+    NETHERITE("netherite", Items.NETHERITE_INGOT, Blocks.NETHERITE_BLOCK, StatusEffects.FIRE_RESISTANCE, 200, 22, 16, 0.23, 0x4A3F42, 0x2A2224,
+            StatusEffects.RESISTANCE, StatusEffects.STRENGTH, StatusEffects.HEALTH_BOOST),
     UMBRITE("umbrite", ModItems.UMBRITE, ModBlocks.UMBRITE_BLOCK, StatusEffects.JUMP_BOOST, 130, 16, 10, 0.27, 0x5A2C8C, 0xB070FF),
     DRACONITE("draconite", ModItems.DRACONITE, ModBlocks.DRACONITE_BLOCK, StatusEffects.STRENGTH, 180, 20, 14, 0.25, 0xA0261C, 0xFFC040),
     RESONITE("resonite", ModItems.RESONITE, ModBlocks.RESONITE_BLOCK, StatusEffects.RESISTANCE, 220, 24, 18, 0.25, 0x0E3A44, 0x30E8D8);
@@ -33,15 +34,18 @@ public enum OreKind {
     public final Item material;
     public final Block block;
     public final RegistryEntry<StatusEffect> effect;
+    /** Efectos además del principal (la netherita, por ser la más cara del juego vanilla). */
+    public final java.util.List<RegistryEntry<StatusEffect>> extra;
     public final double health, damage, armor, speed;
     public final int color, accent;
 
     OreKind(String id, Item material, Block block, RegistryEntry<StatusEffect> effect, double health, double damage, double armor,
-            double speed, int color, int accent) {
+            double speed, int color, int accent, RegistryEntry<StatusEffect>... extra) {
         this.id = id;
         this.material = material;
         this.block = block;
         this.effect = effect;
+        this.extra = java.util.List.of(extra);
         this.health = health;
         this.damage = damage;
         this.armor = armor;

@@ -970,6 +970,11 @@ public class ModGameTests implements FabricGameTest {
         strength = player.getStatusEffect(net.minecraft.entity.effect.StatusEffects.STRENGTH);
         ctx.assertTrue(strength != null && strength.getAmplifier() == 1
                 && player.getStatusEffect(net.minecraft.entity.effect.StatusEffects.ABSORPTION).getAmplifier() == 3, "La encantada no es más fuerte");
+        new ItemStack(com.mimod.ore.OreApples.ENCHANTED.get(com.mimod.ore.OreKind.NETHERITE)).finishUsing(ctx.getWorld(), player);
+        for (var effect : List.of(net.minecraft.entity.effect.StatusEffects.RESISTANCE, net.minecraft.entity.effect.StatusEffects.HEALTH_BOOST,
+                net.minecraft.entity.effect.StatusEffects.FIRE_RESISTANCE)) {
+            ctx.assertTrue(player.getStatusEffect(effect) != null && player.getStatusEffect(effect).getAmplifier() == 1, "Netherita encantada sin " + effect.getIdAsString());
+        }
         removePlayer(ctx, player);
         ctx.complete();
     }

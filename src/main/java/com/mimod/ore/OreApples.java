@@ -37,11 +37,12 @@ public final class OreApples {
     public static FoodComponent food(OreKind ore, boolean enchanted) {
         int minutes = 1 + ore.tier() / 4;
         int seconds = (enchanted ? 3 : 1) * minutes * 60;
-        return new FoodComponent.Builder().nutrition(4).saturationModifier(1.2F).alwaysEdible()
+        FoodComponent.Builder food = new FoodComponent.Builder().nutrition(4).saturationModifier(1.2F).alwaysEdible()
                 .statusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, enchanted ? 400 : 100, 1), 1F)
                 .statusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 2400, enchanted ? 3 : 0), 1F)
-                .statusEffect(new StatusEffectInstance(ore.effect, seconds * 20, enchanted ? 1 : 0), 1F)
-                .build();
+                .statusEffect(new StatusEffectInstance(ore.effect, seconds * 20, enchanted ? 1 : 0), 1F);
+        for (var extra : ore.extra) food.statusEffect(new StatusEffectInstance(extra, seconds * 20, enchanted ? 1 : 0), 1F);
+        return food.build();
     }
 
     private static Item register(String name, Item.Settings settings) {
