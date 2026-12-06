@@ -1483,6 +1483,23 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void cropsGrowAndMedicinalPlantHeals(TestContext ctx) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        ctx.setBlockState(pos.down(), net.minecraft.block.Blocks.FARMLAND.getDefaultState());
+        var crop = com.mimod.farming.Farming.CROPS.get(com.mimod.farming.Farming.Kind.TOMATO);
+        ctx.setBlockState(pos, crop.getDefaultState());
+        ctx.assertTrue(ctx.getBlockState(pos).get(com.mimod.farming.Farming.CropBlock.AGE) == 0, "El tomate no empieza en la edad 0");
+        var grown = ctx.getBlockState(pos).with(com.mimod.farming.Farming.CropBlock.AGE, 3);
+        ctx.setBlockState(pos, grown);
+        ctx.assertTrue(crop.isMature(ctx.getBlockState(pos)), "El tomate no llega a adulto");
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        new ItemStack(com.mimod.farming.Farming.MEDICINAL_PLANT_ITEM).finishUsing(ctx.getWorld(), player);
+        ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.REGENERATION), "La planta medicinal no cura");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void corruptedGolemWithersAndDropsOreBlocks(TestContext ctx) {
         var golem = ctx.spawnEntity(com.mimod.ore.OreGolems.CORRUPTED, 2, 2, 2);
         golem.setOre(com.mimod.ore.OreKind.DIAMOND);

@@ -266,6 +266,15 @@ Animales y depredadores propios de cada bioma, además de los camellos vanilla (
 | **Mono** | selva | manso, salta entre la vegetación de la selva |
 | **Cocodrilo** | pantano y manglar | **depredador**: ataca a jugadores y animales cercanos |
 
+### Cultivos y plantas medicinales
+Seis hortalizas nuevas (tomate, cebolla, lechuga, maíz, ajo y chile): se plantan como el trigo (semillas sobre tierra
+de cultivo, 4 etapas de crecimiento) y también **salen solas** en llanuras, prados y la sabana de girasoles. Maduras
+dan la verdura (comida) y semillas; inmaduras, solo semillas. El **guiso de verduras** (`bowl+tomate+cebolla+maíz`)
+es una comida mejor que las verduras sueltas.
+
+La **planta medicinal** sale sola por los bosques; se come directamente (clic derecho) y da **Regeneración**, para
+curarse o hacer remedios sin depender de pociones.
+
 ### Mascota y montura: dragón domado
 El **huevo de dragón abisal** lo suelta siempre el Señor del Vacío y, con un 10 %, el Dragón Abisal (si lo mata un
 jugador). Úsalo en el suelo: nace una **cría que es tuya**. Te sigue, defiende y ataca a lo que tú atacas.

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "minecraft:bowl"
+    },
+    {
+      "item": "mimod:tomato"
+    },
+    {
+      "item": "mimod:onion"
+    },
+    {
+      "item": "mimod:corn"
+    }
+  ],
+  "result": {
+    "id": "mimod:vegetable_stew",
+    "count": 1
+  }
+}

@@ -1603,6 +1603,62 @@ def gen_adventures():
                                                      "B": (80, 150, 90, 255), "R": (220, 30, 30, 255)}))
 
 
+CROP = [
+    "................",
+    "................",
+    ".......F........",
+    "......FFF.......",
+    ".......F........",
+    "......LSL.......",
+    ".....LLSLL......",
+    "......LSL.......",
+    ".......S........",
+    "......LSL.......",
+    ".......S........",
+    ".......S........",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+
+
+def gen_farming():
+    b = "block/"
+    i = "item/"
+    stem = {"S": (60, 110, 40, 255), "L": (70, 140, 50, 255)}
+    crops = {
+        "tomato": ((220, 40, 30, 255), (255, 230, 60, 255)), "onion": ((190, 140, 220, 255), (240, 235, 220, 255)),
+        "lettuce": ((120, 200, 90, 255), (210, 240, 190, 255)), "corn": ((235, 210, 60, 255), (255, 250, 220, 255)),
+        "garlic": ((245, 240, 225, 255), (255, 255, 255, 255)), "chili": ((225, 60, 30, 255), (255, 150, 60, 255)),
+    }
+    for name, (fruit, item_fruit) in crops.items():
+        out(b + name + "_crop.png", cross_sprite(CROP, {**stem, "F": fruit}))
+        out(i + name + ".png", cross_sprite(CROP, {**stem, "F": item_fruit}))
+        out(i + name + "_seeds.png", cross_sprite(CROP, {**stem, "F": (210, 190, 140, 255)}))
+    out(b + "medicinal_plant.png", cross_sprite(CROP, {"S": (60, 110, 40, 255), "L": (90, 200, 120, 255), "F": (235, 250, 235, 255)}))
+    stew = [
+        "................",
+        "................",
+        "................",
+        "................",
+        "....RRRRRRRR....",
+        "...RGOGOGOGR....",
+        "..RGOGOGOGOGR...",
+        "..RGGGGGGGGGR...",
+        "..RBBBBBBBBBR...",
+        "...RBBBBBBBR....",
+        "....RRRRRRR.....",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ]
+    out(i + "vegetable_stew.png", cross_sprite(stew, {
+        "R": (160, 60, 30, 255), "G": (120, 190, 70, 255), "O": (220, 60, 30, 255), "B": (200, 140, 60, 255)}))
+
+
 if __name__ == "__main__":
     gen_portals()
     gen_blocks()
@@ -1623,6 +1679,7 @@ if __name__ == "__main__":
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))
     gen_abyssal_dragon()
     gen_adventures()
+    gen_farming()
     import gen_rigs
     gen_rigs.main()
     print("Texturas generadas en", os.path.normpath(ROOT))

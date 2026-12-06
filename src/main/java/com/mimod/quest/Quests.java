@@ -137,6 +137,8 @@ public final class Quests {
 
         c = Chapter.VILLAGE;
         add(c, Type.OBTAIN, "mimod:wedding_ring", 1, "minecraft:diamond", 2, 150);
+        add(c, Type.OBTAIN, "mimod:vegetable_stew", 1, "minecraft:golden_carrot", 4, 80);
+        add(c, Type.OBTAIN, "mimod:medicinal_plant", 5, "minecraft:golden_apple", 1, 100);
 
         c = Chapter.INVENTIONS;
         add(c, Type.OBTAIN, "mimod:experience_flask", 1, "minecraft:experience_bottle", 8, 40);

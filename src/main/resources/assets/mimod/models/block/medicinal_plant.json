@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/flower",
+  "textures": {
+    "flower": "mimod:block/medicinal_plant"
+  }
+}
