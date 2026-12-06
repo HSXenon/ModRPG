@@ -86,6 +86,14 @@ geodas de amatista y menas. Biomas: **Cavernas de Sculk**, **Huecos del Eco** (s
 | **Geoda de cristal** | bajo tierra (altura −40) | geoda gigante de basalto, calcita y amatista con **cristales luminosos**; en el fondo, el **corazón de cristal** invoca al **gólem de cristal** |
 | **Bastión del Rey Piglin** | todo el Nether (altura 40) | torre de piedra negra con oro, 6 cofres, piglins y sabuesos de magma; en la azotea, el **trono** invoca al **Rey Piglin** |
 | **Templo submarino** | océanos profundos | pirámide de prismarina oscura con conducto, 4 cofres (corazón del mar, tridente…) y **guardianes del vacío** (50 de vida, su rayo marchita y oscurece) |
+| **Tumba del Desierto** | desierto | ruina de arenisca con cofre y el altar que invoca al **Faraón de Arena** (jefe, 260 de vida): ciega al golpear y levanta tormentas de arena |
+| **Santuario de la Selva** | selva | ruina musgosa con cofre y el altar que invoca al **Colmillo de la Selva** (jefe, 240 de vida): envenena al golpear y da saltos venenosos en área |
+| **Santuario de la Ciénaga** | pantano | ruina de ladrillos de barro con cofre y el altar que invoca a la **Bruja de la Ciénaga** (jefe, 230 de vida): veneno y náusea al golpear, nieblas tóxicas |
+| **Torre Helada** | nieve y taiga | ruina de hielo compacto con cofre y el altar que invoca al **Guardián Helado** (jefe, 280 de vida): lentitud al golpear y ventiscas que entorpecen al minar |
+
+Los 4 jefes de torre (Faraón de Arena, Colmillo de la Selva, Bruja de la Ciénaga y Guardián Helado) tienen segunda fase a la
+mitad de vida (llaman refuerzos) y, al morir, sueltan cristales de refinamiento y esmeraldas extra: más cuanta más dificultad
+tenga el mundo (según los días) y más nivel tenga quien los mata.
 
 **Brújula del explorador** (brújula, 4 mapas y 4 esmeraldas): clic derecho y apunta a la estructura del mod más cercana
 que aún no hayas buscado (cada uso busca una nueva) y dice a cuántos bloques está.

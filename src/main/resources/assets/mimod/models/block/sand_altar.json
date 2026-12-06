@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mimod:block/sand_altar_top",
+    "side": "mimod:block/sand_altar_side",
+    "bottom": "mimod:block/sand_altar_top"
+  }
+}

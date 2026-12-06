@@ -1258,6 +1258,125 @@ public class ModGameTests implements FabricGameTest {
         });
     }
 
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 400)
+    public void sandAltarSummonsThePharaohAndBecomesAChest(TestContext ctx) {
+        BlockPos rel = new BlockPos(2, 1, 2);
+        ctx.setBlockState(rel, com.mimod.world.Dungeons.SAND_ALTAR);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        boolean[] sawBoss = {false};
+        ctx.runAtEveryTick(() -> {
+            if (ctx.getBlockEntity(rel) instanceof com.mimod.world.Dungeons.CoreEntity core) {
+                var alive = core.alive(ctx.getWorld());
+                if (alive.stream().anyMatch(e -> e.getType() == com.mimod.biome.BiomeBosses.SAND_PHARAOH
+                        && !e.getCommandTags().contains(com.mimod.entity.BossBarSupport.WEAKENED))) {
+                    sawBoss[0] = true;
+                }
+                alive.forEach(LivingEntity::kill);
+                return;
+            }
+            ctx.assertTrue(sawBoss[0], "El altar de arena no invocó al faraón (sin debilitar)");
+            ctx.assertTrue(ctx.getBlockEntity(rel) instanceof net.minecraft.block.entity.ChestBlockEntity chest && chest.getLootTable() != null,
+                    "El altar de arena no se convirtió en cofre con botín");
+            ctx.assertTrue(ctx.getWorld().getStructureTemplateManager().getTemplate(Identifier.of("mimod", "desert_tomb")).isPresent(),
+                    "Falta la plantilla desert_tomb");
+            removePlayer(ctx, player);
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 400)
+    public void jungleAltarSummonsTheFangAndBecomesAChest(TestContext ctx) {
+        BlockPos rel = new BlockPos(2, 1, 2);
+        ctx.setBlockState(rel, com.mimod.world.Dungeons.JUNGLE_ALTAR);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        boolean[] sawBoss = {false};
+        ctx.runAtEveryTick(() -> {
+            if (ctx.getBlockEntity(rel) instanceof com.mimod.world.Dungeons.CoreEntity core) {
+                var alive = core.alive(ctx.getWorld());
+                if (alive.stream().anyMatch(e -> e.getType() == com.mimod.biome.BiomeBosses.JUNGLE_FANG
+                        && !e.getCommandTags().contains(com.mimod.entity.BossBarSupport.WEAKENED))) {
+                    sawBoss[0] = true;
+                }
+                alive.forEach(LivingEntity::kill);
+                return;
+            }
+            ctx.assertTrue(sawBoss[0], "El altar de la selva no invocó al colmillo (sin debilitar)");
+            ctx.assertTrue(ctx.getBlockEntity(rel) instanceof net.minecraft.block.entity.ChestBlockEntity chest && chest.getLootTable() != null,
+                    "El altar de la selva no se convirtió en cofre con botín");
+            ctx.assertTrue(ctx.getWorld().getStructureTemplateManager().getTemplate(Identifier.of("mimod", "jungle_shrine")).isPresent(),
+                    "Falta la plantilla jungle_shrine");
+            removePlayer(ctx, player);
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 400)
+    public void bogAltarSummonsTheHagAndBecomesAChest(TestContext ctx) {
+        BlockPos rel = new BlockPos(2, 1, 2);
+        ctx.setBlockState(rel, com.mimod.world.Dungeons.BOG_ALTAR);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        boolean[] sawBoss = {false};
+        ctx.runAtEveryTick(() -> {
+            if (ctx.getBlockEntity(rel) instanceof com.mimod.world.Dungeons.CoreEntity core) {
+                var alive = core.alive(ctx.getWorld());
+                if (alive.stream().anyMatch(e -> e.getType() == com.mimod.biome.BiomeBosses.BOG_HAG
+                        && !e.getCommandTags().contains(com.mimod.entity.BossBarSupport.WEAKENED))) {
+                    sawBoss[0] = true;
+                }
+                alive.forEach(LivingEntity::kill);
+                return;
+            }
+            ctx.assertTrue(sawBoss[0], "El altar de la ciénaga no invocó a la bruja (sin debilitar)");
+            ctx.assertTrue(ctx.getBlockEntity(rel) instanceof net.minecraft.block.entity.ChestBlockEntity chest && chest.getLootTable() != null,
+                    "El altar de la ciénaga no se convirtió en cofre con botín");
+            ctx.assertTrue(ctx.getWorld().getStructureTemplateManager().getTemplate(Identifier.of("mimod", "bog_sanctuary")).isPresent(),
+                    "Falta la plantilla bog_sanctuary");
+            removePlayer(ctx, player);
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 400)
+    public void frostAltarSummonsTheWardenAndBecomesAChest(TestContext ctx) {
+        BlockPos rel = new BlockPos(2, 1, 2);
+        ctx.setBlockState(rel, com.mimod.world.Dungeons.FROST_ALTAR);
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        boolean[] sawBoss = {false};
+        ctx.runAtEveryTick(() -> {
+            if (ctx.getBlockEntity(rel) instanceof com.mimod.world.Dungeons.CoreEntity core) {
+                var alive = core.alive(ctx.getWorld());
+                if (alive.stream().anyMatch(e -> e.getType() == com.mimod.biome.BiomeBosses.FROST_WARDEN
+                        && !e.getCommandTags().contains(com.mimod.entity.BossBarSupport.WEAKENED))) {
+                    sawBoss[0] = true;
+                }
+                alive.forEach(LivingEntity::kill);
+                return;
+            }
+            ctx.assertTrue(sawBoss[0], "El altar helado no invocó al guardián (sin debilitar)");
+            ctx.assertTrue(ctx.getBlockEntity(rel) instanceof net.minecraft.block.entity.ChestBlockEntity chest && chest.getLootTable() != null,
+                    "El altar helado no se convirtió en cofre con botín");
+            ctx.assertTrue(ctx.getWorld().getStructureTemplateManager().getTemplate(Identifier.of("mimod", "frost_tower")).isPresent(),
+                    "Falta la plantilla frost_tower");
+            removePlayer(ctx, player);
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void biomeBossesDropScaledBonusLoot(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var boss = ctx.spawnEntity(com.mimod.biome.BiomeBosses.FROST_WARDEN, 4, 2, 4);
+        boss.damage(ctx.getWorld().getDamageSources().playerAttack(player), 10000F);
+        var drops = ctx.getWorld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class,
+                new Box(ctx.getAbsolutePos(new BlockPos(4, 2, 4))).expand(3),
+                e -> e.getStack().isOf(com.mimod.item.ModItems.REFINING_CRYSTAL) || e.getStack().isOf(Items.EMERALD));
+        ctx.assertTrue(drops.stream().anyMatch(e -> e.getStack().isOf(com.mimod.item.ModItems.REFINING_CRYSTAL)),
+                "El jefe de bioma no soltó cristales de refinamiento extra");
+        ctx.assertTrue(drops.stream().anyMatch(e -> e.getStack().isOf(Items.EMERALD)), "El jefe de bioma no soltó esmeraldas extra");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void eclipseSummonsEveryBossWeakened(TestContext ctx) {
         var bosses = com.mimod.world.WorldEvents.eclipse(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(2, 2, 2)));

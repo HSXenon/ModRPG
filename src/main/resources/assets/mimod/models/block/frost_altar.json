@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mimod:block/frost_altar_top",
+    "side": "mimod:block/frost_altar_side",
+    "bottom": "mimod:block/frost_altar_top"
+  }
+}

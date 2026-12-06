@@ -1542,7 +1542,11 @@ def gen_adventures():
         top.putpixel((x, y), (60, 220, 90, 255))
     out("block/wishing_well_top.png", top)
     for name, seed, base, rune, gem in (("piglin_throne", 1610, (60, 34, 30), (230, 180, 40), (255, 240, 120)),
-                                        ("crystal_heart", 1620, (60, 40, 90), (200, 120, 255), (255, 220, 255))):
+                                        ("crystal_heart", 1620, (60, 40, 90), (200, 120, 255), (255, 220, 255)),
+                                        ("sand_altar", 1630, (120, 96, 54), (224, 178, 60), (255, 230, 150)),
+                                        ("jungle_altar", 1640, (40, 70, 36), (120, 200, 90), (220, 255, 180)),
+                                        ("bog_altar", 1650, (44, 58, 40), (90, 140, 70), (170, 255, 140)),
+                                        ("frost_altar", 1660, (60, 90, 110), (150, 210, 240), (220, 245, 255))):
         side = noise_tex(seed, base, 10, tuple(c // 2 for c in base), 0.25)
         for i in range(2, 14):
             for x, y in ((i, 2), (i, 13), (2, i), (13, i)):

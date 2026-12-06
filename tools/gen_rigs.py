@@ -722,6 +722,51 @@ def dwarf_smith():
           legend={"E": (40, 40, 60, 255)}, scale=1.0, shadow=0.5, seed=86)
 
 
+def sand_pharaoh():
+    """Faraón de Arena: momia envuelta en vendas con tocado dorado (jefe de la tumba del desierto)."""
+    face = ["........", "........", "........", ".EE..EE.", "........"]
+    headdress = [box(-5, -11, -4.5, 10, 2, 9, "gold"), box(-1, -15, -1, 2, 4, 2, "gold")]
+    head = part("head", (0, 0, 0), [box(-4, -9, -4, 8, 9, 8, "wrap", face=face)] + headdress, anim="head")
+    body = part("body", (0, 0, 0), [box(-4.5, 0, -3, 9, 13, 6, "wrap"), box(-5, 12, -3.5, 10, 2, 7, "gold")])
+    build("sand_pharaoh", [head, body] + arms(5, 2, 12, "wrap") + legs(13, 11, mat="wrap"),
+          {"wrap": solid((214, 188, 140), 10), "gold": solid((224, 178, 60), 10)},
+          [(255, 210, 90, 255)], {"E": (255, 210, 90, 255)}, scale=1.3, shadow=0.8, seed=140)
+
+
+def jungle_fang():
+    """Colmillo de la Selva: depredador humanoide con melena de hojas (jefe del santuario de la selva)."""
+    face = ["........", "........", ".EE..EE.", "........", "........"]
+    mane = [box(-5, -10, -4.5, 10, 3, 1, "leaf"), box(-5.5, -8, -2, 1, 6, 4, "leaf"), box(4.5, -8, -2, 1, 6, 4, "leaf")]
+    head = part("head", (0, 0, 0), [box(-4, -9, -5, 8, 9, 9, "hide", face=face)] + mane, anim="head")
+    body = part("body", (0, 0, 0), [box(-4.5, 0, -3, 9, 12, 6, "hide")])
+    build("jungle_fang", [head, body] + arms(5, 2, 12, "hide") + legs(12, 12, mat="hide"),
+          {"hide": spotted((70, 100, 50, 255), (30, 60, 30, 255), 0.2), "leaf": solid((40, 110, 40), 14)},
+          [(230, 255, 180, 255)], {"E": (230, 255, 180, 255)}, scale=1.25, shadow=0.75, seed=141)
+
+
+def bog_hag():
+    """Bruja de la Ciénaga: figura encorvada envuelta en harapos verdosos (jefe del santuario de la ciénaga)."""
+    face = ["........", "........", "........", ".E....E.", "........"]
+    hood = [box(-4.5, -11, -4.5, 9, 3, 9, "rags"), box(-1, -13, -1, 2, 3, 2, "rags")]
+    head = part("head", (0, 0, 0), [box(-4, -9, -4, 8, 9, 8, "skin", face=face)] + hood, anim="head")
+    body = part("body", (0, 2, 0), [box(-4.5, 0, -3, 9, 13, 6, "rags")])
+    build("bog_hag", [head, body] + arms(5, 3, 13, "rags") + legs(14, 10, mat="rags"),
+          {"skin": solid((110, 130, 90), 10), "rags": gradient((70, 90, 50), (30, 44, 20), (130, 90, 160, 255))},
+          [(170, 255, 140, 255)], {"E": (170, 255, 140, 255)}, scale=1.2, shadow=0.7, seed=142)
+
+
+def frost_warden():
+    """Guardián Helado: figura acorazada de hielo con pinchos en hombros y corona helada (jefe de la torre helada)."""
+    face = ["........", "........", "........", ".EE..EE.", "........"]
+    spikes = [box(-6, -2, -2, 1, 5, 1, "ice"), box(5, -2, -2, 1, 5, 1, "ice")]
+    crown = [box(-0.5, -12, -1, 1, 4, 1, "ice"), box(-3, -11, -1, 1, 3, 1, "ice"), box(2, -11, -1, 1, 3, 1, "ice")]
+    head = part("head", (0, 0, 0), [box(-4, -9, -4, 8, 9, 8, "armor", face=face)] + crown, anim="head")
+    body = part("body", (0, 0, 0), [box(-4.5, 0, -3, 9, 13, 6, "armor")] + spikes)
+    build("frost_warden", [head, body] + arms(5, 2, 13, "armor") + legs(13, 12, mat="armor"),
+          {"armor": plates((190, 220, 240), 4, 3, (120, 200, 255, 255), 0.18), "ice": glow((160, 230, 255, 255))},
+          [(160, 230, 255, 255)], {"E": (160, 230, 255, 255)}, scale=1.35, shadow=0.85, seed=143)
+
+
 def giant_wolf():
     """Lobo gigante: montura rápida de las taigas, con melena clara."""
     face = ["......", ".E..E.", "......"]
@@ -808,6 +853,10 @@ def main():
     crimson_spider()
     roc()
     dwarf_smith()
+    sand_pharaoh()
+    jungle_fang()
+    bog_hag()
+    frost_warden()
     print("Modelos generados en", os.path.abspath(RIG_DIR))
 
 

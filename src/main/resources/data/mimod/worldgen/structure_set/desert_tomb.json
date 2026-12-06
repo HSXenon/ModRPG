@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "mimod:desert_tomb",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 34,
+    "separation": 13,
+    "salt": 81234561
+  }
+}

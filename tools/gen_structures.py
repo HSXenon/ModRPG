@@ -309,6 +309,111 @@ def abandoned_cabin():
     t.save("abandoned_cabin")
 
 
+# ------------------------------------------------------------------------------------------- torres por bioma
+def desert_tomb():
+    """Tumba del Desierto: ruina de arenisca semienterrada con cofre y el altar del Faraón de Arena."""
+    rng = random.Random(201)
+    t = Template((13, 7, 13))
+    for x in range(13):
+        for z in range(13):
+            if rng.random() < 0.92:
+                t.set((x, 0, z), "minecraft:sandstone" if rng.random() < 0.7 else "minecraft:smooth_sandstone")
+    for i in range(13):
+        for x, z in ((i, 0), (i, 12), (0, i), (12, i)):
+            corner = min(i, 12 - i)
+            height = max(0, 4 - corner // 2 - rng.randint(0, 2))
+            for y in range(1, height + 1):
+                if rng.random() < 0.85:
+                    t.set((x, y, z), "minecraft:cut_sandstone" if rng.random() < 0.8 else "minecraft:chiseled_sandstone")
+    for x, z in ((3, 3), (9, 3), (3, 9), (9, 9)):
+        for y in range(1, rng.randint(3, 6) + 1):
+            t.set((x, y, z), "minecraft:cut_sandstone")
+    t.fill((5, 1, 5), (7, 1, 7), "minecraft:smooth_sandstone")
+    for corner in ((5, 2, 5), (7, 2, 5), (5, 2, 7), (7, 2, 7)):
+        t.set(corner, "minecraft:gold_block")
+    put(t, (6, 2, 6), chest("mimod:chests/desert_tomb", "south"))
+    t.set((6, 1, 9), "mimod:sand_altar")
+    t.save("desert_tomb")
+
+
+def jungle_shrine():
+    """Santuario de la Selva: ruina musgosa con cofre y el altar del Colmillo de la Selva."""
+    rng = random.Random(202)
+    t = Template((13, 7, 13))
+    for x in range(13):
+        for z in range(13):
+            if rng.random() < 0.92:
+                t.set((x, 0, z), "minecraft:mossy_cobblestone" if rng.random() < 0.7 else "minecraft:moss_block")
+    for i in range(13):
+        for x, z in ((i, 0), (i, 12), (0, i), (12, i)):
+            corner = min(i, 12 - i)
+            height = max(0, 4 - corner // 2 - rng.randint(0, 2))
+            for y in range(1, height + 1):
+                if rng.random() < 0.85:
+                    t.set((x, y, z), "minecraft:mossy_cobblestone" if rng.random() < 0.8 else "minecraft:cobblestone")
+    for x, z in ((3, 3), (9, 3), (3, 9), (9, 9)):
+        for y in range(1, rng.randint(3, 6) + 1):
+            t.set((x, y, z), "minecraft:jungle_log", {"axis": "y"})
+    t.fill((5, 1, 5), (7, 1, 7), "minecraft:mossy_cobblestone")
+    for corner in ((5, 2, 5), (7, 2, 5), (5, 2, 7), (7, 2, 7)):
+        t.set(corner, "minecraft:emerald_block")
+    put(t, (6, 2, 6), chest("mimod:chests/jungle_shrine", "south"))
+    t.set((6, 1, 9), "mimod:jungle_altar")
+    t.save("jungle_shrine")
+
+
+def bog_sanctuary():
+    """Santuario de la Ciénaga: ruina de ladrillos de barro hundida con cofre y el altar de la Bruja de la Ciénaga."""
+    rng = random.Random(203)
+    t = Template((13, 7, 13))
+    for x in range(13):
+        for z in range(13):
+            if rng.random() < 0.92:
+                t.set((x, 0, z), "minecraft:mud" if rng.random() < 0.5 else "minecraft:mud_bricks")
+    for i in range(13):
+        for x, z in ((i, 0), (i, 12), (0, i), (12, i)):
+            corner = min(i, 12 - i)
+            height = max(0, 4 - corner // 2 - rng.randint(0, 2))
+            for y in range(1, height + 1):
+                if rng.random() < 0.85:
+                    t.set((x, y, z), "minecraft:mud_bricks" if rng.random() < 0.8 else "minecraft:packed_mud")
+    for x, z in ((3, 3), (9, 3), (3, 9), (9, 9)):
+        for y in range(1, rng.randint(3, 6) + 1):
+            t.set((x, y, z), "minecraft:mangrove_log", {"axis": "y"})
+    t.fill((5, 1, 5), (7, 1, 7), "minecraft:mud_bricks")
+    for corner in ((5, 2, 5), (7, 2, 5), (5, 2, 7), (7, 2, 7)):
+        t.set(corner, "minecraft:amethyst_block")
+    put(t, (6, 2, 6), chest("mimod:chests/bog_sanctuary", "south"))
+    t.set((6, 1, 9), "mimod:bog_altar")
+    t.save("bog_sanctuary")
+
+
+def frost_tower():
+    """Torre Helada: ruina de hielo compacto con cofre y el altar del Guardián Helado."""
+    rng = random.Random(204)
+    t = Template((13, 7, 13))
+    for x in range(13):
+        for z in range(13):
+            if rng.random() < 0.92:
+                t.set((x, 0, z), "minecraft:packed_ice" if rng.random() < 0.7 else "minecraft:snow_block")
+    for i in range(13):
+        for x, z in ((i, 0), (i, 12), (0, i), (12, i)):
+            corner = min(i, 12 - i)
+            height = max(0, 4 - corner // 2 - rng.randint(0, 2))
+            for y in range(1, height + 1):
+                if rng.random() < 0.85:
+                    t.set((x, y, z), "minecraft:packed_ice" if rng.random() < 0.8 else "minecraft:blue_ice")
+    for x, z in ((3, 3), (9, 3), (3, 9), (9, 9)):
+        for y in range(1, rng.randint(3, 6) + 1):
+            t.set((x, y, z), "minecraft:spruce_log", {"axis": "y"})
+    t.fill((5, 1, 5), (7, 1, 7), "minecraft:packed_ice")
+    for corner in ((5, 2, 5), (7, 2, 5), (5, 2, 7), (7, 2, 7)):
+        t.set(corner, "minecraft:blue_ice")
+    put(t, (6, 2, 6), chest("mimod:chests/frost_tower", "south"))
+    t.set((6, 1, 9), "mimod:frost_altar")
+    t.save("frost_tower")
+
+
 # ------------------------------------------------------------------------------------------- dimensiones (complejas)
 def void_fortress():
     """Fortaleza del Vacío: muralla con 4 torres, patio y torre del homenaje de 3 pisos (armería, biblioteca, trono)."""
@@ -888,6 +993,23 @@ def write_loot():
                                         ("minecraft:diamond", 2, 1, 2), ("minecraft:totem_of_undying", 1, 1, 1)])
     loot("abandoned_cabin", (3, 7), basic + [("minecraft:book", 8, 1, 3), ("minecraft:iron_axe", 4, 1, 1, True),
                                              ("minecraft:experience_bottle", 4, 2, 6), ("mimod:backpack", 2, 1, 1)])
+    # torres por bioma: cofre de entrada (modesto) y cofre del altar (al vencer al jefe)
+    loot("desert_tomb", (3, 6), basic + [("minecraft:gold_ingot", 10, 2, 5), ("minecraft:bone", 10, 2, 6), ("mimod:treasure_map", 3, 1, 1)])
+    loot("jungle_shrine", (3, 6), basic + [("minecraft:emerald", 8, 1, 3), ("minecraft:string", 12, 3, 8), ("mimod:treasure_map", 3, 1, 1)])
+    loot("bog_sanctuary", (3, 6), basic + [("minecraft:slime_ball", 10, 2, 6), ("minecraft:glow_berries", 8, 2, 5), ("mimod:treasure_map", 3, 1, 1)])
+    loot("frost_tower", (3, 6), basic + [("minecraft:snowball", 12, 4, 10), ("minecraft:ice", 8, 2, 4), ("mimod:treasure_map", 3, 1, 1)])
+    loot("sand_altar", (5, 8), [("mimod:refining_crystal", 8, 1, 2), ("minecraft:gold_block", 10, 1, 3), ("minecraft:diamond", 8, 1, 3),
+                                ("minecraft:totem_of_undying", 2, 1, 1), ("minecraft:experience_bottle", 10, 4, 10), ("mimod:totem_core", 4, 1, 1),
+                                ("minecraft:golden_apple", 6, 1, 2), ("minecraft:enchanted_book", 5, 1, 1, True)])
+    loot("jungle_altar", (5, 8), [("mimod:refining_crystal", 8, 1, 2), ("minecraft:emerald", 14, 3, 8), ("minecraft:diamond", 8, 1, 3),
+                                  ("minecraft:totem_of_undying", 2, 1, 1), ("minecraft:experience_bottle", 10, 4, 10), ("mimod:totem_core", 4, 1, 1),
+                                  ("minecraft:golden_apple", 6, 1, 2), ("minecraft:enchanted_book", 5, 1, 1, True)])
+    loot("bog_altar", (5, 8), [("mimod:refining_crystal", 8, 1, 2), ("minecraft:emerald", 12, 2, 6), ("minecraft:diamond", 8, 1, 3),
+                               ("minecraft:totem_of_undying", 2, 1, 1), ("minecraft:experience_bottle", 10, 4, 10), ("mimod:totem_core", 4, 1, 1),
+                               ("minecraft:golden_carrot", 10, 2, 6), ("minecraft:enchanted_book", 5, 1, 1, True)])
+    loot("frost_altar", (5, 8), [("mimod:refining_crystal", 8, 1, 2), ("minecraft:diamond", 10, 2, 4), ("minecraft:amethyst_shard", 10, 2, 6),
+                                 ("minecraft:totem_of_undying", 2, 1, 1), ("minecraft:experience_bottle", 10, 4, 10), ("mimod:totem_core", 4, 1, 1),
+                                 ("minecraft:golden_apple", 6, 1, 2), ("minecraft:enchanted_book", 5, 1, 1, True)])
     loot("dungeon", (5, 8), [("minecraft:diamond", 10, 1, 3), ("minecraft:emerald", 12, 2, 6), ("minecraft:golden_apple", 8, 1, 2),
                              ("mimod:refining_crystal", 6, 1, 2), ("mimod:totem_core", 5, 1, 1), ("minecraft:experience_bottle", 10, 3, 8),
                              ("minecraft:iron_sword", 5, 1, 1, True), ("minecraft:diamond_sword", 2, 1, 1, True), ("mimod:explorer_compass", 3, 1, 1),
@@ -973,6 +1095,15 @@ if __name__ == "__main__":
     register("stone_ruin", "beard_thin", 30, 11, 51023848, [], OVERWORLD_BIOMES)
     register("abandoned_cabin", "beard_box", 34, 12, 51023849, [("minecraft:zombie", 60, 1, 2), ("minecraft:skeleton", 40, 1, 2)],
              ["#minecraft:is_forest", "#minecraft:is_taiga"])
+    # torres por bioma
+    desert_tomb()
+    jungle_shrine()
+    bog_sanctuary()
+    frost_tower()
+    register("desert_tomb", "beard_thin", 34, 13, 81234561, [("minecraft:husk", 60, 1, 2)], ["minecraft:desert"])
+    register("jungle_shrine", "beard_thin", 34, 13, 81234562, [("minecraft:spider", 60, 1, 2)], ["#minecraft:is_jungle"])
+    register("bog_sanctuary", "beard_thin", 34, 13, 81234563, [("minecraft:witch", 50, 1, 1)], ["minecraft:swamp", "minecraft:mangrove_swamp"])
+    register("frost_tower", "beard_thin", 34, 13, 81234564, [("minecraft:stray", 60, 1, 2)], ["#minecraft:is_taiga", "minecraft:snowy_plains"])
     dungeon()
     register("dungeon", "beard_box", 32, 12, 51023850, [], OVERWORLD_BIOMES + ["minecraft:desert", "#minecraft:is_jungle"])
     wizard_tower()

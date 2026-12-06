@@ -83,8 +83,22 @@ public final class Dungeons {
     public static final CoreBlock CRYSTAL_HEART = Registry.register(Registries.BLOCK, id("crystal_heart"), new CoreBlock(coreSettings(),
             List.of(), List.of(com.mimod.adventure.AdventureMobs.CRYSTAL_GOLEM), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/crystal_geode"))));
     public static final Item CRYSTAL_HEART_ITEM = Registry.register(Registries.ITEM, id("crystal_heart"), new BlockItem(CRYSTAL_HEART, new Item.Settings()));
+    /** Altares de las torres por bioma (desierto, selva, ciénaga y nieve): invocan a su jefe al acercarte. */
+    public static final CoreBlock SAND_ALTAR = Registry.register(Registries.BLOCK, id("sand_altar"), new CoreBlock(coreSettings(),
+            List.of(), List.of(com.mimod.biome.BiomeBosses.SAND_PHARAOH), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/sand_altar"))));
+    public static final Item SAND_ALTAR_ITEM = Registry.register(Registries.ITEM, id("sand_altar"), new BlockItem(SAND_ALTAR, new Item.Settings()));
+    public static final CoreBlock JUNGLE_ALTAR = Registry.register(Registries.BLOCK, id("jungle_altar"), new CoreBlock(coreSettings(),
+            List.of(), List.of(com.mimod.biome.BiomeBosses.JUNGLE_FANG), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/jungle_altar"))));
+    public static final Item JUNGLE_ALTAR_ITEM = Registry.register(Registries.ITEM, id("jungle_altar"), new BlockItem(JUNGLE_ALTAR, new Item.Settings()));
+    public static final CoreBlock BOG_ALTAR = Registry.register(Registries.BLOCK, id("bog_altar"), new CoreBlock(coreSettings(),
+            List.of(), List.of(com.mimod.biome.BiomeBosses.BOG_HAG), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/bog_altar"))));
+    public static final Item BOG_ALTAR_ITEM = Registry.register(Registries.ITEM, id("bog_altar"), new BlockItem(BOG_ALTAR, new Item.Settings()));
+    public static final CoreBlock FROST_ALTAR = Registry.register(Registries.BLOCK, id("frost_altar"), new CoreBlock(coreSettings(),
+            List.of(), List.of(com.mimod.biome.BiomeBosses.FROST_WARDEN), false, RegistryKey.of(RegistryKeys.LOOT_TABLE, id("chests/frost_altar"))));
+    public static final Item FROST_ALTAR_ITEM = Registry.register(Registries.ITEM, id("frost_altar"), new BlockItem(FROST_ALTAR, new Item.Settings()));
     public static final BlockEntityType<CoreEntity> CORE_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("dungeon_core"),
-            BlockEntityType.Builder.create(CoreEntity::new, CORE, MAGE_ALTAR, PIGLIN_THRONE, CRYSTAL_HEART).build());
+            BlockEntityType.Builder.create(CoreEntity::new, CORE, MAGE_ALTAR, PIGLIN_THRONE, CRYSTAL_HEART,
+                    SAND_ALTAR, JUNGLE_ALTAR, BOG_ALTAR, FROST_ALTAR).build());
 
     private static AbstractBlock.Settings coreSettings() {
         return AbstractBlock.Settings.create().mapColor(MapColor.BLACK).strength(-1F, 3600000F).sounds(BlockSoundGroup.STONE).luminance(s -> 7).dropsNothing();
