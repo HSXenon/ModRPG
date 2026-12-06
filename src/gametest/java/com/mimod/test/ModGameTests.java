@@ -975,6 +975,9 @@ public class ModGameTests implements FabricGameTest {
                 net.minecraft.entity.effect.StatusEffects.FIRE_RESISTANCE)) {
             ctx.assertTrue(player.getStatusEffect(effect) != null && player.getStatusEffect(effect).getAmplifier() == 1, "Netherita encantada sin " + effect.getIdAsString());
         }
+        for (var ore : List.of(com.mimod.ore.OreKind.UMBRITE, com.mimod.ore.OreKind.DRACONITE, com.mimod.ore.OreKind.RESONITE)) {
+            ctx.assertTrue(ore.extra.size() >= 3, "La manzana de " + ore.id + " no tiene efectos extra");
+        }
         removePlayer(ctx, player);
         ctx.complete();
     }
