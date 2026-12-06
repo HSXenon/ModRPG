@@ -37,7 +37,8 @@ public final class WorldEvents {
     private WorldEvents() {}
 
     public enum Type {
-        BLOOD_MOON("sangre", Formatting.DARK_RED), METEOR_SHOWER("meteoros", Formatting.GOLD), VOID_INVASION("invasion", Formatting.DARK_PURPLE);
+        BLOOD_MOON("sangre", Formatting.DARK_RED), METEOR_SHOWER("meteoros", Formatting.GOLD), VOID_INVASION("invasion", Formatting.DARK_PURPLE),
+        VILLAGE_SIEGE("asedio", Formatting.DARK_PURPLE);
 
         public final String command;
         public final Formatting color;
@@ -60,13 +61,20 @@ public final class WorldEvents {
         return active;
     }
 
-    /** Elige el evento de esta noche (o ninguno): 10 % sangre, 10 % meteoritos, 8 % invasión. */
+    /** Elige el evento de esta noche (o ninguno): 10 % sangre, 10 % meteoritos, 8 % invasión, 6 % asedio. */
     public static Type roll(Random random) {
         float r = random.nextFloat();
-        return r < 0.10F ? Type.BLOOD_MOON : r < 0.20F ? Type.METEOR_SHOWER : r < 0.28F ? Type.VOID_INVASION : null;
+        return r < 0.10F ? Type.BLOOD_MOON : r < 0.20F ? Type.METEOR_SHOWER : r < 0.28F ? Type.VOID_INVASION : r < 0.34F ? Type.VILLAGE_SIEGE : null;
     }
 
     public static void start(MinecraftServer server, Type type) {
+        if (type == Type.VILLAGE_SIEGE) {
+            // Solo si alguien está en una aldea (cerca de camas o mesas de trabajo ocupadas).
+            ServerWorld world = server.getOverworld();
+            world.getPlayers(p -> !p.isSpectator() && world.isNearOccupiedPointOfInterest(p.getBlockPos(), 2)).stream()
+                    .findFirst().ifPresent(p -> VillageSiege.start(world, p.getBlockPos()));
+            return;
+        }
         active = type;
         until = server.getOverworld().getTime() + DURATION;
         server.getPlayerManager().broadcast(Text.translatable("event.mimod." + type.command + ".start").formatted(type.color, Formatting.BOLD), false);
@@ -79,6 +87,7 @@ public final class WorldEvents {
     }
 
     public static void init() {
+        VillageSiege.init();
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             if (world.getRegistryKey() != World.OVERWORLD) return;
             long time = world.getTimeOfDay() % 24000, day = world.getTimeOfDay() / 24000;
@@ -104,7 +113,8 @@ public final class WorldEvents {
         CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> {
             var root = literal("evento").requires(source -> source.hasPermissionLevel(2));
             for (Type type : Type.values()) root.then(literal(type.command).executes(c -> {
-                start(c.getSource().getServer(), type);
+                if (type == Type.VILLAGE_SIEGE) VillageSiege.start(c.getSource().getWorld(), BlockPos.ofFloored(c.getSource().getPosition()));
+                else start(c.getSource().getServer(), type);
                 return 1;
             }));
             dispatcher.register(root.then(literal("fin").executes(c -> {
@@ -121,7 +131,7 @@ public final class WorldEvents {
     }
 
     /** Punto de la superficie a entre {@code min} y {@code max} bloques. */
-    private static BlockPos around(ServerWorld world, BlockPos center, int min, int max) {
+    public static BlockPos around(ServerWorld world, BlockPos center, int min, int max) {
         double angle = world.random.nextDouble() * Math.PI * 2, distance = min + world.random.nextDouble() * (max - min);
         int x = center.getX() + (int) (Math.cos(angle) * distance), z = center.getZ() + (int) (Math.sin(angle) * distance);
         return new BlockPos(x, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);

@@ -96,6 +96,9 @@ public final class Quests {
         add(c, Type.OBTAIN, "mimod:waystone", 1, "minecraft:ender_pearl", 4, 60);
         add(c, Type.OBTAIN, "mimod:explorer_compass", 1, "minecraft:emerald", 6, 80);
         add(c, Type.EXPLORE, "mimod:dungeon", 1, "minecraft:golden_apple", 2, 150);
+        add(c, Type.VISIT, "mimod:crystal_forest", 1, "minecraft:amethyst_shard", 8, 60);
+        add(c, Type.KILL, "minecraft:pillager", 10, "minecraft:emerald", 8, 100);
+        add(c, Type.KILL, "minecraft:ravager", 1, "mimod:enchanted_emerald_apple", 1, 200);
         add(c, Type.KILL, "mimod:cyclops", 1, "mimod:totem_core", 1, 120);
         add(c, Type.OBTAIN, "mimod:cyclops_eye", 5, "mimod:refining_crystal", 2, 300);
         add(c, Type.OBTAIN, "mimod:life_totem", 1, "minecraft:totem_of_undying", 1, 200);

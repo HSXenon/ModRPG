@@ -488,5 +488,18 @@
   "enchantment.mimod.steadfast": "Firmeza",
   "enchantment.mimod.fortune_seeker": "Buscafortunas",
   "progression.mimod.harder": "⚠ ¡Los monstruos se vuelven más fuertes! Nivel de dificultad %s de %s: mejor armadura, armas y más vida.",
-  "progression.mimod.easier": "Los monstruos se vuelven más débiles. Nivel de dificultad %s de %s."
+  "progression.mimod.easier": "Los monstruos se vuelven más débiles. Nivel de dificultad %s de %s.",
+  "biome.mimod.crystal_forest": "Bosque de cristal",
+  "entity.mimod.giant_wolf": "Lobo gigante",
+  "entity.mimod.void_beetle": "Escarabajo del vacío",
+  "entity.mimod.griffin": "Grifo",
+  "item.mimod.giant_wolf_spawn_egg": "Huevo de lobo gigante",
+  "item.mimod.void_beetle_spawn_egg": "Huevo de escarabajo del vacío",
+  "item.mimod.griffin_spawn_egg": "Huevo de grifo",
+  "event.mimod.asedio.start": "¡Asedio a la aldea!",
+  "siege.mimod.start": "¡Un ejército asedia la aldea! Defiéndela de las 3 oleadas.",
+  "siege.mimod.bar": "Asedio a la aldea — oleada %s de %s",
+  "siege.mimod.won": "¡Aldea defendida! Recibes Héroe de la aldea y 16 esmeraldas.",
+  "siege.mimod.failed": "El asedio ha terminado: los atacantes se retiran.",
+  "dimension.mimod.crystal_forest": "Bosque de cristal (bioma)"
 }

@@ -18,7 +18,6 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LodestoneTrackerComponent;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.LootableInventory;
@@ -44,7 +43,6 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.GlobalPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.Structure;
@@ -124,7 +122,7 @@ public final class Dungeons {
 
         /** Monstruos vivos de la oleada actual. */
         public List<MobEntity> alive(World world) {
-            return world.getEntitiesByClass(MobEntity.class, new Box(pos).expand(48), e -> e.isAlive() && e.getCommandTags().contains(tag()));
+            return Waves.alive(world, pos, 48, tag());
         }
 
         static void tick(World world, BlockPos pos, BlockState state, CoreEntity core) {
@@ -147,17 +145,7 @@ public final class Dungeons {
         private void startWave(ServerWorld world, int number) {
             wave = number;
             markDirty();
-            List<EntityType<? extends MobEntity>> types = WAVES.get(number - 1);
-            for (int i = 0; i < types.size(); i++) {
-                MobEntity mob = types.get(i).create(world);
-                if (mob == null) continue;
-                int[] spot = SPOTS[i % SPOTS.length];
-                mob.refreshPositionAndAngles(pos.getX() + spot[0] + 0.5, pos.getY(), pos.getZ() + spot[1] + 0.5, world.random.nextFloat() * 360F, 0F);
-                mob.initialize(world, world.getLocalDifficulty(pos), SpawnReason.EVENT, null);
-                mob.setPersistent();
-                mob.addCommandTag(tag());
-                world.spawnEntity(mob);
-            }
+            Waves.spawn(world, WAVES.get(number - 1), i -> pos.add(SPOTS[i % SPOTS.length][0], 0, SPOTS[i % SPOTS.length][1]), tag());
             world.playSound(null, pos, SoundEvents.EVENT_RAID_HORN.value(), SoundCategory.HOSTILE, 1.5F, 1F);
             tell(world, Text.translatable("dungeon.mimod.wave", number, WAVES.size()).formatted(Formatting.RED));
         }

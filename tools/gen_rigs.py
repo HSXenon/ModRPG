@@ -571,6 +571,50 @@ def ore_golem(name, color, vein):
           mats, legend={"E": vein + (255,)}, scale=1.1, shadow=1.0, seed=60)
 
 
+def giant_wolf():
+    """Lobo gigante: montura rápida de las taigas, con melena clara."""
+    face = ["......", ".E..E.", "......"]
+    ear = box(-3, -5, -1, 2, 2, 1, "fur")
+    head = part("head", (0, 9, -8), [box(-3, -3, -4, 6, 6, 4, "fur", face=face), box(-1.5, 0, -7, 3, 3, 3, "muzzle"), ear, mirror_box(ear)], anim="head")
+    body = part("body", (0, 12, 0), [box(-4, -4, -6, 8, 7, 14, "fur"), box(-4.5, -5, -8, 9, 8, 6, "mane")])
+    tail = part("tail", (0, 10, 8), [box(-1, 0, -1, 2, 8, 2, "mane")], anim="tail", rot=(40, 0, 0))
+    leg = lambda n, x, z, ph: part(n, (x, 15, z), [box(-1.5, 0, -1.5, 3, 9, 3, "fur")], anim="leg", phase=ph)
+    build("giant_wolf", [head, body, tail, leg("leg_fr", -2.5, -5, 0), leg("leg_fl", 2.5, -5, 1), leg("leg_br", -2.5, 6, 1), leg("leg_bl", 2.5, 6, 0)],
+          {"fur": fur((140, 140, 148)), "mane": fur((220, 220, 228), 0.85), "muzzle": solid((60, 56, 60))},
+          legend={"E": (250, 200, 60, 255)}, scale=1.5, shadow=1.0, seed=70)
+
+
+def void_beetle():
+    """Escarabajo del vacío: montura acorazada que trepa paredes."""
+    face = ["......", "E....E", "......", "......"]
+    mandible = box(-3, 0, -7, 1, 1, 3, "horn")
+    head = part("head", (0, 17, -8), [box(-3, -2, -4, 6, 4, 4, "chitin", face=face), mandible, mirror_box(mandible),
+                                      box(-0.5, -6, -6, 1, 5, 1, "horn")], anim="head")
+    body = part("body", (0, 16, 0), [box(-6, -3, -8, 12, 6, 16, "chitin"), box(-6.5, -5, -7, 13, 2, 14, "shell")])
+    legs_ = []
+    for i, z in enumerate((-5, 0, 5)):
+        legs_.append(part(f"leg_r{i}", (-6, 18, z), [box(-1, 0, -1, 2, 6, 2, "chitin")], anim="leg", phase=i % 2, rot=(0, 0, 25)))
+        legs_.append(part(f"leg_l{i}", (6, 18, z), [box(-1, 0, -1, 2, 6, 2, "chitin")], anim="leg", phase=(i + 1) % 2, rot=(0, 0, -25)))
+    build("void_beetle", [head, body] + legs_, {"chitin": solid((30, 16, 46)), "shell": plates((40, 18, 70), 3, 2, VOID_GLOW, 0.12),
+                                                 "horn": solid((210, 200, 230), 6)},
+          glow_colors=[VOID_GLOW], legend={"E": CYAN_GLOW}, scale=1.4, shadow=1.0, seed=71)
+
+
+def griffin():
+    """Grifo: cabeza y alas de águila, cuerpo de león; montura voladora."""
+    face = ["......", ".E..E.", "......", "......", "......"]
+    head = part("head", (0, 7, -7), [box(-3, -6, -4, 6, 6, 5, "feather", face=face), box(-1, -4, -7, 2, 3, 3, "beak")], anim="head")
+    body = part("body", (0, 12, 0), [box(-4, -4, -7, 8, 8, 14, "fur"), box(-4.5, -5, -8, 9, 7, 5, "feather")])
+    wing = part("wing_r", (-4, 9, -3), [box(-14, -0.5, -3, 14, 1, 10, "wing")], anim="wing")
+    tail = part("tail", (0, 10, 7), [box(-1, 0, -1, 2, 9, 2, "fur"), box(-1.5, 8, -1.5, 3, 3, 3, "feather")], anim="tail", rot=(30, 0, 0))
+    leg = lambda n, x, z, ph, mat: part(n, (x, 16, z), [box(-1.5, 0, -1.5, 3, 8, 3, mat)], anim="leg", phase=ph)
+    build("griffin", [head, body, wing, mirror(wing), tail, leg("leg_fr", -2.5, -5, 0, "claw"), leg("leg_fl", 2.5, -5, 1, "claw"),
+                      leg("leg_br", -2.5, 5, 1, "fur"), leg("leg_bl", 2.5, 5, 0, "fur")],
+          {"fur": fur((170, 120, 60)), "feather": fur((236, 236, 230), 0.9), "beak": solid((240, 190, 50)),
+           "wing": gradient((150, 100, 50), (90, 60, 30)), "claw": solid((230, 190, 60))},
+          legend={"E": (30, 20, 10, 255)}, scale=1.5, shadow=1.0, follow_pitch=True, seed=72)
+
+
 def main():
     dragon_knight()
     void_sorcerer()
@@ -599,6 +643,9 @@ def main():
     void_sorcerer("void_lord", 1.7, robe=(10, 4, 18), trim=(110, 235, 250))
     for name, color, vein in ORE_GOLEMS:
         ore_golem(name, color, vein)
+    giant_wolf()
+    void_beetle()
+    griffin()
     print("Modelos generados en", os.path.abspath(RIG_DIR))
 
 

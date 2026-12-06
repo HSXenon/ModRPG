@@ -178,15 +178,18 @@ public class DragonPetEntity extends TameableEntity {
     /** Montado: vuela en la dirección de la mirada del jinete (mira arriba para subir, abajo para bajar). */
     @Override
     public void travel(Vec3d input) {
-        if (getControllingPassenger() instanceof PlayerEntity rider) {
-            Vec3d look = rider.getRotationVector();
-            Vec3d push = look.multiply(input.z * 0.9).add(look.crossProduct(new Vec3d(0, 1, 0)).normalize().multiply(-input.x * 0.5));
-            setVelocity(getVelocity().multiply(0.8).add(push.multiply(0.2)));
-            move(MovementType.SELF, getVelocity());
-            fallDistance = 0;
-            return;
-        }
-        super.travel(input);
+        if (!flyRidden(this, input)) super.travel(input);
+    }
+
+    /** Vuelo montado (dragón y grifo): devuelve false si nadie lo controla. */
+    public static boolean flyRidden(MobEntity mount, Vec3d input) {
+        if (!(mount.getControllingPassenger() instanceof PlayerEntity rider)) return false;
+        Vec3d look = rider.getRotationVector();
+        Vec3d push = look.multiply(input.z * 0.9).add(look.crossProduct(new Vec3d(0, 1, 0)).normalize().multiply(-input.x * 0.5));
+        mount.setVelocity(mount.getVelocity().multiply(0.8).add(push.multiply(0.2)));
+        mount.move(MovementType.SELF, mount.getVelocity());
+        mount.fallDistance = 0;
+        return true;
     }
 
     @Override

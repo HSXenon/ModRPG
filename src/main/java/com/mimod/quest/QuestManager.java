@@ -85,7 +85,9 @@ public final class QuestManager {
                     int have = player.getInventory().count(Registries.ITEM.get(quest.target()));
                     if (have > progress(player).get(quest)) advance(player, quest, Math.min(have, quest.count()));
                 }
-                case VISIT -> { if (quest.target().equals(dimension)) advance(player, quest, 1); }
+                case VISIT -> { // dimensión o bioma
+                    if (quest.target().equals(dimension) || player.getWorld().getBiome(player.getBlockPos()).matchesId(quest.target())) advance(player, quest, 1);
+                }
                 case EXPLORE -> { if (insideStructure(player, quest.target())) advance(player, quest, 1); }
                 case KILL -> {}
             }

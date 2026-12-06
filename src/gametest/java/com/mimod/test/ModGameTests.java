@@ -872,6 +872,61 @@ public class ModGameTests implements FabricGameTest {
     // ------------------------------------------------------------------ niveles y talentos
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void crystalForestIsInTheOverworld(TestContext ctx) {
+        var key = com.mimod.world.CrystalForest.KEY;
+        ctx.assertTrue(ctx.getWorld().getRegistryManager().get(RegistryKeys.BIOME).contains(key), "No existe el bioma bosque de cristal");
+        ctx.assertTrue(net.minecraft.world.biome.source.MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD.biomeStream().anyMatch(key::equals),
+                "El bosque de cristal no está en el mundo normal");
+        ctx.assertTrue(net.minecraft.world.biome.source.MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD.biomeStream()
+                .anyMatch(net.minecraft.world.biome.BiomeKeys.BIRCH_FOREST::equals), "Desaparecieron los bosques de abedules");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void mountsAreTamedWithFoodAndRidden(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        for (var type : List.of(com.mimod.entity.Mounts.GIANT_WOLF, com.mimod.entity.Mounts.VOID_BEETLE, com.mimod.entity.Mounts.GRIFFIN)) {
+            var mount = ctx.spawnEntity(type, 2, 2, 2);
+            ItemStack food = new ItemStack(switch (mount.kind()) {
+                case GIANT_WOLF -> net.minecraft.item.Items.BEEF;
+                case VOID_BEETLE -> net.minecraft.item.Items.CHORUS_FRUIT;
+                case GRIFFIN -> net.minecraft.item.Items.RABBIT;
+            }, 64);
+            player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, food);
+            for (int i = 0; i < 40 && !mount.isTamed(); i++) mount.interactMob(player, net.minecraft.util.Hand.MAIN_HAND);
+            ctx.assertTrue(mount.isTamed() && mount.isOwner(player), "No se domestica: " + type);
+            player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, ItemStack.EMPTY);
+            mount.interactMob(player, net.minecraft.util.Hand.MAIN_HAND);
+            ctx.assertTrue(player.getVehicle() == mount && mount.getControllingPassenger() == player, "No se puede montar: " + type);
+            ctx.assertTrue(mount.canJump() == (mount.kind() != com.mimod.entity.MountEntity.Kind.GRIFFIN), "Salto mal: " + type);
+            player.stopRiding();
+            mount.discard();
+        }
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 400)
+    public void villageSiegeHasThreeWavesAndRewards(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        ctx.assertTrue(com.mimod.world.VillageSiege.start(ctx.getWorld(), player.getBlockPos()), "No empezó el asedio");
+        int[] maxWave = {0};
+        ctx.runAtEveryTick(() -> {
+            if (com.mimod.world.VillageSiege.active()) {
+                maxWave[0] = Math.max(maxWave[0], com.mimod.world.VillageSiege.wave());
+                com.mimod.world.Waves.alive(ctx.getWorld(), com.mimod.world.VillageSiege.center(), 96, com.mimod.world.VillageSiege.TAG)
+                        .forEach(LivingEntity::kill);
+                return;
+            }
+            ctx.assertTrue(maxWave[0] == com.mimod.world.VillageSiege.WAVES.size(), "No pasó por las 3 oleadas: " + maxWave[0]);
+            ctx.assertTrue(player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.HERO_OF_THE_VILLAGE)
+                    && player.getInventory().count(net.minecraft.item.Items.EMERALD) >= 16, "No dio la recompensa del asedio");
+            removePlayer(ctx, player);
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void mobDifficultyChangesAreAnnounced(TestContext ctx) {
         var harder = com.mimod.world.MobProgression.announcement(4, 5);
         ctx.assertTrue(harder != null && harder.getContent() instanceof net.minecraft.text.TranslatableTextContent t
@@ -1016,7 +1071,7 @@ public class ModGameTests implements FabricGameTest {
         var counts = new java.util.HashMap<String, Integer>();
         var random = net.minecraft.util.math.random.Random.create(3);
         for (int i = 0; i < 2000; i++) counts.merge(String.valueOf(com.mimod.world.WorldEvents.roll(random)), 1, Integer::sum);
-        ctx.assertTrue(counts.size() == 4 && counts.get("null") > 1300, "Reparto de eventos raro: " + counts);
+        ctx.assertTrue(counts.size() == 5 && counts.get("null") > 1200, "Reparto de eventos raro: " + counts);
         ServerWorld world = ctx.getWorld();
         var zombie = ctx.spawnEntity(EntityType.ZOMBIE, 1, 2, 1);
         com.mimod.world.WorldEvents.bloodMoon(zombie);
@@ -1118,7 +1173,8 @@ public class ModGameTests implements FabricGameTest {
             boolean exists = switch (quest.type()) {
                 case KILL -> Registries.ENTITY_TYPE.containsId(quest.target());
                 case OBTAIN -> Registries.ITEM.containsId(quest.target());
-                case VISIT -> server.getWorld(RegistryKey.of(RegistryKeys.WORLD, quest.target())) != null;
+                case VISIT -> server.getWorld(RegistryKey.of(RegistryKeys.WORLD, quest.target())) != null
+                        || server.getRegistryManager().get(RegistryKeys.BIOME).containsId(quest.target());
                 case EXPLORE -> server.getRegistryManager().get(RegistryKeys.STRUCTURE).containsId(quest.target());
             };
             ctx.assertTrue(exists, "Objetivo inexistente: " + quest.id());

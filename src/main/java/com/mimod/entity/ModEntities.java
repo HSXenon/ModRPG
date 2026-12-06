@@ -230,6 +230,7 @@ public final class ModEntities {
 
     public static void init() {
         com.mimod.ore.OreGolems.init();
+        Mounts.init();
         FabricDefaultAttributeRegistry.register(DRAGON_KNIGHT, DragonKnightEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(VOID_SORCERER, VoidSorcererEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(VOID_WYVERN, VoidWyvernEntity.createAttributes());

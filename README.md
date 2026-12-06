@@ -83,7 +83,12 @@ que aún no hayas buscado (cada uso busca una nueva) y dice a cuántos bloques e
 
 **Eventos al azar** (cada noche en el mundo normal): **luna de sangre** (10 %, los monstruos salen con Fuerza y Velocidad),
 **lluvia de meteoritos** (10 %, caen cerca con explosión, magma y un mineral de premio) e **invasión del vacío** (8 %, llegan
-ballesteros y vigías del vacío). Duran la noche. Los op pueden forzarlos con `/evento sangre|meteoros|invasion|fin`.
+ballesteros y vigías del vacío). Duran la noche. Los op pueden forzarlos con `/evento sangre|meteoros|invasion|asedio|fin`.
+
+**Asedio a la aldea** (6 % por noche si estás en una aldea, o `/evento asedio`): llegan **3 oleadas** desde fuera del pueblo
+(saqueadores y vindicadores → ballesteros y vigías del vacío → devastador con escolta), con barra de jefe que muestra lo que
+queda. Si las vences: **Héroe de la aldea** (20 min, mejores precios) y **16 esmeraldas**. Si todos se alejan o amanece, los
+atacantes se retiran.
 
 El Reino del Dragón tiene ahora su propio bioma (Tierras Altas del Dragón, copia de las tierras altas del End), así que
 la ciudadela y la draconita ya no aparecen en el End vanilla.
@@ -203,6 +208,20 @@ Sueltan cristales de refinamiento, una gema encajable y un tótem nuevo, además
 | Rey Cíclope | Corona del cíclope (4 ojos de cíclope, 4 bloques de oro, bloque de diamante) | cualquier dimensión | 400 | llama a 2 cíclopes, Velocidad, pisotón el doble de seguido | ojos de cíclope, bloques de oro |
 | Reina Sculk | Corazón de sculk (4 fragmentos de eco, 4 catalizadores, resonita) | Abismo de Sculk | 450 | onda sónica cada 5 s (siempre: Oscuridad al golpear y ácaros cada 8 s) | fragmentos de eco, resonita, catalizador |
 | Señor del Vacío | Sello del vacío (4 fragmentos del vacío, 4 umbritas, ojo de Ender) | Tierras del Vacío | 500 | llama a 3 ballesteros y gana Resistencia II (hechizos del hechicero) | fragmentos del vacío, umbrita, estrella del Nether |
+
+### Bosque de cristal (bioma del mundo normal)
+Aparece en lugar de la mitad de los bosques de abedules: hierba turquesa, hojas lilas, agua celeste, destellos en el aire
+y **cristales de dragón** brotando del suelo. Viven liebres de cristal y **grifos**.
+
+### Monturas domables
+Se domestican **dándoles su comida** (1 de cada 3 intentos; corazones al conseguirlo). Ya domadas te siguen, te defienden,
+se curan con su comida y se montan con **clic derecho** (agachado: sentarse). No necesitan silla.
+
+| Montura | Dónde | Comida | Cómo es |
+|---|---|---|---|
+| **Lobo gigante** | taigas y nieve | carne | muy rápido, gran salto (barra de salto como el caballo), poco daño por caída |
+| **Escarabajo del vacío** | Tierras del Vacío | flor del vacío o fruta coral | lento, mucha armadura, **trepa paredes**, sin daño por caída |
+| **Grifo** | bosque de cristal, prados y colinas | conejo, pollo o bacalao | **vuela** hacia donde miras (como el dragón) |
 
 ### Mascota y montura: dragón domado
 El **huevo de dragón abisal** lo suelta siempre el Señor del Vacío y, con un 10 %, el Dragón Abisal (si lo mata un
@@ -417,9 +436,9 @@ dimensión), tu posición y las piedras descubiertas. Arrastra para moverte, rue
 1 nivel de experiencia en la misma dimensión, 3 a otra dimensión (gratis en creativo).
 
 ### Misiones
-85 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
+88 misiones en 8 capítulos (Supervivencia, Nether y End, Minas abandonadas, Tierras del Vacío, Reino del Dragón,
 Abismo de Sculk, **Exploración** e **Inventos**) de cuatro tipos: **derrotar** criaturas (vanilla y del mod), **conseguir**
-objetos, **viajar** a dimensiones y **explorar** estructuras (entrar en ellas). Además, un capítulo de **3 misiones diarias** que cambian cada día.
+objetos, **viajar** a dimensiones (o biomas) y **explorar** estructuras (entrar en ellas). Además, un capítulo de **3 misiones diarias** que cambian cada día.
 Todas están disponibles desde el principio; al completarlas recibes objetos y experiencia. El progreso se guarda por jugador
 (se conserva al morir).
 
@@ -448,10 +467,10 @@ Para probar en desarrollo: `./gradlew runClient`.
 
 ## Pruebas
 
-`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 71 GameTests en un servidor headless:
+`./gradlew runGameTest` (también corre dentro de `./gradlew build`) ejecuta 74 GameTests en un servidor headless:
 portales, teletransporte, generación de las dimensiones y sus biomas, criaturas, progresión de jefes, armaduras (vacío, Warden, Wither),
 botas silenciosas, espadas, mazos 3x3, mirada del vigía, ballestas, aparición en minas, Warden, estructuras, rareza de los cofres,
-rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, misiones diarias, aldeanos nuevos, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
+rareza de fabricación y enfriamientos, habilidad sónica, categorías de habilidades, habilidades de hachas y arcos, bonus de set, gemas, encantador rúnico, jefes finales, dragón domado, niveles y talentos, misiones diarias, aldeanos nuevos, bosque de cristal, monturas, asedio a la aldea, aviso de dificultad, encantamientos nuevos y niveles vanilla, manzanas de mena, gólems de mena, mazmorras con oleadas, eventos al azar, brújula del explorador, pociones combinadas, misiones, encantamientos, probabilidad de habilidad, frasco de experiencia, horno factoría, gusano de mina, almacenamiento, mochilas, estructuras nuevas, monstruos por días, botín de illagers, mini monstruos, cíclope, tótems, piedras de viaje, corazón del dragón, botines y recetas.
 Uno de ellos revisa lo visual sin abrir el juego: que cada objeto, bloque y criatura tenga modelo y texturas,
 que cada nombre tenga traducción y que cada receta y botín cargue.
 La configuración acepta la EULA de Minecraft (`eula = true` en `build.gradle`).

@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "CarvedPumpkinBlockMixin",
+    "VanillaBiomeParametersMixin",
     "CreeperEntityAccessor",
     "EntityMixin",
     "ItemMixin",
