@@ -343,6 +343,15 @@ tuyos y te siguen). Cinco oficios con su propio aspecto: Granjero, Minero, Guard
 Leñador y Mercader. Cada rato, si estás cerca, te dan un pequeño regalo de su oficio (el Guardia en vez de eso se cura).
 Clic derecho con las manos vacías los sienta o levanta.
 
+### Vida de los aldeanos
+Los aldeanos del pueblo tienen **personalidad propia** (amable, gruñón, tímido, alegre o serio) y una relación con cada
+jugador que sube con el trato. Clic derecho (sin agacharte) les abre un menú en el chat: saludar, bromear, dar un
+regalo, comerciar (agáchate y haz clic derecho para el comercio normal), cortejar y preguntar por la familia.
+
+Un regalo que les guste sube mucho la relación; a partir de **150 puntos** puedes casarte dándoles un **anillo de
+boda** (`_G_ / GDG / _G_`: oro y diamante). Las parejas casadas se hacen regalos solas de vez en cuando y, con el
+tiempo, pueden tener **hijos** (aldeanos pequeños que crecen solos). Casarte sube mucho tu reputación con la aldea.
+
 ### Gemas encajables
 Se fabrican con un **diamante rodeado de 8** del material. Clic derecho con la gema y el arma o armadura en la otra mano
 para encajarla. **Huecos según la rareza:** común y poco común 1, rara y épica 2, mítica 3.

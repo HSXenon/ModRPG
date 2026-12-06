@@ -1412,6 +1412,35 @@ public class ModGameTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void villagerGetsPersonalityOnFirstInteraction(TestContext ctx) {
+        var villager = ctx.spawnEntity(EntityType.VILLAGER, 2, 2, 2);
+        var data = com.mimod.village.VillagerLife.data(villager);
+        ctx.assertTrue(!data.name().isEmpty(), "El aldeano no recibió nombre");
+        ctx.assertTrue(com.mimod.village.VillagerLife.data(villager).name().equals(data.name()), "La personalidad no se conserva");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void villagerRelationshipGiftsAndMarriageWork(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var villager = ctx.spawnEntity(EntityType.VILLAGER, 2, 2, 2);
+        var data = com.mimod.village.VillagerLife.data(villager);
+        for (int i = 0; i < 12 && data.relationWith(player) < com.mimod.village.VillagerLife.MARRY_THRESHOLD; i++) {
+            player.setStackInHand(Hand.MAIN_HAND, new ItemStack(data.giftItem(), 1));
+            com.mimod.village.VillagerLife.handleAction(player, "regalo", villager.getId());
+            data = com.mimod.village.VillagerLife.data(villager);
+        }
+        ctx.assertTrue(data.relationWith(player) >= com.mimod.village.VillagerLife.MARRY_THRESHOLD, "Los regalos no subieron la relación");
+        player.setStackInHand(Hand.MAIN_HAND, new ItemStack(com.mimod.village.VillagerLife.WEDDING_RING));
+        com.mimod.village.VillagerLife.handleAction(player, "cortejar", villager.getId());
+        data = com.mimod.village.VillagerLife.data(villager);
+        ctx.assertTrue(data.spouse().equals(player.getUuidAsString()), "No se casó con el jugador");
+        ctx.assertTrue(player.getMainHandStack().isEmpty(), "No gastó el anillo de compromiso");
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void eclipseSummonsEveryBossWeakened(TestContext ctx) {
         var bosses = com.mimod.world.WorldEvents.eclipse(ctx.getWorld(), ctx.getAbsolutePos(new BlockPos(2, 2, 2)));
         ctx.assertTrue(bosses.size() == ModEntities.BOSSES.size(), "El eclipse no trajo a todos los jefes: " + bosses.size());

@@ -131,6 +131,10 @@ public final class Quests {
         add(c, Type.KILL, "mimod:bog_hag", 1, "mimod:refining_crystal", 2, 400);
         add(c, Type.EXPLORE, "mimod:frost_tower", 1, "minecraft:amethyst_shard", 8, 120);
         add(c, Type.KILL, "mimod:frost_warden", 1, "mimod:refining_crystal", 2, 400);
+
+        c = Chapter.VILLAGE;
+        add(c, Type.OBTAIN, "mimod:wedding_ring", 1, "minecraft:diamond", 2, 150);
+
         c = Chapter.INVENTIONS;
         add(c, Type.OBTAIN, "mimod:experience_flask", 1, "minecraft:experience_bottle", 8, 40);
         add(c, Type.OBTAIN, "mimod:basic_factory_furnace", 1, "minecraft:coal_block", 4, 60);
