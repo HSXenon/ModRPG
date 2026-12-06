@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "tools",
+  "pattern": [
+    " R ",
+    "RMR",
+    " R "
+  ],
+  "key": {
+    "R": {
+      "item": "mimod:resonite"
+    },
+    "M": {
+      "item": "mimod:magnet"
+    }
+  },
+  "result": {
+    "id": "mimod:resonite_magnet",
+    "count": 1
+  }
+}

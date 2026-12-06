@@ -10,6 +10,9 @@
     "mimod:netherite_hammer",
     "mimod:void_hammer",
     "mimod:wither_hammer",
-    "mimod:dragon_hammer"
+    "mimod:dragon_hammer",
+    "mimod:umbrite_pickaxe",
+    "mimod:draconite_pickaxe",
+    "mimod:resonite_pickaxe"
   ]
 }

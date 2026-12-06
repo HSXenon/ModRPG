@@ -152,6 +152,9 @@ public class DragonRealmClient implements ClientModInitializer {
                 lines.add(Text.translatable("tooltip.mimod.gems", gems.size(), sockets).formatted(Formatting.LIGHT_PURPLE));
                 for (var gem : gems) lines.add(Text.literal(" ◆ ").append(gem.title()).formatted(Formatting.DARK_PURPLE));
             }
+            String perk = com.mimod.item.OreWeapons.tooltip(stack.getItem());
+            if (perk == null) perk = com.mimod.item.GemTools.tooltip(stack.getItem());
+            if (perk != null) lines.add(1, Text.translatable(perk).formatted(Formatting.GOLD));
             String setBonus = com.mimod.item.ArmorSets.bonusKey(stack.getItem());
             if (setBonus != null) lines.add(Text.translatable("tooltip.mimod.set_bonus", Text.translatable(setBonus)).formatted(Formatting.DARK_AQUA));
             SwordAbilities.Ability ability = SwordAbilities.of(stack);

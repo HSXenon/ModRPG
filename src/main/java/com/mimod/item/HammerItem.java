@@ -36,7 +36,7 @@ public class HammerItem extends MiningToolItem {
     public static void registerAreaMining() {
         // La cara golpeada se mira antes de romper (después el rayo atravesaría el hueco).
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) -> {
-            if (!breakingArea && player.getMainHandStack().getItem() instanceof HammerItem) {
+            if (!breakingArea && areaTool(player.getMainHandStack())) {
                 HitResult hit = player.raycast(player.getBlockInteractionRange() + 1, 0, false);
                 hitFace = hit instanceof BlockHitResult blockHit && hit.getType() == HitResult.Type.BLOCK
                         ? blockHit.getSide() : Direction.getEntityFacingOrder(player)[0];
@@ -45,7 +45,7 @@ public class HammerItem extends MiningToolItem {
         });
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
             if (breakingArea || player.isSneaking() || !(player instanceof ServerPlayerEntity serverPlayer)) return;
-            if (!(player.getMainHandStack().getItem() instanceof HammerItem)) return;
+            if (!areaTool(player.getMainHandStack())) return;
             breakingArea = true;
             try {
                 for (BlockPos target : area(pos, hitFace.getAxis())) {
@@ -57,6 +57,11 @@ public class HammerItem extends MiningToolItem {
                 breakingArea = false;
             }
         });
+    }
+
+    /** Mazos y herramientas de gema que rompen 3x3 (pico de resonita y palas). */
+    private static boolean areaTool(ItemStack stack) {
+        return stack.getItem() instanceof HammerItem || GemTools.isAreaTool(stack);
     }
 
     /** Los 9 bloques del plano perpendicular al eje de la cara golpeada. */
@@ -71,10 +76,10 @@ public class HammerItem extends MiningToolItem {
     /** Solo bloques que el mazo mina bien y que no sean mucho más duros que el del centro (evita romper obsidiana con piedra). */
     private static boolean canAreaBreak(World world, ServerPlayerEntity player, BlockPos pos, BlockState center) {
         ItemStack stack = player.getMainHandStack();
-        if (!(stack.getItem() instanceof HammerItem)) return false; // se rompió a mitad
+        if (!areaTool(stack)) return false; // se rompió a mitad
         BlockState state = world.getBlockState(pos);
         float hardness = state.getHardness(world, pos);
-        return !state.isAir() && hardness >= 0 && state.isIn(BlockTags.PICKAXE_MINEABLE) && stack.isSuitableFor(state)
+        return !state.isAir() && hardness >= 0 && stack.isSuitableFor(state)
                 && hardness <= center.getHardness(world, pos) * 2 + 1;
     }
 }

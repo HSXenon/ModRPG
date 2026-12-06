@@ -1337,6 +1337,125 @@ def gen_ore_apples():
         out(f"block/{name}_block.png", img)
 
 
+DAGGER = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "..........OOO...",
+    ".........OLAO...",
+    "........OLAO....",
+    ".......OLAO.....",
+    "......OLAO......",
+    "...GG.LAO.......",
+    "....GGAO........",
+    "....HGG.........",
+    "...H..GG........",
+    "..P.............",
+    "................",
+    "................",
+]
+
+SPEAR = [
+    "............OO..",
+    "...........OAAO.",
+    "..........OLAO..",
+    "..........LLO...",
+    ".........HOO....",
+    "........H.......",
+    ".......H........",
+    "......H.........",
+    ".....H..........",
+    "....H...........",
+    "...H............",
+    "..H.............",
+    ".H..............",
+    "P...............",
+    "................",
+    "................",
+]
+
+SCYTHE = [
+    "................",
+    "..OOOOOO........",
+    ".OLLLLAAOH......",
+    "OLO.....OH......",
+    "OO.......H......",
+    "O.........H.....",
+    "..........H.....",
+    "...........H....",
+    "...........H....",
+    "............H...",
+    "............H...",
+    ".............H..",
+    ".............H..",
+    "..............P.",
+    "................",
+    "................",
+]
+
+SHOVEL = [
+    "................",
+    "..........OOO...",
+    ".........OLAAO..",
+    "........OLLLAO..",
+    "........OLLLO...",
+    ".........OOH....",
+    "..........H.....",
+    ".........H......",
+    "........H.......",
+    ".......H........",
+    "......H.........",
+    ".....H..........",
+    "....H...........",
+    "................",
+    "................",
+    "................",
+]
+
+MAGNET = [
+    "................",
+    "................",
+    "....OOOOOOOO....",
+    "...OLLLLLLLLO...",
+    "..OLLAAAAAALLO..",
+    "..OLAO....OALO..",
+    "..OLLO....OLLO..",
+    "..OLLO....OLLO..",
+    "..OLLO....OLLO..",
+    "..ODDO....ODDO..",
+    "..OSSO....OSSO..",
+    "..OSSO....OSSO..",
+    "..OOOO....OOOO..",
+    "................",
+    "................",
+    "................",
+]
+
+# Paletas de armas y herramientas nuevas: (borde, claro, brillo).
+WEAPON_COLORS = {"iron": ((60, 60, 64), (200, 200, 205), (250, 250, 255)), "golden": ((90, 60, 10), (240, 200, 60), (255, 245, 160)),
+                 "diamond": ((14, 70, 70), (80, 220, 210), (210, 255, 250)), "netherite": ((24, 18, 20), (80, 70, 74), (140, 125, 128)),
+                 "umbrite": ((34, 12, 54), (140, 80, 210), (220, 180, 255)), "draconite": ((60, 10, 6), (200, 50, 30), (255, 200, 70)),
+                 "resonite": ((4, 30, 36), (30, 140, 150), (90, 250, 235))}
+
+
+def gen_weapons_tools():
+    """Dagas, lanzas, guadañas, herramientas de gema e imanes."""
+    rgba = lambda c: tuple(c) + (255,)
+    wood = {"H": rgba((110, 75, 40)), "G": rgba((70, 60, 70)), "P": rgba((90, 80, 90))}
+    for name, (o, l, a) in WEAPON_COLORS.items():
+        pal = dict(wood, O=rgba(o), L=rgba(l), A=rgba(a))
+        for kind, art in (("dagger", DAGGER), ("spear", SPEAR), ("scythe", SCYTHE)):
+            out(f"item/{name}_{kind}.png", item_from_art(art, pal))
+        if name in ("umbrite", "draconite", "resonite"):
+            for kind, art in (("pickaxe", PICKAXE), ("axe", AXE), ("shovel", SHOVEL)):
+                out(f"item/{name}_{kind}.png", item_from_art(art, pal))
+    for name, body, tips in (("magnet", (200, 30, 30), (210, 210, 215)), ("resonite_magnet", (30, 140, 150), (90, 250, 235))):
+        pal = {"O": rgba(tuple(c // 3 for c in body)), "L": rgba(body), "A": rgba(tuple(min(255, c + 70) for c in body)),
+               "D": rgba(tuple(c // 2 for c in body)), "S": rgba(tips)}
+        out(f"item/{name}.png", item_from_art(MAGNET, pal))
+
+
 if __name__ == "__main__":
     gen_portals()
     gen_blocks()
@@ -1351,6 +1470,7 @@ if __name__ == "__main__":
     gen_waystone()
     gen_gems_enchanter()
     gen_ore_apples()
+    gen_weapons_tools()
     gen_armor("umbrite", 960, metal=(110, 30, 100), trim=(240, 150, 230), gem=(255, 190, 250, 255), slit=(30, 6, 28, 255))
     gen_armor("draconite", 990, metal=(150, 60, 20), trim=(255, 200, 120), gem=(255, 240, 180, 255), slit=(40, 12, 4, 255))
     gen_armor("resonite", 1020, metal=(20, 100, 60), trim=(150, 240, 190), gem=(210, 255, 230, 255), slit=(4, 30, 18, 255))

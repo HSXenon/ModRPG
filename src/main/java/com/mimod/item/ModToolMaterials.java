@@ -17,12 +17,18 @@ import java.util.function.Supplier;
  *   WITHER    2200 / 9.0 / 3.0   ← solo espada (7 de daño); aplica Wither
  *   DRAGÓN    2500 / 9.0 / 5.0   ← solo espada (9 de daño); +30 % a enemigos de las Tierras del Vacío
  *   WARDEN    2800 / 9.5 / 6.0   ← espada de 10 de daño (lingote del Warden sobre espada de netherita)
+ *   UMBRITA   2000 / 9.0 / 4.0   ← gemas de las dimensiones (armas nuevas y herramientas con habilidad)
+ *   DRACONITA 2300 / 9.5 / 4.5
+ *   RESONITA  2600 / 10. / 5.0
  */
 public enum ModToolMaterials implements ToolMaterial {
     VOID(1800, 8.5F, 3.5F, 15, () -> ModItems.VOID_SHARD),
     WITHER(2200, 9.0F, 3.0F, 15, () -> ModItems.WITHER_ESSENCE),
     DRAGON(2500, 9.0F, 5.0F, 15, () -> ModItems.DRAGON_HEART),
-    WARDEN(2800, 9.5F, 6.0F, 15, () -> ModItems.WARDEN_INGOT);
+    WARDEN(2800, 9.5F, 6.0F, 15, () -> ModItems.WARDEN_INGOT),
+    UMBRITE(2000, 9.0F, 4.0F, 18, () -> ModItems.UMBRITE),
+    DRACONITE(2300, 9.5F, 4.5F, 15, () -> ModItems.DRACONITE),
+    RESONITE(2600, 10.0F, 5.0F, 15, () -> ModItems.RESONITE);
 
     private final int durability;
     private final float speed;

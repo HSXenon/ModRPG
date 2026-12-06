@@ -4,6 +4,27 @@
     "mimod:void_sword",
     "mimod:wither_sword",
     "mimod:dragon_sword",
-    "mimod:warden_sword"
+    "mimod:warden_sword",
+    "mimod:iron_dagger",
+    "mimod:iron_spear",
+    "mimod:iron_scythe",
+    "mimod:golden_dagger",
+    "mimod:golden_spear",
+    "mimod:golden_scythe",
+    "mimod:diamond_dagger",
+    "mimod:diamond_spear",
+    "mimod:diamond_scythe",
+    "mimod:netherite_dagger",
+    "mimod:netherite_spear",
+    "mimod:netherite_scythe",
+    "mimod:umbrite_dagger",
+    "mimod:umbrite_spear",
+    "mimod:umbrite_scythe",
+    "mimod:draconite_dagger",
+    "mimod:draconite_spear",
+    "mimod:draconite_scythe",
+    "mimod:resonite_dagger",
+    "mimod:resonite_spear",
+    "mimod:resonite_scythe"
   ]
 }

@@ -44,6 +44,8 @@ public final class ModItems {
 
     // ---------------------------------------------------------------- materiales
     /** Lo suelta el Hechicero del Vacío. */
+    public static final Item MAGNET = register("magnet", new MagnetItem(8, new Item.Settings().maxCount(1)));
+    public static final Item RESONITE_MAGNET = register("resonite_magnet", new MagnetItem(16, new Item.Settings().maxCount(1).rarity(Rarity.EPIC).fireproof()));
     public static final Item VOID_SHARD = register("void_shard", new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
     /** Lo suelta el Wither. */
     public static final Item WITHER_ESSENCE = register("wither_essence", new Item(new Item.Settings().rarity(Rarity.RARE).fireproof()));
@@ -228,6 +230,10 @@ public final class ModItems {
                         entries.add(com.mimod.world.Dungeons.EXPLORER_COMPASS);
                         entries.add(com.mimod.world.Dungeons.CORE_ITEM);
                         com.mimod.ore.OreApples.NORMAL.values().forEach(entries::add);
+                        OreWeapons.ITEMS.values().forEach(list -> list.forEach(entries::add));
+                        GemTools.all().forEach(entries::add);
+                        entries.add(MAGNET);
+                        entries.add(RESONITE_MAGNET);
                         com.mimod.ore.OreApples.ENCHANTED.values().forEach(entries::add);
                         com.mimod.item.totem.Totems.DEATH.forEach(entries::add);
                         com.mimod.item.totem.Totems.PASSIVE.forEach(entries::add);
@@ -262,6 +268,8 @@ public final class ModItems {
 
     public static void init() {
         HammerItem.registerAreaMining();
+        OreWeapons.init();
+        GemTools.init();
         WitherArmorItem.registerRetaliation();
         CraftRarity.init();
         ModPotions.init();

@@ -872,6 +872,77 @@ public class ModGameTests implements FabricGameTest {
     // ------------------------------------------------------------------ niveles y talentos
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void oreWeaponsHaveTheirPerks(TestContext ctx) {
+        for (var list : com.mimod.item.OreWeapons.ITEMS.values()) ctx.assertTrue(list.size() == 7, "Faltan armas de algún material");
+        var zombie = ctx.spawnEntity(EntityType.ZOMBIE, 2, 2, 2);
+        zombie.setAiDisabled(true);
+        zombie.setBodyYaw(0); // mira hacia +Z
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var dagger = (com.mimod.item.OreWeapons.Dagger) com.mimod.item.OreWeapons.ITEMS.get(com.mimod.item.OreWeapons.Kind.DAGGER).get(0);
+        player.setPosition(zombie.getX(), zombie.getY(), zombie.getZ() - 1.5);
+        ctx.assertTrue(dagger.getBonusAttackDamage(zombie, 5, ctx.getWorld().getDamageSources().playerAttack(player)) == 5, "La daga no dobla por la espalda");
+        player.setPosition(zombie.getX(), zombie.getY(), zombie.getZ() + 1.5);
+        ctx.assertTrue(dagger.getBonusAttackDamage(zombie, 5, ctx.getWorld().getDamageSources().playerAttack(player)) == 0, "La daga dobla de frente");
+        ItemStack spear = new ItemStack(com.mimod.item.OreWeapons.ITEMS.get(com.mimod.item.OreWeapons.Kind.SPEAR).get(0));
+        ctx.assertTrue(spear.getOrDefault(net.minecraft.component.DataComponentTypes.ATTRIBUTE_MODIFIERS, net.minecraft.component.type.AttributeModifiersComponent.DEFAULT)
+                .modifiers().stream().anyMatch(m -> m.attribute().equals(net.minecraft.entity.attribute.EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE)), "La lanza no da alcance");
+        var others = List.of(ctx.spawnEntity(EntityType.ZOMBIE, 3, 2, 2), ctx.spawnEntity(EntityType.ZOMBIE, 2, 2, 3));
+        ctx.assertTrue(com.mimod.item.OreWeapons.Scythe.reap(ctx.getWorld(), zombie, player) >= 2
+                && others.stream().allMatch(z -> z.getHealth() < z.getMaxHealth()), "La guadaña no golpea alrededor");
+        others.forEach(net.minecraft.entity.Entity::discard);
+        zombie.discard();
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void gemToolsUseTheirAbilities(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        // Umbrita: veta entera.
+        for (int y = 1; y <= 3; y++) ctx.setBlockState(new BlockPos(1, y, 1), Blocks.IRON_ORE);
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.item.GemTools.UMBRITE_PICKAXE));
+        player.interactionManager.tryBreakBlock(ctx.getAbsolutePos(new BlockPos(1, 1, 1)));
+        for (int y = 1; y <= 3; y++) ctx.expectBlock(Blocks.AIR, new BlockPos(1, y, 1));
+        // Hacha: árbol entero.
+        for (int y = 1; y <= 4; y++) ctx.setBlockState(new BlockPos(3, y, 3), Blocks.OAK_LOG);
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.item.GemTools.AXES.get(0)));
+        player.interactionManager.tryBreakBlock(ctx.getAbsolutePos(new BlockPos(3, 1, 3)));
+        for (int y = 1; y <= 4; y++) ctx.expectBlock(Blocks.AIR, new BlockPos(3, y, 3));
+        // Draconita: sale fundido.
+        ctx.setBlockState(new BlockPos(1, 1, 3), Blocks.IRON_ORE);
+        player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(com.mimod.item.GemTools.DRACONITE_PICKAXE));
+        player.interactionManager.tryBreakBlock(ctx.getAbsolutePos(new BlockPos(1, 1, 3)));
+        ctx.expectBlock(Blocks.AIR, new BlockPos(1, 1, 3));
+        ctx.assertTrue(!ctx.getWorld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new Box(ctx.getAbsolutePos(new BlockPos(1, 1, 3))).expand(2),
+                e -> e.getStack().isOf(net.minecraft.item.Items.IRON_INGOT)).isEmpty(), "El pico de draconita no funde");
+        ctx.assertTrue(com.mimod.item.GemTools.isAreaTool(new ItemStack(com.mimod.item.GemTools.RESONITE_PICKAXE)), "El pico de resonita no mina 3x3");
+        ctx.getWorld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new Box(ctx.getAbsolutePos(BlockPos.ORIGIN)).expand(8), e -> true)
+                .forEach(net.minecraft.entity.Entity::discard);
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void magnetPullsItemsAndHealthBarsShow(TestContext ctx) {
+        ServerPlayerEntity player = survivalPlayer(ctx, 2);
+        var item = new net.minecraft.entity.ItemEntity(ctx.getWorld(), player.getX() + 5, player.getY(), player.getZ(), new ItemStack(net.minecraft.item.Items.STONE));
+        item.setToDefaultPickupDelay();
+        item.setPickupDelay(0);
+        ctx.getWorld().spawnEntity(item);
+        ctx.assertTrue(com.mimod.item.MagnetItem.pull(ctx.getWorld(), player, 8) >= 1 && item.getVelocity().x < 0, "El imán no atrae");
+        item.discard();
+        String bar = com.mimod.rpg.HealthBars.text(10, 20, 2).getString();
+        ctx.assertTrue(bar.contains("10/20") && bar.chars().filter(c -> c == '|').count() == com.mimod.rpg.HealthBars.SEGMENTS, "Barra de vida mal: " + bar);
+        var zombie = ctx.spawnEntity(EntityType.ZOMBIE, 1, 2, 1);
+        ctx.assertTrue(!com.mimod.rpg.HealthBars.shows(zombie, false) && com.mimod.rpg.HealthBars.shows(zombie, true), "Barra visible sin herir");
+        zombie.setHealth(5);
+        ctx.assertTrue(com.mimod.rpg.HealthBars.shows(zombie, false) && !com.mimod.rpg.HealthBars.shows(player, true), "Barra mal en herido o jugador");
+        zombie.discard();
+        removePlayer(ctx, player);
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void crystalForestIsInTheOverworld(TestContext ctx) {
         var key = com.mimod.world.CrystalForest.KEY;
         ctx.assertTrue(ctx.getWorld().getRegistryManager().get(RegistryKeys.BIOME).contains(key), "No existe el bioma bosque de cristal");

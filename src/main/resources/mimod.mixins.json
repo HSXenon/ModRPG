@@ -12,6 +12,7 @@
     "PlayerInventoryMixin"
   ],
   "client": [
+    "EntityRendererMixin",
     "HandledScreenAccessor"
   ],
   "injectors": {
